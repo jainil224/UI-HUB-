@@ -158,7 +158,8 @@ const BuildWithUIHubDetailPage = () => {
     // link, or the id before the section was given a slug of its own - is sent
     // to its real URL. Runs for every slug, so future renames are covered too.
     const canonicalSlug = buildWithUIHubSlugByTemplateId[slug];
-    if (canonicalSlug) {
+    // A section whose slug already equals its template id is already canonical.
+    if (canonicalSlug && canonicalSlug !== slug) {
         return <Navigate to={`${SECTION_PATH}/${canonicalSlug}`} replace />;
     }
 

@@ -426,6 +426,7 @@ const templateFileMap = {
   'plasmaone': ['templates', 'PlasmaOne.tsx'],
   'distill-comparison-hero': ['templates', 'DistillStandalone.html'],
   'seaRing': ['templates', 'SeaRingStandalone.html'],
+  'halo-arch-hero': ['templates', 'HaloArchHero.tsx'],
 };
 const templateSource = {};
 for (const id of new Set(templateIds)) {

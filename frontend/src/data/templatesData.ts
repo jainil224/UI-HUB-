@@ -1,5 +1,6 @@
 import { DISTILL_PROMPT } from './distillPrompt';
 import { SEA_RING_PROMPT } from './seaRingPrompt';
+import { HALO_ARCH_HERO_PROMPT } from './haloArchHeroPrompt';
 
 export interface TemplateItem {
   id: string;
@@ -8664,6 +8665,37 @@ Live Demo Reference: https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8
       claude: SEA_RING_PROMPT,
       cursor: SEA_RING_PROMPT,
       lovable: SEA_RING_PROMPT,
+    },
+  },
+  {
+    id: 'halo-arch-hero',
+    title: 'Halo Arch Hero',
+    previewVideo: '/assets/template-previews/Halo Arch Hero.webm',
+    description: 'Halo Arch Hero - a full-viewport React and Three.js portfolio intro where 40 cards fly into a half-tunnel arch, a sunset sky is revealed, the arch opens into a wide drifting arc, and the headline, nav and stat counters frame themselves around it.',
+    category: 'Agency & Portfolio',
+    badge: 'NEW',
+    framework: 'React + Three.js',
+    styling: 'Scoped CSS-in-JS with Tailwind-compatible container queries',
+    animation: 'One-clock Three.js arch timeline with drag inertia',
+    isPro: false,
+    previewGradient: 'from-[#F6F4EF] via-[#E7B7A0] to-[#3D5CFF]',
+    accentColor: '#3D5CFF',
+    stats: { pages: 1, rating: 5, downloads: '0' },
+    features: [
+      'Forty portrait cards are baked to rounded 9:16 canvas textures and mounted as plane meshes inside one Three.js ring.',
+      'Cards launch from bottom-centre and fill the arch from its crown outward before the lower half completes behind the page.',
+      'A single master clock drives the odometer, wordmark shrink, sky reveal, arch opening, framing, headline lines and stat counters.',
+      'Perspective camera is calibrated so one world unit equals one CSS pixel at z = 0, keeping the stage pixel-aligned at every size.',
+      'The opened arc drifts continuously and supports pointer drag with exponential inertia once the intro has settled.',
+      'ResizeObserver, IntersectionObserver, a five-second asset cap and prefers-reduced-motion keep playback safe and responsive.',
+    ],
+    promptPreview: HALO_ARCH_HERO_PROMPT,
+    toolPrompts: {
+      advance: HALO_ARCH_HERO_PROMPT,
+      antigravity: HALO_ARCH_HERO_PROMPT,
+      claude: HALO_ARCH_HERO_PROMPT,
+      cursor: HALO_ARCH_HERO_PROMPT,
+      lovable: HALO_ARCH_HERO_PROMPT,
     },
   },
 ];

@@ -39,6 +39,7 @@ export const TEMPLATE_PREVIEWS: Record<string, () => Promise<{ default: React.Co
     'redline-mars-hero': () => import('./RedlineMarsHero'),
     'magusd': () => import('./MagUSD'),
     'plasmaone': () => import('./PlasmaOne'),
+    'halo-arch-hero': () => import('./HaloArchHero'),
 };
 
 /**
@@ -106,6 +107,7 @@ export const TEMPLATE_SOURCE_FILES: Record<string, string> = {
     'plasmaone': 'PlasmaOne.tsx',
     'distill-comparison-hero': 'DistillStandalone.html',
     'seaRing': 'SeaRingStandalone.html',
+    'halo-arch-hero': 'HaloArchHero.tsx',
 };
 
 /**
@@ -184,6 +186,7 @@ export const TEMPLATE_PREVIEW_BGS: Record<string, string> = {
     'plasmaone': 'bg-[#EAEAE7]',
     'distill-comparison-hero': 'bg-[#EEF0F2]',
     'seaRing': 'bg-[#0A0E11]',
+    'halo-arch-hero': 'bg-[#F6F4EF]',
 };
 
 const prefetchedChunks = new Set<string>();

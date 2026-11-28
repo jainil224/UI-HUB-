@@ -24,6 +24,7 @@ import magusdCode from '../components/templates/MagUSD.tsx?raw';
 import plasmaOneCode from '../components/templates/PlasmaOne.tsx?raw';
 import distillCode from '../components/templates/DistillStandalone.html?raw';
 import seaRingCode from '../components/templates/SeaRingStandalone.html?raw';
+import haloArchHeroCode from '../components/templates/HaloArchHero.tsx?raw';
 
 export const TEMPLATE_SOURCE_CODE: Record<string, string> = {
     '2586-labs': labs2586Code,
@@ -53,5 +54,6 @@ export const TEMPLATE_SOURCE_CODE: Record<string, string> = {
     'plasmaone': plasmaOneCode,
     'distill-comparison-hero': distillCode,
     'seaRing': seaRingCode,
+    'halo-arch-hero': haloArchHeroCode,
 };
 

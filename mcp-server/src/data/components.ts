@@ -267,7 +267,8 @@ const CATEGORY_MAP: Record<string, string> = {
   "trading-candle": "effect",
   "acodibg": "effect",
   "ring-image": "image-interaction",
-  "gradient-ascii": "particles-background"
+  "gradient-ascii": "particles-background",
+  "deal-wheel": "image-interaction"
 };
 
 // id -> common dependencies
@@ -450,6 +451,7 @@ const DEPENDENCIES_MAP: Record<string, string[]> = {
   'acodibg': ["react","framer-motion"],
   'ring-image': ["react","framer-motion"],
   'gradient-ascii': ["react","three"],
+  'deal-wheel': ["react","framer-motion"],
 };
 
 function humanizeId(id: string): string {

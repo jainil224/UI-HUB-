@@ -112,6 +112,7 @@ const TradingCandles = React.lazy(() => import('../components/ui/TradingCandles'
 const TradingCandle = React.lazy(() => import('../components/ui/TradingCandle'));
 const Acodibg = React.lazy(() => import('../components/ui/Acodibg'));
 const RingImage = React.lazy(() => import('../components/ui/RingImage'));
+const DealWheel = React.lazy(() => import('../components/ui/DealWheel').then(m => ({ default: m.DealWheel })));
 const GradientASCII = React.lazy(() => import('../components/ui/GradientASCII'));
 const PixelBounce = React.lazy(() => import('../components/ui/PixelBounce'));
 const GradientOrb = React.lazy(() => import('../components/ui/GradientOrb'));
@@ -2833,6 +2834,7 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'trading-candle': TradingCandle,
     'acodibg': Acodibg,
     'ring-image': RingImage,
+    'deal-wheel': DealWheel,
     'gradient-ascii': GradientASCII,
     'pixel-bounce': PixelBounce,
     'gradient-orb': GradientOrb,
@@ -15980,4 +15982,21 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         code: "",
         vibePrompt: "Create a React + TypeScript Gradient ASCII particle background that renders a WebGL2 gradient field as a reactive ASCII glyph grid using only React and native WebGL2, with four shapes, pointer scramble trails, click waves or bursts, glow, grain, depth-of-field and reduced-motion support.",
     },
-];
+    // ---- Deal Wheel ---------------------------------------------------------
+    {
+        id: "deal-wheel",
+        title: "Deal Wheel",
+        category: "image-interaction",
+        addedAt: "2026-11-28",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "A dealt deck of thirty-four reel cards fans into a drag-and-scroll 3D wheel: staggered deal, 0-100 shuffle counter, sky and cloud reveal, gold-backed card faces and inertial flick, delivered as an isolated self-contained HTML document.",
+        preview: () => (
+            <div className="w-full h-full overflow-hidden bg-[#0d1b3a]">
+                <DealWheel />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Build a single self-contained HTML document titled Deal hero, with no external assets except a Google Fonts link for Fraunces and Instrument Sans. Use a full-viewport #0d1b3a hero with perspective 1400px and deal N=34 reel cards into a 3D wheel: STEP=360/N, DEAL_S=2.6 with outCubic stagger and a 1.9s inOut lift that grows radius 580 to 1010, pivot 500 to 814, tilts the stage 12deg and scales it from the hero dimensions. Each 150x267 card has a front face with a deterministic hsl gradient cover, reel number, title and a looping sheen, plus a gold-striped back face; use backface-visibility hidden, preserve-3d and per-card transform caches. Animate a 0-100 shuffle counter during the deal, raise a blue sky gradient and five cloud blobs as the wheel lifts, fade in the header and headline, and include a Skip intro button plus Escape/Tab to end the intro. Pointer drag, wheel scroll and inertial flick rotate the wheel; cards within 40 degrees become live with the sheen visible. Respect prefers-reduced-motion by starting fully revealed, keep every listener and animation inside the document, and use semantic aria labels and gold focus-visible outlines.",
+    },];

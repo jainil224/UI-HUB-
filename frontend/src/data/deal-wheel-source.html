@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Deal hero</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,700&family=Instrument+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#14213d;--gold:#e9c46a;--text:#0f1b33;--bg:#cfe3f7;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--text:#f3f6fb}}
+html{height:100%;scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;height:100%;background:#0d1b3a;font-family:"Instrument Sans",system-ui,sans-serif;overflow:hidden}
+#hero{position:relative;height:100%;overflow:hidden;perspective:1400px;color:#fff;background:#0d1b3a}
+#sky{position:absolute;inset:0;opacity:0;background:radial-gradient(120% 70% at 50% 100%,#ffd9b8 0,transparent 60%),linear-gradient(#2a5db0,#7fb2ea 55%,#cfe3f7)}
+#stage{position:absolute;inset:0;transform-style:preserve-3d}
+.card{position:absolute;left:50%;top:50%;width:150px;height:267px;margin:-133px 0 0 -75px;transform-style:preserve-3d;display:block;text-decoration:none;color:#fff;visibility:hidden;will-change:transform}
+.face{position:absolute;inset:0;border-radius:12px;backface-visibility:hidden;overflow:hidden;box-shadow:0 10px 30px rgba(10,20,50,.35)}
+.back{transform:rotateY(180deg);background:repeating-linear-gradient(45deg,#14213d 0 8px,#182a4d 8px 16px);display:grid;place-items:center;border:2px solid var(--gold);font:700 64px Fraunces,Georgia,serif;color:var(--gold)}
+.front .t{position:absolute;left:10px;right:10px;bottom:12px;font:500 17px/1.15 Fraunces,Georgia,serif;text-shadow:0 1px 8px rgba(0,0,0,.4)}
+.front .m{position:absolute;left:10px;top:10px;font-size:11px;opacity:.85}
+.front i{position:absolute;inset:0;opacity:0;transition:opacity .5s;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.35) 50%,transparent 70%);background-size:250% 100%;animation:sh 2.6s linear infinite}
+.card[data-playing] i{opacity:1}
+@keyframes sh{from{background-position:150% 0}to{background-position:-50% 0}}
+#clouds{position:absolute;left:-5%;right:-5%;bottom:0;height:36%;z-index:3;pointer-events:none;transform:translateY(60%)}
+#clouds::after{content:"";position:absolute;left:0;right:0;top:32%;bottom:0;background:linear-gradient(#fff,#dce8f7)}
+#clouds b{position:absolute;border-radius:50%;background:#fff}
+#clouds b:nth-child(1){left:2%;top:10%;width:26%;height:50%}
+#clouds b:nth-child(2){left:20%;top:0;width:30%;height:60%}
+#clouds b:nth-child(3){left:44%;top:12%;width:28%;height:52%}
+#clouds b:nth-child(4){left:64%;top:2%;width:30%;height:58%}
+#clouds b:nth-child(5){left:84%;top:14%;width:20%;height:46%}
+#load{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;padding-bottom:9vh;pointer-events:none;transition:opacity .6s}
+#count{font:500 clamp(48px,9vw,96px)/1 Fraunces,Georgia,serif;font-variant-numeric:tabular-nums}
+#load small{opacity:.7;margin-top:6px}
+#skip{position:absolute;right:16px;bottom:16px;z-index:6;background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.4);border-radius:99px;padding:8px 16px;font:600 14px inherit;cursor:pointer;font-family:inherit}
+#skip:focus-visible,.card:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+header{position:absolute;z-index:4;top:calc(env(safe-area-inset-top,0px) + 18px);left:24px;right:24px;display:flex;justify-content:space-between;font:700 22px Fraunces,Georgia,serif;opacity:0;transform:translateY(-10px);transition:.8s}
+header span{font:600 14px "Instrument Sans",sans-serif;opacity:.9}
+h1{position:absolute;z-index:4;left:0;right:0;bottom:9%;margin:0 auto;text-align:center;max-width:14em;font:500 clamp(30px,5.4vw,64px)/1.05 Fraunces,Georgia,serif;color:#14213d;opacity:0;transform:translateY(24px);transition:opacity .9s,transform .9s}
+.on header,.on h1{opacity:1;transform:none}
+.on #load{opacity:0}
+.on #skip{display:none}
+</style>
+</head>
+<body>
+<section id="hero" aria-label="Reels">
+  <div id="sky"></div>
+  <div id="stage"></div>
+  <div id="clouds"><b></b><b></b><b></b><b></b><b></b></div>
+  <header><div>Deal</div><span>Drag, scroll or swipe the wheel</span></header>
+  <h1>Thirty-four reels, dealt to one hand.</h1>
+  <div id="load"><div id="count">0</div><small>Shuffling the deck</small></div>
+  <button id="skip" type="button">Skip intro</button>
+</section>
+<script>
+(function(){
+var N=34,STEP=360/N,DEAL_S=2.6,LIFT_S=1.9;
+var titles=["Night market","Salt flats","First snow","Sunday mixtape","Roof garden","Tide pools","Neon rain","Bread at dawn","Skate park","Old ferry","Desert drive","Paper lanterns","Studio cat","Mountain hut","Harbour fog","Pottery wheel","Street piano","Wild swim","Night train","Lemon grove","Fish stall","Dune walk","Rooftop film","Ice rink","Tram line","Cedar trail","Laundromat","Moth light","Bookshop","Open mic","Kite beach","Cold brew","Back alley","Orchard","Last bus"];
+var stage=document.getElementById("stage"),hero=document.getElementById("hero"),sky=document.getElementById("sky"),clouds=document.getElementById("clouds"),count=document.getElementById("count");
+var cards=[],cache=[];
+for(var i=0;i<N;i++){
+  var h=(i*37+200)%360,a=document.createElement("a");
+  a.className="card";a.href="#reel-"+(i+1);a.setAttribute("aria-label","Reel: "+titles[i]);
+  a.innerHTML='<div class="face front" style="background:radial-gradient(90% 60% at 30% 20%,hsl('+h+' 80% 70%),transparent 70%),linear-gradient(160deg,hsl('+((h+40)%360)+' 70% 45%),hsl('+((h+300)%360)+' 60% 22%))"><span class="m">Reel '+(i+1)+'</span><span class="t">'+titles[i]+'</span><i></i></div><div class="face back">R</div>';
+  stage.appendChild(a);cards.push(a);cache.push({});
+}
+var reduce=matchMedia("(prefers-reduced-motion:reduce)").matches;
+var t0=performance.now(),skipped=reduce,spin=0,target=0,vel=0,drag=false,lastX=0,lastT=0,moved=0,last=performance.now(),liftStart=null,done=false;
+function clamp(x){return x<0?0:x>1?1:x}
+function outCubic(x){return 1-Math.pow(1-x,3)}
+function inOut(x){return x<.5?8*x*x*x*x:1-Math.pow(-2*x+2,4)/2}
+function wrap(a){a=((a+180)%360+360)%360-180;return a}
+function scale(){return Math.min(1.1,Math.max(.55,hero.clientHeight/800,0)) * Math.min(1,hero.clientWidth/900+.35)}
+function set(i,k,v){if(cache[i][k]!==v){cache[i][k]=v;return true}return false}
+function end(){skipped=true}
+document.getElementById("skip").onclick=end;
+addEventListener("keydown",function(e){if(e.key==="Escape"||e.key==="Tab")end()});
+function frame(now){
+  var dt=Math.min(.05,(now-last)/1000);last=now;
+  var deal,lift;
+  if(skipped){deal=1;lift=1;if(!done){done=true;hero.classList.add("on")}}
+  else{
+    deal=clamp((now-t0)/1000/DEAL_S);
+    if(deal>=1&&liftStart===null)liftStart=now;
+    lift=liftStart===null?0:inOut(clamp((now-liftStart)/1000/LIFT_S));
+    if(lift>0&&!done&&now-liftStart>1000){done=true;hero.classList.add("on")}
+  }
+  count.textContent=Math.round(deal*100);
+  if(!drag){target+=vel*dt;vel*=Math.exp(-dt*3.2)}
+  spin+=(target-spin)*(1-Math.exp(-dt*9));
+  var idle=lift*7*(now-t0)/1000;
+  var radius=580+430*lift,pivot=500+314*lift,grow=1+.35*lift,kick=-28*lift;
+  sky.style.opacity=lift;
+  clouds.style.transform="translateY("+(60-60*lift)+"%)";
+  stage.style.transform="translateY("+(60-10*lift)+"px) rotateX("+12*lift+"deg) scale("+scale()*(1+.14*lift)+")";
+  for(var i=0;i<N;i++){
+    var home=wrap(i*STEP-spin-idle+kick),away=Math.abs(home);
+    var order=Math.min(away,100)/100,p=outCubic(clamp((deal-order*.6)/.4));
+    var vis=p>0&&away<105,c=cards[i];
+    if(set(i,"v",vis)){c.style.visibility=vis?"visible":"hidden"}
+    if(!vis)continue;
+    var tr="translate3d(0,"+pivot.toFixed(1)+"px,"+(-away*.5).toFixed(1)+"px) rotateZ("+(home+(1-p)*70).toFixed(2)+"deg) translate3d(0,"+(-radius*p+(1-p)*140).toFixed(1)+"px,0) rotateY("+((1-p)*180).toFixed(1)+"deg) scale("+((.7+.3*p)*grow).toFixed(3)+")";
+    if(set(i,"t",tr))c.style.transform=tr;
+    var play=lift>.6&&away<40;
+    if(set(i,"p",play)){if(play)c.setAttribute("data-playing","");else c.removeAttribute("data-playing")}
+  }
+  requestAnimationFrame(frame);
+}
+hero.addEventListener("pointerdown",function(e){drag=true;moved=0;lastX=e.clientX;lastT=e.timeStamp;vel=0;hero.setPointerCapture(e.pointerId)});
+hero.addEventListener("pointermove",function(e){
+  if(!drag)return;
+  var dx=e.clientX-lastX,dtm=Math.max(1,e.timeStamp-lastT)/1000;
+  moved+=Math.abs(dx);target-=dx*.18;vel=-dx*.18/dtm;lastX=e.clientX;lastT=e.timeStamp;
+});
+function up(e){if(!drag)return;drag=false;if(e.timeStamp-lastT>80)vel=0}
+hero.addEventListener("pointerup",up);hero.addEventListener("pointercancel",up);
+hero.addEventListener("click",function(e){if(moved>6)e.preventDefault()},true);
+hero.addEventListener("wheel",function(e){e.preventDefault();target+=(e.deltaX||e.deltaY)*.08},{passive:false});
+document.querySelectorAll(".card").forEach(function(c){c.addEventListener("click",function(e){e.preventDefault()})});
+requestAnimationFrame(function(n){last=n;t0=n;frame(n)});
+})();
+</script>
+</body>
+</html>

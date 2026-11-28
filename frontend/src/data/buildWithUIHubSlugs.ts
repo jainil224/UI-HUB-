@@ -71,6 +71,11 @@ export const BUILD_WITH_UI_HUB_SECTIONS: BuildWithUIHubSection[] = [
     templateId: 'seaRing',
     componentIds: [],
   },
+  {
+    slug: 'halo-arch-hero',
+    templateId: 'halo-arch-hero',
+    componentIds: [],
+  },
 ];
 
 /** Templates rendered by Build with UI HUB; excluded from the Templates grid. */
