@@ -11,9 +11,9 @@ import SearchBox from '../../../components/ui/SearchBox';
 const AI_PLATFORMS = [
     {
         name: 'Antigravity',
-        // Gradient that matches the colorful Antigravity logo (yellow→red→green→blue)
-        color: 'linear-gradient(90deg, #FFE432 0%, #FC413D 33%, #00B95C 66%, #3186FF 100%)',
-        isGradient: true,
+        // Single color matching the Antigravity brand yellow
+        color: '#FFE432',
+        isGradient: false,
         bg: 'bg-black',
         logo: (
             <img src="/logos/antigravity-color.svg" alt="Antigravity"
@@ -53,20 +53,22 @@ const AI_PLATFORMS = [
     },
 ] as const;
 
-// ─── AI Name chip ─────────────────────────────────────────────────────────────
+// ─── AI Name chip (natural-reflow version) ────────────────────────────────────
 //
-// Ghost / blink fix:
-//   • The exit animation uses ONLY opacity (no y/scale movement).
-//     This prevents the "popped-out" absolute element from sliding into
-//     a visible corner before disappearing.
-//   • The clip container has overflow:hidden so even opacity-fading
-//     absolute elements cannot bleed outside the reserved height.
-//   • mode="wait" (not "popLayout") — the old chip fully fades out
-//     BEFORE the new one enters, so there is never two elements visible.
+// Key design decisions:
+//   • NO fixed minWidth on the outer container — the chip is exactly as
+//     wide as its content, so the surrounding "Build stunning …" text can
+//     naturally reflow when a longer/shorter name appears.
+//   • motion.div with layout="size" animates the width change smoothly.
+//   • AnimatePresence mode="wait" ensures old name fully fades before new
+//     one enters — no ghost/blink at the bottom-right corner.
+//   • The inner animated span uses position:relative (not absolute), so
+//     it contributes to the layout width; overflow:hidden on the outer
+//     clips the y-sliding exit without fixing the width.
 //
-const ENTER  = { opacity: 0, y: 10 };
-const SHOW   = { opacity: 1, y: 0  };
-const EXIT   = { opacity: 0, y: -10 };
+const ENTER  = { opacity: 0, y: 12, scale: 0.95 };
+const SHOW   = { opacity: 1, y: 0,  scale: 1    };
+const EXIT   = { opacity: 0, y: -12, scale: 0.95 };
 
 const AIChip: React.FC<{ prefersReduced: boolean }> = ({ prefersReduced }) => {
     const [index, setIndex] = useState(0);
@@ -78,25 +80,19 @@ const AIChip: React.FC<{ prefersReduced: boolean }> = ({ prefersReduced }) => {
     }, [prefersReduced]);
 
     const p = AI_PLATFORMS[index];
-
-    // Gradient text needs a wrapper technique; plain colour is simpler.
-    const nameStyle: React.CSSProperties = p.isGradient
-        ? {
-            background: p.color,
-            WebkitBackgroundClip: 'text',
-            WebkitTextFillColor: 'transparent',
-            backgroundClip: 'text',
-          }
-        : { color: p.color };
+    const nameStyle: React.CSSProperties = { color: p.color };
 
     return (
         /*
-         * overflow-hidden clips the exiting absolute element.
-         * min-w keeps the row stable so surrounding text doesn't jump.
+         * This outer span has NO fixed width — it shrinks/grows with content.
+         * overflow:hidden clips the exiting element's y-slide out of view.
+         * display:inline-flex keeps it inline with Prompts+ and the logo.
          */
-        <span
-            className="relative inline-flex items-center justify-center overflow-hidden"
-            style={{ minWidth: '5.5em', height: '1.3em' }}
+        <motion.span
+            layout="size"
+            transition={{ layout: { duration: 0.35, ease: [0.4, 0, 0.2, 1] } }}
+            className="relative inline-flex items-center overflow-hidden"
+            style={{ height: '1.3em', verticalAlign: 'middle' }}
             aria-live="polite"
             aria-atomic="true"
         >
@@ -106,8 +102,9 @@ const AIChip: React.FC<{ prefersReduced: boolean }> = ({ prefersReduced }) => {
                     initial={prefersReduced ? false : ENTER}
                     animate={SHOW}
                     exit={prefersReduced ? undefined : EXIT}
-                    transition={{ duration: 0.3, ease: 'easeInOut' }}
-                    className="absolute inset-0 inline-flex items-center justify-center gap-[0.2em] whitespace-nowrap"
+                    transition={{ duration: 0.28, ease: [0.4, 0, 0.2, 1] }}
+                    className="inline-flex items-center whitespace-nowrap"
+                    style={{ gap: '0.22em' }}
                 >
                     {/* AI brand logo badge */}
                     <span
@@ -123,7 +120,7 @@ const AIChip: React.FC<{ prefersReduced: boolean }> = ({ prefersReduced }) => {
                     </span>
                 </motion.span>
             </AnimatePresence>
-        </span>
+        </motion.span>
     );
 };
 
@@ -217,27 +214,38 @@ const Hero = () => {
                             <span className="px-1.5 py-0.5 rounded bg-black text-white text-[10px] font-mono ml-1">PRO</span>
                         </motion.div>
 
-                        {/* ── Headline: exactly 2 rows ── */}
+                        {/* ── Headline: flowing, responsive composition with intelligent reflow ── */}
                         <motion.div
                             initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, delay: 0.1 }}
-                            className="mb-6 w-full"
+                            className="mb-6 w-full max-w-4xl mx-auto"
                         >
                             <h1
-                                className="font-black text-white text-center leading-[1.18] mb-0"
-                                style={{ fontSize: 'clamp(24px, 5.2vw, 64px)' }}
+                                className="font-black text-white text-center leading-[1.22] mb-0 flex flex-wrap items-center justify-center"
+                                style={{
+                                    fontSize: 'clamp(24px, 4.6vw, 58px)',
+                                    columnGap: '0.26em',
+                                    rowGap: '0.14em',
+                                }}
                             >
-                                {/* ROW 1 — static */}
-                                <span className="block font-semibold whitespace-nowrap">
-                                    Build stunning interfaces with
-                                </span>
+                                {['Build', 'stunning', 'interfaces', 'with'].map((word) => (
+                                    <motion.span
+                                        key={word}
+                                        layout="position"
+                                        transition={{ layout: { duration: 0.35, ease: [0.4, 0, 0.2, 1] } }}
+                                        className="font-semibold whitespace-nowrap"
+                                    >
+                                        {word}
+                                    </motion.span>
+                                ))}
 
-                                {/* ROW 2 — UI HUB logo (larger) + Prompts + + AI chip */}
-                                <span
-                                    className="flex items-center justify-center mt-[0.22em]"
-                                    style={{ gap: '0.24em', flexWrap: 'nowrap' }}
+                                {/* UI HUB logo + "Prompts +" kept together as one unit */}
+                                <motion.span
+                                    layout="position"
+                                    transition={{ layout: { duration: 0.35, ease: [0.4, 0, 0.2, 1] } }}
+                                    className="inline-flex items-center whitespace-nowrap font-black"
+                                    style={{ gap: '0.22em' }}
                                 >
-                                    {/* UI HUB logo — larger, no coloured box */}
                                     <img
                                         src="/logo.svg"
                                         alt="UI HUB"
@@ -245,15 +253,11 @@ const Hero = () => {
                                         className="shrink-0 object-contain"
                                         style={{ width: '1.1em', height: '1.1em', mixBlendMode: 'screen' }}
                                     />
+                                    <span>Prompts&nbsp;+</span>
+                                </motion.span>
 
-                                    {/* Fixed "Prompts +" */}
-                                    <span className="font-black whitespace-nowrap">
-                                        Prompts&nbsp;+
-                                    </span>
-
-                                    {/* Dynamic AI chip */}
-                                    <AIChip prefersReduced={prefersReduced} />
-                                </span>
+                                {/* Dynamic AI chip — natural width, no fixed minWidth */}
+                                <AIChip prefersReduced={prefersReduced} />
                             </h1>
                         </motion.div>
 
