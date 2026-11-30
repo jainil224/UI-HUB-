@@ -427,6 +427,7 @@ const templateFileMap = {
   'distill-comparison-hero': ['templates', 'DistillStandalone.html'],
   'seaRing': ['templates', 'SeaRingStandalone.html'],
   'halo-arch-hero': ['templates', 'HaloArchHero.tsx'],
+  'brandly-preloader-hero': ['templates', 'BrandlyPreloaderHeroStandalone.html'],
 };
 const templateSource = {};
 for (const id of new Set(templateIds)) {
