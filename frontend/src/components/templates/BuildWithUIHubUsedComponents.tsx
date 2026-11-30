@@ -1,9 +1,10 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Eye, Loader2 } from 'lucide-react';
 import { useComponentViewCounts } from '../../hooks/useTemplateViewCounts';
 import { formatViewCount, getComponentViewDisplay } from '../../services/templateViews';
 import { PreviewInteractionProvider } from '../../context/PreviewInteractionContext';
+import { useCookieConsent } from '../../context/CookieConsentContext';
 
 /**
  * "Components Used" section for the Build with UI HUB detail page.
@@ -29,6 +30,14 @@ interface BuildWithUIHubUsedComponentsProps {
 }
 
 const NATURAL_SIZE_CATEGORIES = new Set(['button', 'text', 'effect', 'image-interaction', 'form']);
+
+// These two catalog previews are full-viewport iframe documents. In a small
+// card they collapse into a cramped layout, so the card renders a scaled
+// desktop-sized viewport instead. Neural Kinetics and all other sections keep
+// their existing preview path.
+const MINI_FULL_VIEWPORT_IDS = new Set(['ring-image', 'deal-wheel']);
+const MINI_VIEWPORT_WIDTH = 1280;
+const MINI_VIEWPORT_HEIGHT = 800;
 
 const FIT_STYLE: React.CSSProperties = {
     minWidth: 0,
@@ -81,6 +90,67 @@ function PreviewFallback() {
         <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 bg-[#050505] font-mono text-neutral-500">
             <Loader2 size={18} className="animate-spin text-[#1F4BFF]" />
             <span className="text-[10px] font-black uppercase tracking-widest">Loading preview...</span>
+        </div>
+    );
+}
+
+function ScaledIframePreview({ component }: { component: UsedComponent }) {
+    const containerRef = useRef<HTMLDivElement>(null);
+    const [size, setSize] = useState({ width: 0, height: 0 });
+
+    useEffect(() => {
+        const container = containerRef.current;
+        if (!container) return;
+
+        const measure = () => {
+            const rect = container.getBoundingClientRect();
+            setSize({ width: Math.round(rect.width), height: Math.round(rect.height) });
+        };
+
+        measure();
+        const observer = new ResizeObserver(measure);
+        observer.observe(container);
+        return () => observer.disconnect();
+    }, []);
+
+    useEffect(() => {
+        const container = containerRef.current;
+        const frame = container?.querySelector('iframe');
+        if (!container || !frame || !size.width || !size.height) return;
+
+        const scale = Math.min(
+            size.width / MINI_VIEWPORT_WIDTH,
+            size.height / MINI_VIEWPORT_HEIGHT,
+        );
+        const left = (size.width - MINI_VIEWPORT_WIDTH * scale) / 2;
+        const top = (size.height - MINI_VIEWPORT_HEIGHT * scale) / 2;
+
+        const apply = () => {
+            Object.assign(frame.style, {
+                position: 'absolute',
+                left: `${left}px`,
+                top: `${top}px`,
+                right: 'auto',
+                bottom: 'auto',
+                width: `${MINI_VIEWPORT_WIDTH}px`,
+                height: `${MINI_VIEWPORT_HEIGHT}px`,
+                maxWidth: 'none',
+                maxHeight: 'none',
+                transform: `scale(${scale})`,
+                transformOrigin: 'top left',
+                pointerEvents: 'none',
+            });
+            frame.contentWindow?.dispatchEvent(new Event('resize'));
+        };
+
+        apply();
+        frame.addEventListener('load', apply);
+        return () => frame.removeEventListener('load', apply);
+    }, [size.width, size.height]);
+
+    return (
+        <div ref={containerRef} className="absolute inset-0 overflow-hidden bg-[#050505]">
+            {component.preview?.()}
         </div>
     );
 }
@@ -138,8 +208,10 @@ const BuildWithUIHubUsedComponents: React.FC<BuildWithUIHubUsedComponentsProps> 
     componentIds,
 }) => {
     const navigate = useNavigate();
+    const { showBanner } = useCookieConsent();
     const { components, isLoading } = useCatalogComponents(componentIds);
     const viewCounts = useComponentViewCounts(componentIds);
+    const needsTargetCardFixes = componentIds.some((id) => MINI_FULL_VIEWPORT_IDS.has(id));
 
     // A section with no declared components renders nothing at all rather than
     // an empty shell, so the panel never becomes a dead heading.
@@ -148,7 +220,11 @@ const BuildWithUIHubUsedComponents: React.FC<BuildWithUIHubUsedComponentsProps> 
     const openComponent = (id: string) => navigate(`/library?id=${encodeURIComponent(id)}`);
 
     return (
-        <section className="mt-8">
+        // The cookie-consent banner is fixed to the bottom of the viewport and
+        // can be ~230px tall on mobile. Add clearance only while it is visible,
+        // otherwise its overlay covers the card title bar and swallows clicks
+        // meant for the library link.
+        <section className={`mt-8 ${showBanner && needsTargetCardFixes ? 'pb-64 lg:pb-36' : ''}`}>
             <div className="mb-4">
                 <h2 className="font-mono text-[11px] font-black uppercase tracking-[0.2em] text-neutral-200">
                     Components Used
@@ -196,7 +272,24 @@ const BuildWithUIHubUsedComponents: React.FC<BuildWithUIHubUsedComponentsProps> 
                             >
                                 {/* Preview Canvas / Stage */}
                                 <div className="relative w-full h-[220px] sm:h-[240px] overflow-hidden border-b-2 border-neutral-800 bg-[#050505] flex items-center justify-center">
-                                    {component.preview ? (
+                                    {MINI_FULL_VIEWPORT_IDS.has(component.id) && (
+                                        <button
+                                            type="button"
+                                            onClick={(event) => {
+                                                event.stopPropagation();
+                                                openComponent(component.id);
+                                            }}
+                                            aria-label={`Open ${component.title} in component library`}
+                                            className="absolute right-2 top-2 z-10 inline-flex items-center rounded-sm border-2 border-black bg-white px-2 py-1 font-mono text-[9px] font-black uppercase tracking-wider text-black shadow-[2px_2px_0px_0px_#000000] transition-colors hover:bg-[#FFC700] focus:outline-none focus:ring-2 focus:ring-[#3D5CFF]"
+                                        >
+                                            View in library
+                                        </button>
+                                    )}
+                                    {component.preview && MINI_FULL_VIEWPORT_IDS.has(component.id) ? (
+                                        <PreviewErrorBoundary>
+                                            <ScaledIframePreview component={component} />
+                                        </PreviewErrorBoundary>
+                                    ) : component.preview ? (
                                         <PreviewInteractionProvider className="relative w-full h-full flex items-center justify-center overflow-hidden">
                                             <PreviewErrorBoundary>
                                                 <React.Suspense fallback={<PreviewFallback />}>
@@ -223,6 +316,9 @@ const BuildWithUIHubUsedComponents: React.FC<BuildWithUIHubUsedComponentsProps> 
                                         <div className="w-full h-full flex items-center justify-center bg-[#050505] font-mono text-[10px] uppercase tracking-widest text-neutral-500">
                                             No preview available
                                         </div>
+                                    )}
+                                    {MINI_FULL_VIEWPORT_IDS.has(component.id) && (
+                                        <div className="absolute inset-0 z-[5] cursor-pointer" aria-hidden="true" />
                                     )}
                                 </div>
 
