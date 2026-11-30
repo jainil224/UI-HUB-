@@ -50,7 +50,9 @@ Verified catalog numbers in the current repository and live site:
 
 ## 2. Demo: Build with UI HUB
 
-![Build with UI HUB demo preview](priview/build%20withe%20UI%20HUB.gif)
+<p align="center">
+  <img src="priview/build%20withe%20UI%20HUB.gif" alt="Build with UI HUB demo preview" width="100%" />
+</p>
 
 > Animated preview renders inline on GitHub.
 
@@ -58,7 +60,9 @@ Verified catalog numbers in the current repository and live site:
 
 ## 3. Demo: Component Section
 
-![Component section demo preview](priview/componenet%20section.gif)
+<p align="center">
+  <img src="priview/componenet%20section.gif" alt="Component section demo preview" width="100%" />
+</p>
 
 > Animated preview renders inline on GitHub.
 
@@ -66,7 +70,9 @@ Verified catalog numbers in the current repository and live site:
 
 ## 4. Demo: Template Section
 
-![Template section demo preview](priview/template%20section.gif)
+<p align="center">
+  <img src="priview/template%20section.gif" alt="Template section demo preview" width="100%" />
+</p>
 
 > Animated preview renders inline on GitHub.
 
