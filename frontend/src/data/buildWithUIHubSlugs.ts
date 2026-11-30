@@ -69,12 +69,12 @@ export const BUILD_WITH_UI_HUB_SECTIONS: BuildWithUIHubSection[] = [
   {
     slug: 'sea-ring',
     templateId: 'seaRing',
-    componentIds: [],
+    componentIds: ['ring-image'],
   },
   {
     slug: 'halo-arch-hero',
     templateId: 'halo-arch-hero',
-    componentIds: [],
+    componentIds: ['deal-wheel'],
   },
 ];
 
