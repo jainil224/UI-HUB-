@@ -61,7 +61,7 @@ Verified catalog numbers in the current repository and live site:
 ## 3. Demo: Component Section
 
 <p align="center">
-  <img src="priview/componenet%20section.gif" alt="Component section demo preview" width="100%" />
+  <img src="priview/compoent.gif" alt="Component section demo preview" width="100%" />
 </p>
 
 > Animated preview renders inline on GitHub.
@@ -71,7 +71,7 @@ Verified catalog numbers in the current repository and live site:
 ## 4. Demo: Template Section
 
 <p align="center">
-  <img src="priview/template%20section.gif" alt="Template section demo preview" width="100%" />
+  <img src="priview/template.gif" alt="Template section demo preview" width="100%" />
 </p>
 
 > Animated preview renders inline on GitHub.
