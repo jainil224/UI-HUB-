@@ -151,11 +151,9 @@ const Navbar = ({ hasPromoBanner = false }: NavbarProps) => {
         return 'bg-white/[0.07] text-white/70 border-white/[0.10] hover:text-white hover:bg-white/[0.12]';
     };
 
-    const LogoMark = ({ size = 'w-5 h-5' }: { size?: string }) => (
+    const LogoMark = ({ size = 'w-7 h-7' }: { size?: string }) => (
         <Link to="/" className="flex items-center gap-2 shrink-0 select-none group" aria-label="UI HUB Home">
-            <span className="relative flex items-center justify-center bg-[#1F4BFF] rounded-xl p-1.5 transition-all duration-300 group-hover:scale-105 group-hover:shadow-[0_0_18px_rgba(31,75,255,0.55)]">
-                <img src={logo} alt="UI HUB Logo" className={`${size} object-contain`} />
-            </span>
+            <img src={logo} alt="UI HUB Logo" className={`${size} object-contain transition-transform duration-300 group-hover:scale-105`} />
             <span className="hidden sm:block text-[15px] font-black tracking-widest text-white uppercase leading-none">UI HUB</span>
         </Link>
     );
@@ -350,7 +348,7 @@ const Navbar = ({ hasPromoBanner = false }: NavbarProps) => {
                     <div className="hidden lg:flex items-center justify-between h-[58px] px-5 xl:px-8 max-w-screen-2xl mx-auto gap-6">
 
                         {/* Logo */}
-                        <LogoMark size="w-[22px] h-[22px]" />
+                        <LogoMark size="w-7 h-7" />
 
                         {/* ── Nav links: every active page → solid blue rect (same as HOME in image) ── */}
                         <nav className="flex items-center gap-1 flex-1 ml-3">
@@ -396,7 +394,7 @@ const Navbar = ({ hasPromoBanner = false }: NavbarProps) => {
 
                     {/* ═══ MOBILE BAR ═══ */}
                     <div className="lg:hidden flex items-center justify-between h-[56px] px-3 sm:px-4">
-                        <LogoMark size="w-5 h-5" />
+                        <LogoMark size="w-6 h-6" />
 
                         {/* 3-pill context bar */}
                         <div className="flex items-center gap-1.5">

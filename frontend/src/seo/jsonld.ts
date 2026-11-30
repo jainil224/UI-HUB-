@@ -27,6 +27,7 @@ export function webSiteJsonLd(): object {
         name: SITE_NAME,
         alternateName: SITE_ALTERNATE_NAMES,
         url: `${SITE_URL}/`,
+        image: DEFAULT_OG_IMAGE,
         publisher: { '@id': `${SITE_URL}/#organization` },
         potentialAction: {
             '@type': 'SearchAction',
@@ -43,7 +44,9 @@ export function webPageJsonLd(input: {
     name: string;
     description: string;
     path: string;
+    image?: string;
 }): object {
+    const pageImage = input.image ? absoluteUrl(input.image) : DEFAULT_OG_IMAGE;
     return {
         '@context': 'https://schema.org',
         '@type': 'WebPage',
@@ -51,6 +54,11 @@ export function webPageJsonLd(input: {
         name: input.name,
         description: input.description,
         url: absoluteUrl(input.path),
+        primaryImageOfPage: {
+            '@type': 'ImageObject',
+            url: pageImage,
+        },
+        image: pageImage,
         isPartOf: { '@id': `${SITE_URL}/#website` },
     };
 }
