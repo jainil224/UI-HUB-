@@ -3379,6 +3379,36 @@ requirements: ["Canvas 2D", "requestAnimationFrame loop", "ResizeObserver", "Int
             requirements: ["React 19", "WebGL2 context", "KHR_parallel_shader_compile support with fallback", "Canvas 2D glyph atlas", "ResizeObserver", "IntersectionObserver", "requestAnimationFrame loop", "Pointer events", "prefers-reduced-motion handling", "DPR cap at 2", "Full WebGL resource teardown"]
         }
     },
+    "terminal-ui": {
+        props: [
+            { name: "onComplete", type: "() => void", default: "undefined", description: "Fired once after the final bar phase finishes." },
+            { name: "className", type: "string", default: "undefined", description: "Extra class names on the terminal card root." },
+            { name: "style", type: "React.CSSProperties", default: "undefined", description: "Inline styles merged over the card; pass minWidth: 0 to fit narrow preview containers." },
+        ],
+        vibeMeta: {
+            behavior: "A nine-phase terminal intro driven by one onComplete-chained state machine. Dividers append instantly and advance after 80ms; bars mount a ShimmerLoader whose rAF fill, cycling icon/label, optional percent and token counter all finish at duration, then advance 150ms later; the lines phase mounts one TypeWritter at a time so each status line types before the next begins; messages advance after 400ms; the final bar fires onComplete once. The root is a #0f0e17 monospace card with 24px 28px padding, 10px row gap and a user-overridable 520px minWidth.",
+            states: { from: "an empty dark terminal card", to: "a complete scan transcript with shimmer bars, typed status lines, the launch message and onComplete fired once" },
+            cssProperties: ["inline #0f0e17 card", "Cascadia Code/Fira Code/Consolas monospace stack", "10px flex column gap", "scoped blink keyframes", "violet shimmer fill", "blinking typewriter caret"],
+            description: "A sophisticated terminal-style intro sequence component that combines shimmer loaders and typewriter effects to create authentic console experiences. Features multiple animation phases, customizable sequences, and developer-themed loading animations.",
+            libraries: ["react", "ShimmerLoader", "TypeWritter"],
+            requirements: ["onComplete-chained phase machine", "ShimmerLoader with rAF progress", "TypeWritter with per-character timing", "inline styles only", "style prop override for responsive previews"]
+        }
+    },
+    "flowing-blue-background": {
+        props: [
+            { name: "speed", type: "number", default: "0.5", description: "Flow speed multiplier applied to the shader time uniform." },
+            { name: "className", type: "string", default: "undefined", description: "Optional class names merged onto the root container." },
+            { name: "style", type: "React.CSSProperties", default: "undefined", description: "Inline styles merged onto the root container." },
+        ],
+        vibeMeta: {
+            behavior: "A fullscreen WebGL quad samples an embedded blue JPEG texture with cover-fit mapping. Two value-noise fields drive a slow circular UV displacement that grows toward the lower glow, and a soft sine breathing term modulates brightness there. The animation loop uses requestAnimationFrame, caps DPR at 2, resizes from the component root and pauses under reduced motion.",
+            states: { from: "a cover-fitted blue image with subtle displacement", to: "a continuously flowing blue field with stronger lower glow motion and breathing" },
+            cssProperties: ["webgl", "canvas", "fragment-shader", "value-noise", "cover-fit", "dpr-cap", "reduced-motion"],
+            description: "A full-surface WebGL background with noise-driven flowing displacement, cover-fit texture mapping, DPR cap and reduced-motion support.",
+            libraries: ["react"],
+            requirements: ["WebGL1 vertex and fragment shaders", "embedded base64 JPEG texture", "value-noise UV displacement", "cover-fit aspect mapping", "ResizeObserver and window resize", "DPR cap 2", "window.__seek/__play/__pause", "prefers-reduced-motion"]
+        }
+    },
 };
 
 

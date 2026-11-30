@@ -52,6 +52,7 @@ const FallBeamBackground = React.lazy(() => import('../components/ui/FallBeamBac
 const HellBackground = React.lazy(() => import('../components/ui/HellBackground'));
 const InteractiveGridBackground = React.lazy(() => import('../components/ui/InteractiveGridBackground'));
 const WaveBackground = React.lazy(() => import('../components/ui/WaveBackground'));
+const FlowingBlueBackground = React.lazy(() => import('../components/ui/FlowingBlueBackground').then(m => ({ default: m.FlowingBlueBackground })));
 const CornerBorderButton = React.lazy(() => import('../components/ui/corner-border-button').then(m => ({ default: m.CornerBorderButton })));
 const CornerButton = React.lazy(() => import('../components/ui/corner-button').then(m => ({ default: m.CornerButton })));
 const CreepyButton = React.lazy(() => import('../components/ui/creepy-button').then(m => ({ default: m.CreepyButton })));
@@ -117,6 +118,7 @@ const GradientASCII = React.lazy(() => import('../components/ui/GradientASCII'))
 const PixelBounce = React.lazy(() => import('../components/ui/PixelBounce'));
 const GradientOrb = React.lazy(() => import('../components/ui/GradientOrb'));
 const SuperMario = React.lazy(() => import('../components/ui/SuperMario'));
+const TerminalUI = React.lazy(() => import('../components/ui/TerminalUI').then(m => ({ default: m.NewIntroSequence })));
 
 const OtpCodeInput = React.lazy(() => import('../components/ui/OtpCodeInput').then(m => ({ default: m.OtpCodeInput })));
 const PasswordStrengthMeter = React.lazy(() => import('../components/ui/PasswordStrengthMeter').then(m => ({ default: m.PasswordStrengthMeter })));
@@ -2739,6 +2741,7 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'black-hole-cursor': BlackHoleCursor,
     'target-cursor': TargetCursor,
     'space-background': SpaceBackground,
+    'flowing-blue-background': FlowingBlueBackground,
     'gravitational-vortex': GravitationalVortex,
     'black-hole-3d': BlackHole3d,
     'blooming-flower': BloomingFlower,
@@ -2839,6 +2842,7 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'pixel-bounce': PixelBounce,
     'gradient-orb': GradientOrb,
     'super-mario': SuperMario,
+    'terminal-ui': TerminalUI,
 
     'otp-code-input': OtpCodeInput,
     'password-strength-meter': PasswordStrengthMeter,
@@ -15999,4 +16003,42 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         ),
         code: "",
         vibePrompt: "Build a single self-contained HTML document titled Deal hero, with no external assets except a Google Fonts link for Fraunces and Instrument Sans. Use a full-viewport #0d1b3a hero with perspective 1400px and deal N=34 reel cards into a 3D wheel: STEP=360/N, DEAL_S=2.6 with outCubic stagger and a 1.9s inOut lift that grows radius 580 to 1010, pivot 500 to 814, tilts the stage 12deg and scales it from the hero dimensions. Each 150x267 card has a front face with a deterministic hsl gradient cover, reel number, title and a looping sheen, plus a gold-striped back face; use backface-visibility hidden, preserve-3d and per-card transform caches. Animate a 0-100 shuffle counter during the deal, raise a blue sky gradient and five cloud blobs as the wheel lifts, fade in the header and headline, and include a Skip intro button plus Escape/Tab to end the intro. Pointer drag, wheel scroll and inertial flick rotate the wheel; cards within 40 degrees become live with the sheen visible. Respect prefers-reduced-motion by starting fully revealed, keep every listener and animation inside the document, and use semantic aria labels and gold focus-visible outlines.",
-    },];
+    },
+
+    // ---- Terminal UI -------------------------------------------------------
+    {
+        id: "terminal-ui",
+        title: "Terminal UI",
+        category: "loader",
+        addedAt: "2026-11-29",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: false,
+        description: "A sophisticated terminal-style intro sequence component that combines shimmer loaders and typewriter effects to create authentic console experiences. Features multiple animation phases, customizable sequences, and developer-themed loading animations.",
+        preview: () => (
+            <div className="w-full h-full min-h-[380px] rounded-3xl overflow-hidden border border-white/10 relative bg-[#0f0e17] flex items-center justify-center">
+                <TerminalUI style={{ minWidth: 0, width: '100%', maxWidth: 560 }} />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Create a 'Terminal UI' loader in React + TypeScript that runs a deterministic nine-phase intro sequence on a #0f0e17 monospace terminal card: a dim 44-character divider, a 3s violet shimmer progress bar labelled Scanning/Analysing/Detecting/Profiling with a 0.6k token counter and live percent, three typewriter status lines (New Role Detected, New Team Detected, New Challenges) that type one after another, another divider, a clean 3s Booting/Loading/Preparing/Initializing bar with no percent or tokens, the purple 'Let's build something great 🚀' message, a final divider, and a last 3s Syncing/Configuring/Setting up/Onboarding bar with tokens but no percent. Every phase advances from the previous component's onComplete callback, the root uses a 10px flex column with 24px 28px padding and a Cascadia Code/Fira Code/Consolas stack, and onComplete fires once after the final phase. ShimmerLoader supplies the animated fill, cycling icon and label, optional percent and token readout; TypeWritter types text character by character with a blinking caret.",
+    },
+    // ---- Flowing Blue Background --------------------------------------
+    {
+        id: "flowing-blue-background",
+        title: "Flowing Blue Background",
+        category: "background",
+        addedAt: "2026-11-29",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "A full-surface WebGL background that samples an embedded blue JPEG through cover-fit mapping and slowly displaces it with two low-frequency noise fields, with a brighter breathing glow toward the lower edge, DPR cap and reduced-motion support.",
+        preview: () => (
+            <div className="w-full h-full overflow-hidden" style={{ background: "#0b0b0b" }}>
+                <FlowingBlueBackground />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Build a React + TypeScript full-surface WebGL background component named FlowingBlueBackground. Use only React and native WebGL1. Embed the supplied JPEG as a base64 data URI and upload it as a texture with LINEAR filtering and CLAMP_TO_EDGE wrapping. Use a fullscreen triangle-strip quad with the exact vertex shader mapping p*0.5+0.5, flipped Y, and a fragment shader that performs cover-fit UV mapping from res and img uniforms, samples two low-frequency value-noise fields at u*2.6 and u*3.8, converts them to angles with time offsets t*0.22/t*0.15 and -t*0.18/t*0.24, displaces the sample UV by (cos(a)+0.5*cos(b), sin(a)+0.5*sin(b))*0.03, strengthens the displacement toward the lower half with smoothstep(0.1,0.85,u.y), applies a soft breathing multiplier 1+0.09*sin(t*0.9+u.x*3)*smoothstep(0.3,1,u.y), and clamps the sampled UV to 0..1. Default speed is 0.5, cap devicePixelRatio at 2, resize the backing store from the component root with ResizeObserver and window resize, expose window.__seek/__play/__pause, and pause automatically under prefers-reduced-motion."
+    },
+];

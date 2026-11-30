@@ -43,6 +43,7 @@ export default defineConfig(({mode}) => {
         '@stores': path.resolve(__dirname, 'src/components/ui/CloudScroll/stores'),
         '@constants': path.resolve(__dirname, 'src/components/ui/CloudScroll/constants'),
         '@types': path.resolve(__dirname, 'src/components/ui/CloudScroll/types'),
+        '@/components/ui': path.resolve(__dirname, 'src/components/ui'),
         '@': path.resolve(__dirname, '.'),
       },
     },

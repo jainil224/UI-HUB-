@@ -57,6 +57,32 @@ export type TemplateCategory = (typeof templateCategories)[number];
 
 export const websiteTemplates: TemplateItem[] = [
   {
+    id: 'brandly-preloader-hero',
+    title: 'Brandly Preloader Hero',
+    previewVideo: '/assets/template-previews/Brandly Preloader Hero.webm',
+    description: 'Brandly Preloader Hero - single-file premium designer portfolio hero with a glowing orange Brandly curtain loader, eased percentage counter, animated logo draw, staggered white nav and serif-sans headline reveal, circuit frame pulses and an ember-gradient bottom glow.',
+    category: 'Agency & Portfolio',
+    badge: 'NEW',
+    framework: 'Plain HTML + Vanilla JavaScript',
+    styling: 'Scoped CSS + Google Fonts',
+    animation: 'Curtain preloader + staggered CSS reveals + SVG pulse',
+    isPro: false,
+    liveDemoUrl: '/assets/build-sections/brandly-preloader-hero/index.html',
+    previewGradient: 'from-[#050505] via-[#1a0a04] to-[#ff8a2b]',
+    accentColor: '#F2540B',
+    stats: { pages: 1, rating: 5, downloads: '0' },
+    features: [
+      'Single self-contained HTML file with inline CSS, SVG decor and a requestAnimationFrame percentage loader held to a 2.6s minimum.',
+      'Top and bottom charcoal curtains split open on a glowing orange hairline once the page and fonts are ready.',
+      'Brand mark draws stroke-by-stroke, fills, pops an orange dot and letters rise into the centered Brandly wordmark.',
+      'Large corner percentage counter eases to 100 with tabular numerals and an 8s safety timeout that never traps the visitor.',
+      'White floating navigation drops in with brand glyph, services links, My templates shortcut and Figma-style View Works button.',
+      'Two-line premium headline reveals with Instrument Serif italics, availability pill shimmer, description and Book a call CTA.',
+      'Animated circuit traces, dotted ticks, side frame diagonals and a breathing ember glow complete the full-viewport hero.',
+    ],
+    promptPreview: `Recreate the supplied Brandly Preloader Hero as one self-contained HTML file with inline CSS, SVG decoration and vanilla JavaScript. Build a full-viewport rounded hero on #050505 with a black-to-ember gradient, a fixed Brandly preloader that eases a large corner percentage to 100 over at least 2.6s, draws and fills a custom brand glyph, rises the Brandly letters, then splits top and bottom 50.5% charcoal curtains apart on a glowing orange hairline. Hold all hero animations paused until the curtains open, then drop in a centered white navigation with brand mark, Services/Pricings/Reviews/About Us links, My templates shortcut and a View Works button. Reveal a New availability badge with shimmer, a two-line premium design headline using Instrument Serif italics, supporting designer copy, a Book a call CTA and a bottom-right social cluster. Add SVG frame diagonals, dotted ticks, circuit traces with traveling white pulses, a breathing bottom glow, responsive nav collapsing at 720px and a reduced-motion fallback. Preserve the exact markup, styles and script provided in the template source.`,
+  },
+  {
     id: 'magusd',
     title: 'MagUSD',
     previewVideo: '/assets/template-previews/MagUSD.webm',

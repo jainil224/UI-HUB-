@@ -108,6 +108,7 @@ export const TEMPLATE_SOURCE_FILES: Record<string, string> = {
     'distill-comparison-hero': 'DistillStandalone.html',
     'seaRing': 'SeaRingStandalone.html',
     'halo-arch-hero': 'HaloArchHero.tsx',
+    'brandly-preloader-hero': 'BrandlyPreloaderHeroStandalone.html',
 };
 
 /**
@@ -156,6 +157,9 @@ export const TEMPLATE_PUBLIC_ASSETS: Record<string, TemplatePublicAsset[]> = {
     'seaRing': [
         { src: '/assets/build-sections/sea-ring/index.html', folder: 'assets/build-sections/sea-ring' },
     ],
+    'brandly-preloader-hero': [
+        { src: '/assets/build-sections/brandly-preloader-hero/index.html', folder: 'assets/build-sections/brandly-preloader-hero' },
+    ],
 };
 
 /** Canvas colour shown behind a preview while its chunk is still loading. */
@@ -187,6 +191,7 @@ export const TEMPLATE_PREVIEW_BGS: Record<string, string> = {
     'distill-comparison-hero': 'bg-[#EEF0F2]',
     'seaRing': 'bg-[#0A0E11]',
     'halo-arch-hero': 'bg-[#F6F4EF]',
+    'brandly-preloader-hero': 'bg-[#050505]',
 };
 
 const prefetchedChunks = new Set<string>();

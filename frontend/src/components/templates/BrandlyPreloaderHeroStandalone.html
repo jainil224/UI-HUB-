@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Premium Design Hero</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Instrument+Serif:ital@1&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --orange: #f2540b;
+    --orange-hot: #ff8a2b;
+    --orange-text: #ee5a14;
+    --ink: #0b0b0b;
+    --white: #ffffff;
+    --muted: #6b6b6b;
+    --ease: cubic-bezier(.2, .7, .2, 1);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; background: #050505; }
+  body {
+    font-family: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    color: var(--white);
+    -webkit-font-smoothing: antialiased;
+    padding: 6px;
+  }
+
+  /* ---------- HERO FRAME ---------- */
+  .hero {
+    position: relative;
+    min-height: calc(100vh - 12px);
+    border-radius: 22px;
+    overflow: hidden;
+    isolation: isolate;
+    background:
+      linear-gradient(180deg,
+        #000 0%,
+        #000 32%,
+        #1a0a04 44%,
+        #5c2008 58%,
+        #b8410a 72%,
+        #e8560e 84%,
+        #ff8a2b 100%);
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  /* bottom glow breathing */
+  .hero::before {
+    content: "";
+    position: absolute; inset: 0;
+    z-index: -1;
+    background: radial-gradient(60% 45% at 50% 100%, rgba(255,150,50,.55), transparent 70%);
+    animation: breathe 5s ease-in-out infinite;
+  }
+  /* inner hairline border */
+  .hero::after {
+    content: "";
+    position: absolute; inset: 0;
+    border-radius: inherit;
+    border: 1px solid rgba(255,255,255,.08);
+    pointer-events: none;
+  }
+  @keyframes breathe { 0%,100% { opacity: .6 } 50% { opacity: 1 } }
+
+  /* ---------- BACKGROUND DECOR (SVG) ---------- */
+  .decor {
+    position: absolute; inset: 0;
+    width: 100%; height: 100%;
+    z-index: -1;
+    pointer-events: none;
+  }
+  .decor .frame-line { stroke: rgba(255,255,255,.22); stroke-width: 1; fill: none; }
+  .decor .frame-line.faint { stroke: rgba(255,255,255,.1); }
+  .decor .circuit { stroke: rgba(255,255,255,.28); stroke-width: 1; fill: none; }
+  .decor .pulse {
+    stroke: #fff; stroke-width: 1.6; fill: none;
+    stroke-dasharray: 26 400;
+    stroke-linecap: round;
+    filter: drop-shadow(0 0 4px #fff);
+    animation: travel 3.2s linear infinite;
+  }
+  .decor .pulse.d2 { animation-delay: -1.1s; }
+  .decor .pulse.d3 { animation-delay: -2.1s; }
+  @keyframes travel { from { stroke-dashoffset: 426 } to { stroke-dashoffset: 0 } }
+  .decor .tick { stroke: rgba(255,255,255,.45); stroke-width: 1; }
+  .decor .node { fill: none; stroke: rgba(255,255,255,.5); stroke-width: 1; }
+
+  /* ---------- NAV ---------- */
+  .nav {
+    position: relative;
+    margin-top: 12px;
+    width: min(92%, 416px + 380px);
+    max-width: 800px;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 18px;
+    padding: 8px 8px 8px 22px;
+    background: #fff;
+    color: #111;
+    border-radius: 12px;
+    box-shadow:
+      0 0 0 3px rgba(255,255,255,.14),
+      0 0 22px rgba(255,255,255,.25),
+      0 8px 30px rgba(0,0,0,.35);
+    opacity: 0; transform: translateY(-14px);
+    animation: dropIn .8s var(--ease) .1s forwards;
+    z-index: 5;
+  }
+  .brand { display: flex; align-items: center; gap: 8px; font-weight: 600; font-size: 14px; letter-spacing: -.01em; white-space: nowrap; }
+  .brand svg { width: 22px; height: 22px; }
+  .links { display: flex; gap: 22px; list-style: none; }
+  .links a { color: #777; text-decoration: none; font-size: 12.5px; font-weight: 500; transition: color .2s; }
+  .links a:hover { color: #111; }
+  .nav-right { display: flex; align-items: center; gap: 14px; }
+  .tpl { display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 500; color: #222; text-decoration: none; white-space: nowrap; }
+  .tpl i { width: 9px; height: 15px; border-radius: 3px; background: linear-gradient(180deg, #ff7a1a, #ee4a0a); display: inline-block; }
+  .btn-dark {
+    display: flex; align-items: center; gap: 8px;
+    background: #141414; color: #fff; text-decoration: none;
+    font-size: 12.5px; font-weight: 500;
+    padding: 9px 14px; border-radius: 9px;
+    box-shadow: inset 0 0 0 1px rgba(255,255,255,.15), 0 0 0 2px rgba(255,255,255,.25);
+    transition: transform .2s var(--ease);
+    white-space: nowrap;
+  }
+  .btn-dark:hover { transform: translateY(-1px); }
+  .fig { display: grid; grid-template-columns: 5px 5px; grid-template-rows: repeat(3, 5px); gap: 0; }
+  .fig span { display: block; }
+  .fig span:nth-child(1) { background: #f24e1e; border-radius: 3px 0 0 3px; }
+  .fig span:nth-child(2) { background: #ff7262; border-radius: 0 3px 3px 0; }
+  .fig span:nth-child(3) { background: #a259ff; border-radius: 3px 0 0 3px; }
+  .fig span:nth-child(4) { background: #1abcfe; border-radius: 0 3px 3px 0; }
+  .fig span:nth-child(5) { background: #0acf83; border-radius: 3px 0 0 3px; }
+
+  /* ---------- CONTENT ---------- */
+  .content {
+    flex: 1;
+    display: flex; flex-direction: column; align-items: center;
+    padding-top: clamp(60px, 11vh, 110px);
+    text-align: center;
+    width: 100%;
+    padding-inline: 20px;
+  }
+
+  .badge {
+    display: inline-flex; align-items: center; gap: 9px;
+    background: rgba(32,32,32,.92);
+    border: 1px solid rgba(255,255,255,.12);
+    border-radius: 8px;
+    padding: 4px 10px 4px 4px;
+    font-size: 11px; font-weight: 500; color: #eee;
+    position: relative; overflow: hidden;
+    opacity: 0; transform: translateY(14px);
+    animation: rise .8s var(--ease) .35s forwards;
+  }
+  .badge b {
+    background: linear-gradient(180deg, #ff7a2a, #e9490a);
+    color: #fff; font-weight: 600; font-size: 10.5px;
+    padding: 3px 8px; border-radius: 5px;
+  }
+  .badge::after {
+    content: ""; position: absolute; top: 0; bottom: 0; width: 40%;
+    left: -60%;
+    background: linear-gradient(100deg, transparent, rgba(255,255,255,.18), transparent);
+    animation: shimmer 4s ease-in-out 1.6s infinite;
+  }
+  @keyframes shimmer { 0% { left: -60% } 45%,100% { left: 130% } }
+
+  h1 {
+    margin-top: 22px;
+    font-weight: 600;
+    font-size: clamp(38px, 6.6vw, 64px);
+    line-height: 1.04;
+    letter-spacing: -.035em;
+    color: #fff;
+  }
+  h1 .line { display: block; overflow: hidden; padding-bottom: .08em; }
+  h1 .line > span {
+    display: inline-block;
+    transform: translateY(110%);
+    opacity: 0;
+    animation: lineUp 1s var(--ease) forwards;
+  }
+  h1 .line:nth-child(1) > span { animation-delay: .5s; }
+  h1 .line:nth-child(2) > span { animation-delay: .65s; }
+  h1 em {
+    font-family: "Instrument Serif", "Times New Roman", Georgia, serif;
+    font-style: italic; font-weight: 400;
+    letter-spacing: -.02em;
+    font-size: 1.08em;
+  }
+  h1 .em-white { color: #f3ece6; }
+  h1 .em-orange { color: var(--orange-text); }
+  @keyframes lineUp { to { transform: translateY(0); opacity: 1 } }
+
+  .sub {
+    margin-top: 22px;
+    max-width: 440px;
+    font-size: 13px; line-height: 1.7; font-weight: 500;
+    color: rgba(255,255,255,.92);
+    opacity: 0; transform: translateY(14px);
+    animation: rise .8s var(--ease) .9s forwards;
+  }
+
+  .cta {
+    margin-top: 20px;
+    display: inline-flex; align-items: center; gap: 8px;
+    background: #fff; color: #111; text-decoration: none;
+    font-size: 12.5px; font-weight: 500;
+    padding: 10px 18px; border-radius: 10px;
+    box-shadow: 0 0 0 3px rgba(255,255,255,.18), 0 0 24px rgba(255,255,255,.3);
+    opacity: 0; transform: translateY(14px);
+    animation: rise .8s var(--ease) 1.1s forwards;
+    transition: transform .25s var(--ease), box-shadow .25s;
+  }
+  .cta:hover { transform: translateY(-2px) scale(1.03); box-shadow: 0 0 0 4px rgba(255,255,255,.25), 0 0 34px rgba(255,255,255,.45); }
+  .cta svg { width: 14px; height: 14px; }
+
+  @keyframes rise { to { opacity: 1; transform: translateY(0) } }
+  @keyframes dropIn { to { opacity: 1; transform: translateY(0) } }
+
+  /* ---------- SOCIALS ---------- */
+  .socials {
+    position: absolute; right: 0; bottom: 0;
+    display: flex; gap: 8px;
+    padding: 10px 12px 10px 14px;
+    background: #000;
+    border-top-left-radius: 22px;
+    opacity: 0; animation: rise .8s var(--ease) 1.4s forwards;
+  }
+  .socials a {
+    width: 28px; height: 28px; border-radius: 50%;
+    background: #1b1b1b; border: 1px solid rgba(255,255,255,.12);
+    display: grid; place-items: center; color: #fff; text-decoration: none;
+    font-size: 10.5px; font-weight: 700;
+    transition: background .2s, transform .2s var(--ease);
+  }
+  .socials a:hover { background: #333; transform: translateY(-2px); }
+
+  /* ---------- RESPONSIVE ---------- */
+  @media (max-width: 720px) {
+    .links { display: none; }
+    .tpl { display: none; }
+    .nav { padding-left: 16px; }
+    .decor { opacity: .6; }
+  }
+  /* ---------- PRELOADER ---------- */
+  body.loading { overflow: hidden; }
+  /* hold every hero animation until the intro has finished */
+  body:not(.ready) .hero *,
+  body:not(.ready) .hero::before { animation-play-state: paused !important; }
+
+  .preloader {
+    position: fixed; inset: 0; z-index: 100;
+    display: grid; place-items: center;
+    pointer-events: all;
+  }
+  .preloader.done { pointer-events: none; visibility: hidden; transition: visibility 0s 1.4s; }
+  .pl-panel {
+    position: absolute; left: 0; right: 0; height: 50.5%;
+    background: #050505;
+    transition: transform 1.1s cubic-bezier(.76, 0, .24, 1);
+  }
+  .pl-top { top: 0; }
+  .pl-bot { bottom: 0; }
+  .pl-top::after, .pl-bot::after {
+    content: ""; position: absolute; left: 0; right: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, #ff8a2b, #fff, #ff8a2b, transparent);
+    box-shadow: 0 0 18px 2px rgba(255,120,30,.8);
+    opacity: 0; transition: opacity .3s;
+  }
+  .pl-top::after { bottom: 0; }
+  .pl-bot::after { top: 0; }
+  .preloader.opening .pl-top::after,
+  .preloader.opening .pl-bot::after { opacity: 1; }
+  .preloader.opening .pl-top { transform: translateY(-101%); }
+  .preloader.opening .pl-bot { transform: translateY(101%); }
+
+  .pl-glow {
+    position: absolute; left: 50%; bottom: -30%;
+    width: 80vw; height: 60vh; transform: translateX(-50%);
+    background: radial-gradient(closest-side, rgba(255,110,25,.45), transparent);
+    filter: blur(30px);
+    animation: breathe 3s ease-in-out infinite;
+    transition: opacity .5s;
+  }
+  .pl-center {
+    position: relative; z-index: 2;
+    display: flex; flex-direction: column; align-items: center; gap: 22px;
+    transition: opacity .5s, transform .6s var(--ease);
+  }
+  .pl-logo { width: 64px; height: 64px; overflow: visible; }
+  .pl-logo .draw {
+    fill: none; stroke: #fff; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round;
+    stroke-dasharray: 120; stroke-dashoffset: 120;
+    animation: drawStroke 1.4s var(--ease) .2s forwards;
+  }
+  .pl-logo .fill { fill: #fff; opacity: 0; animation: fadeIn .6s ease 1.2s forwards; }
+  .pl-logo .dot { fill: #ff6a1a; opacity: 0; transform-origin: center; animation: pop .6s var(--ease) 1.4s forwards; }
+  @keyframes drawStroke { to { stroke-dashoffset: 0 } }
+  @keyframes fadeIn { to { opacity: 1 } }
+  @keyframes pop { 0% { opacity: 0; transform: scale(0) } 100% { opacity: 1; transform: scale(1) } }
+
+  .pl-name { font-size: 15px; font-weight: 600; letter-spacing: .02em; display: flex; overflow: hidden; }
+  .pl-name span {
+    display: inline-block; transform: translateY(110%);
+    animation: lineUp .7s var(--ease) forwards;
+  }
+  .pl-bar { width: min(220px, 56vw); height: 2px; background: rgba(255,255,255,.12); border-radius: 2px; overflow: hidden; }
+  .pl-bar i {
+    display: block; height: 100%; width: 100%;
+    background: linear-gradient(90deg, #e8490a, #ff9a3c);
+    transform-origin: left; transform: scaleX(0);
+    box-shadow: 0 0 12px rgba(255,120,30,.9);
+  }
+  .pl-count {
+    position: absolute; z-index: 2; left: 28px; bottom: 22px;
+    font-size: clamp(54px, 11vw, 120px); font-weight: 600; letter-spacing: -.05em; line-height: 1;
+    color: rgba(255,255,255,.92);
+    font-variant-numeric: tabular-nums;
+    transition: opacity .4s, transform .6s var(--ease);
+  }
+  .pl-count small { font-size: .32em; letter-spacing: 0; margin-left: 4px; color: #ff7a2a; }
+  .pl-tag {
+    position: absolute; z-index: 2; right: 28px; bottom: 30px;
+    font-size: 11px; color: rgba(255,255,255,.5); letter-spacing: .12em; text-transform: uppercase;
+    transition: opacity .4s;
+  }
+  .preloader.opening .pl-center { opacity: 0; transform: scale(.92); }
+  .preloader.opening .pl-count { opacity: 0; transform: translateY(20px); }
+  .preloader.opening .pl-tag, .preloader.opening .pl-glow { opacity: 0; }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: .01ms !important; animation-delay: 0s !important; animation-iteration-count: 1 !important; }
+  }
+</style>
+</head>
+<body class="loading">
+
+  <!-- PRELOADER -->
+  <div class="preloader" id="preloader" aria-hidden="true">
+    <div class="pl-panel pl-top"></div>
+    <div class="pl-panel pl-bot"></div>
+    <div class="pl-glow"></div>
+    <div class="pl-center">
+      <svg class="pl-logo" viewBox="0 0 24 24">
+        <path class="draw" d="M4 14a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4Z" />
+        <circle class="fill" cx="12" cy="13" r="3" />
+        <circle class="dot" cx="19" cy="5" r="1.6" />
+      </svg>
+      <div class="pl-name" id="plName"></div>
+      <div class="pl-bar"><i id="plBar"></i></div>
+    </div>
+    <div class="pl-count"><span id="plNum">0</span><small>%</small></div>
+    <div class="pl-tag">Loading experience</div>
+  </div>
+
+  <section class="hero" id="hero">
+
+    <!-- Decorative frame lines + circuit (scales with section) -->
+    <svg class="decor" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
+      <!-- side frame diagonals -->
+      <path class="frame-line" d="M0 150 L70 250 L70 560 L0 600" />
+      <path class="frame-line" d="M1000 150 L930 250 L930 560 L1000 600" />
+      <path class="frame-line faint" d="M70 250 L70 150" />
+      <path class="frame-line faint" d="M930 250 L930 150" />
+      <!-- bottom inner panel lines -->
+      <path class="frame-line faint" d="M180 410 L820 410" />
+      <path class="frame-line faint" d="M180 410 L180 600" />
+      <path class="frame-line faint" d="M820 410 L820 600" />
+
+      <!-- dotted tick rows -->
+      <g class="tick">
+        <path d="M190 422 v8 M196 422 v8 M202 422 v8 M208 422 v8 M214 422 v8 M220 422 v8 M226 422 v8 M232 422 v8 M238 422 v8" />
+        <path d="M762 422 v8 M768 422 v8 M774 422 v8 M780 422 v8 M786 422 v8 M792 422 v8 M798 422 v8 M804 422 v8" />
+      </g>
+      <circle class="node" cx="248" cy="426" r="3.5" />
+      <circle class="node" cx="752" cy="426" r="3.5" />
+
+      <!-- center circuit -->
+      <g>
+        <path class="circuit" id="c1" d="M470 600 L470 520 Q470 500 455 490 L430 470 Q415 458 415 440 L415 410" />
+        <path class="circuit" id="c2" d="M530 600 L530 520 Q530 500 545 490 L570 470 Q585 458 585 440 L585 410" />
+        <path class="circuit" id="c3" d="M500 600 L500 470 L500 410" />
+        <path class="circuit" d="M440 600 L440 540 L400 500 L400 470" />
+        <path class="circuit" d="M560 600 L560 540 L600 500 L600 470" />
+        <path class="pulse" d="M470 600 L470 520 Q470 500 455 490 L430 470 Q415 458 415 440 L415 410" />
+        <path class="pulse d2" d="M530 600 L530 520 Q530 500 545 490 L570 470 Q585 458 585 440 L585 410" />
+        <path class="pulse d3" d="M500 600 L500 470 L500 410" />
+      </g>
+    </svg>
+
+    <!-- NAV -->
+    <header class="nav">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M4 14a8 8 0 0 1 16 0v4a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2v-4Z" fill="#111"/><circle cx="12" cy="13" r="3" fill="#fff"/></svg>
+        Brandly
+      </div>
+      <ul class="links">
+        <li><a href="#services">Services</a></li>
+        <li><a href="#pricing">Pricings</a></li>
+        <li><a href="#reviews">Reviews</a></li>
+        <li><a href="#about">About Us</a></li>
+      </ul>
+      <div class="nav-right">
+        <a class="tpl" href="#templates"><i></i>My templates</a>
+        <a class="btn-dark" href="#works">
+          <span class="fig"><span></span><span></span><span></span><span></span><span></span></span>
+          View Works
+        </a>
+      </div>
+    </header>
+
+    <!-- CONTENT -->
+    <div class="content">
+      <div class="badge"><b>New</b> Available for New Work</div>
+
+      <h1>
+        <span class="line"><span>Premium <em class="em-white">design</em></span></span>
+        <span class="line"><span>to grow your <em class="em-orange">business</em></span></span>
+      </h1>
+
+      <p class="sub">
+        Designer &amp; Framer Developer, Helping Founders to Create Logo + Brand Guideline Design &amp; High Converting Website with Web App Design
+      </p>
+
+      <a class="cta" href="#book">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg>
+        Book a call
+      </a>
+    </div>
+
+    <!-- SOCIALS -->
+    <nav class="socials" aria-label="Social links">
+      <a href="#" aria-label="LinkedIn">in</a>
+      <a href="#" aria-label="X">𝕏</a>
+      <a href="#" aria-label="More">●</a>
+    </nav>
+  </section>
+
+<script>
+(function () {
+  var body = document.body;
+  var pre = document.getElementById('preloader');
+  var num = document.getElementById('plNum');
+  var bar = document.getElementById('plBar');
+  var nameEl = document.getElementById('plName');
+
+  // brand name, letter by letter (keep in sync with the nav brand)
+  var BRAND = 'Brandly';
+  BRAND.split('').forEach(function (ch, i) {
+    var s = document.createElement('span');
+    s.textContent = ch;
+    s.style.animationDelay = (0.5 + i * 0.06) + 's';
+    nameEl.appendChild(s);
+  });
+
+  var MIN_MS = 2600;            // minimum time the intro stays on screen
+  var start = performance.now();
+  var loaded = false;
+  var finished = false;
+
+  function ready() { loaded = true; }
+  if (document.readyState === 'complete') ready();
+  else window.addEventListener('load', ready);
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () {});
+
+  var shown = 0;
+  function tick(now) {
+    var t = Math.min((now - start) / MIN_MS, 1);
+    var eased = 1 - Math.pow(1 - t, 3);
+    // hold at 92% until the page has really loaded
+    var target = loaded ? eased * 100 : Math.min(eased * 100, 92);
+    shown += (target - shown) * 0.2;
+    var v = Math.min(Math.round(shown), 100);
+    num.textContent = v;
+    bar.style.transform = 'scaleX(' + (shown / 100) + ')';
+
+    if (loaded && t >= 1 && shown > 99.4 && !finished) {
+      finished = true;
+      num.textContent = 100;
+      bar.style.transform = 'scaleX(1)';
+      setTimeout(open, 250);
+      return;
+    }
+    requestAnimationFrame(tick);
+  }
+
+  function open() {
+    pre.classList.add('opening');
+    // start the hero's own entrance animations as the curtains part
+    setTimeout(function () {
+      body.classList.add('ready');
+      body.classList.remove('loading');
+    }, 450);
+    setTimeout(function () { pre.classList.add('done'); }, 1200);
+  }
+
+  // safety net: never trap the visitor behind the loader
+  setTimeout(function () { if (!finished) { finished = true; loaded = true; open(); } }, 8000);
+
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>

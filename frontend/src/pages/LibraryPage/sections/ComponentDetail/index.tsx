@@ -4,7 +4,7 @@ import { PreviewInteractionProvider } from '../../../../context/PreviewInteracti
 import { PERSISTENT_AUTO_DEMO_CATEGORIES } from '../../../../utils/previewAutoDemo';
 import { motion, AnimatePresence, useReducedMotion, useMotionValue } from 'motion/react';
 import {
-    ChevronLeft, RotateCcw, Eye, Code,
+    ChevronLeft, RotateCcw, Eye, Code, Terminal,
     Check, Copy, Zap, Brain, Heart, ExternalLink, Download, Lock, ChevronDown, ChevronUp,
     Maximize2, Minimize2, Sparkles, Bot, Loader2, FolderPlus, Folder, Share2, Link2
 } from 'lucide-react';
@@ -42,6 +42,7 @@ import {
     recordComponentView,
 } from '../../../../services/templateViews';
 import { useComponentViewCounts } from '../../../../hooks/useTemplateViewCounts';
+import TerminalUIDocsSection from './TerminalUIDocsSection';
 
 
 /**
@@ -2345,8 +2346,16 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                         </div>
                         </Reveal>
 
+                        {item.id === 'terminal-ui' && (
+                            <Reveal delay={0.1}>
+                                <SectionParallax icon={Terminal}>
+                                    <TerminalUIDocsSection />
+                                </SectionParallax>
+                            </Reveal>
+                        )}
+
                         {/* Props Table */}
-                        {componentConfig.props.length > 0 && (
+                        {componentConfig.props.length > 0 && item.id !== 'terminal-ui' && (
                             <Reveal delay={0.1}>
                                 <section id="props" className="space-y-4 w-full">
                                     <h3 className="text-2xl md:text-3xl font-black uppercase tracking-tight text-white">Props</h3>
