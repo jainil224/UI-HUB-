@@ -1,26 +1,142 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { Link, useNavigate } from 'react-router-dom';
-import { Search, ArrowRight, Sparkles, Flame, Bot } from 'lucide-react';
+import { Search, ArrowRight, Sparkles, Flame } from 'lucide-react';
 import { useSkeleton } from '../../../context/SkeletonContext';
 import { HeroSkeleton } from '../../../components/ui/Skeleton';
 import SearchBox from '../../../components/ui/SearchBox';
 
-// ─── Inline icon badge embedded inside headline text (scales with font via em) ──
-const InlineIcon: React.FC<{ children: React.ReactNode; bg: string }> = ({ children, bg }) => (
-    <motion.span
-        animate={{ y: [0, -0.06, 0], rotate: [0, -4, 0] }}
-        transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-        className={`inline-flex items-center justify-center align-middle w-[0.82em] h-[0.82em] mx-[0.14em] -translate-y-[0.1em] rounded-[22%] border-[3px] md:border-4 border-black shadow-[0.05em_0.07em_0px_#000000] ${bg}`}
-    >
-        {children}
-    </motion.span>
-);
+// ─── 4 AI platforms (Gemini, Grok, ChatGPT removed) ─────────────────────────
 
+const AI_PLATFORMS = [
+    {
+        name: 'Antigravity',
+        // Gradient that matches the colorful Antigravity logo (yellow→red→green→blue)
+        color: 'linear-gradient(90deg, #FFE432 0%, #FC413D 33%, #00B95C 66%, #3186FF 100%)',
+        isGradient: true,
+        bg: 'bg-black',
+        logo: (
+            <img src="/logos/antigravity-color.svg" alt="Antigravity"
+                className="w-full h-full object-contain" draggable={false} />
+        ),
+    },
+    {
+        name: 'Claude',
+        color: '#D97757',
+        isGradient: false,
+        bg: 'bg-[#F5E6DC]',
+        logo: (
+            <img src="/logos/claude-color.svg" alt="Claude"
+                className="w-full h-full object-contain" draggable={false} />
+        ),
+    },
+    {
+        name: 'Cursor',
+        color: '#B0B8C8',
+        isGradient: false,
+        bg: 'bg-[#1A1A1A]',
+        logo: (
+            <img src="/logos/cursor.svg" alt="Cursor"
+                className="w-full h-full object-contain"
+                style={{ filter: 'invert(1)' }} draggable={false} />
+        ),
+    },
+    {
+        name: 'Lovable',
+        color: '#FF529A',
+        isGradient: false,
+        bg: 'bg-[#1A1020]',
+        logo: (
+            <img src="/logos/lovable-color.svg" alt="Lovable"
+                className="w-full h-full object-contain" draggable={false} />
+        ),
+    },
+] as const;
+
+// ─── AI Name chip ─────────────────────────────────────────────────────────────
+//
+// Ghost / blink fix:
+//   • The exit animation uses ONLY opacity (no y/scale movement).
+//     This prevents the "popped-out" absolute element from sliding into
+//     a visible corner before disappearing.
+//   • The clip container has overflow:hidden so even opacity-fading
+//     absolute elements cannot bleed outside the reserved height.
+//   • mode="wait" (not "popLayout") — the old chip fully fades out
+//     BEFORE the new one enters, so there is never two elements visible.
+//
+const ENTER  = { opacity: 0, y: 10 };
+const SHOW   = { opacity: 1, y: 0  };
+const EXIT   = { opacity: 0, y: -10 };
+
+const AIChip: React.FC<{ prefersReduced: boolean }> = ({ prefersReduced }) => {
+    const [index, setIndex] = useState(0);
+
+    useEffect(() => {
+        if (prefersReduced) return;
+        const id = setInterval(() => setIndex(i => (i + 1) % AI_PLATFORMS.length), 2800);
+        return () => clearInterval(id);
+    }, [prefersReduced]);
+
+    const p = AI_PLATFORMS[index];
+
+    // Gradient text needs a wrapper technique; plain colour is simpler.
+    const nameStyle: React.CSSProperties = p.isGradient
+        ? {
+            background: p.color,
+            WebkitBackgroundClip: 'text',
+            WebkitTextFillColor: 'transparent',
+            backgroundClip: 'text',
+          }
+        : { color: p.color };
+
+    return (
+        /*
+         * overflow-hidden clips the exiting absolute element.
+         * min-w keeps the row stable so surrounding text doesn't jump.
+         */
+        <span
+            className="relative inline-flex items-center justify-center overflow-hidden"
+            style={{ minWidth: '5.5em', height: '1.3em' }}
+            aria-live="polite"
+            aria-atomic="true"
+        >
+            <AnimatePresence mode="wait" initial={false}>
+                <motion.span
+                    key={p.name}
+                    initial={prefersReduced ? false : ENTER}
+                    animate={SHOW}
+                    exit={prefersReduced ? undefined : EXIT}
+                    transition={{ duration: 0.3, ease: 'easeInOut' }}
+                    className="absolute inset-0 inline-flex items-center justify-center gap-[0.2em] whitespace-nowrap"
+                >
+                    {/* AI brand logo badge */}
+                    <span
+                        className={`inline-flex items-center justify-center rounded-[22%] border-2 border-black/50 shrink-0 overflow-hidden ${p.bg}`}
+                        style={{ width: '0.82em', height: '0.82em', boxShadow: '0.04em 0.06em 0 rgba(0,0,0,0.5)' }}
+                    >
+                        {p.logo}
+                    </span>
+
+                    {/* AI brand name */}
+                    <span className="font-black italic" style={nameStyle}>
+                        {p.name}
+                    </span>
+                </motion.span>
+            </AnimatePresence>
+        </span>
+    );
+};
+
+// ─── Hero ─────────────────────────────────────────────────────────────────────
 const Hero = () => {
     const { isLoading } = useSkeleton();
     const [searchQuery, setSearchQuery] = useState('');
     const navigate = useNavigate();
+    const prefersReduced = useRef(
+        typeof window !== 'undefined'
+            ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
+            : false
+    ).current;
 
     const handleSearch = (e?: React.FormEvent | React.MouseEvent) => {
         e?.preventDefault();
@@ -34,9 +150,7 @@ const Hero = () => {
             {isLoading ? (
                 <motion.div
                     key="hero-skeleton"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                     transition={{ duration: 0.4 }}
                     className="w-full"
                 >
@@ -45,42 +159,40 @@ const Hero = () => {
             ) : (
                 <motion.section
                     key="hero-real"
-                    initial={{ opacity: 0 }}
-                    animate={{ opacity: 1 }}
-                    exit={{ opacity: 0 }}
+                    initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
                     transition={{ duration: 0.4 }}
                     id="hero"
                     className="relative bg-[#0A0A0A] flex flex-col items-center justify-center px-6 pt-28 pb-24 overflow-hidden border-b-4 border-black"
                 >
-                    {/* Graph-square grid backdrop (matches footer) */}
+                    {/* Grid backdrop */}
                     <div
                         className="absolute inset-0 pointer-events-none"
                         style={{
                             backgroundImage:
-                                'linear-gradient(rgba(255,255,255,0.03) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.03) 1px, transparent 1px)',
+                                'linear-gradient(rgba(255,255,255,0.03) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,0.03) 1px,transparent 1px)',
                             backgroundSize: '32px 32px',
-                            maskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)',
-                            WebkitMaskImage: 'linear-gradient(to bottom, black 60%, transparent 100%)',
+                            maskImage: 'linear-gradient(to bottom,black 60%,transparent 100%)',
+                            WebkitMaskImage: 'linear-gradient(to bottom,black 60%,transparent 100%)',
                         }}
                     />
-                    {/* ── Geometric Decorative Accents ── */}
-                    {/* Top-Left Crimson Red Bauhaus Circle */}
+
+                    {/* Top-Left Red Circle */}
                     <motion.div
                         initial={{ opacity: 0, scale: 0.7, x: -30 }}
                         animate={{ opacity: 1, scale: 1, x: 0 }}
-                        transition={{ duration: 0.8, ease: "easeOut" }}
+                        transition={{ duration: 0.8, ease: 'easeOut' }}
                         className="hidden md:block absolute top-28 sm:top-32 left-4 sm:left-10 md:left-16 w-28 h-28 md:w-40 md:h-40 rounded-full bg-[#E52520] border-4 border-black shadow-[6px_6px_0px_0px_#000000] pointer-events-none z-0"
                     />
 
-                    {/* Bottom-Right Tilted Yellow Bauhaus Card */}
+                    {/* Bottom-Right Yellow Card */}
                     <motion.div
                         initial={{ opacity: 0, scale: 0.7, rotate: 0 }}
                         animate={{ opacity: 1, scale: 1, rotate: 12 }}
-                        transition={{ duration: 0.8, delay: 0.1, ease: "easeOut" }}
+                        transition={{ duration: 0.8, delay: 0.1, ease: 'easeOut' }}
                         className="hidden md:block absolute top-1/2 right-4 sm:right-10 md:right-16 w-28 h-28 md:w-40 md:h-40 bg-[#FFC700] border-4 border-black shadow-[8px_8px_0px_0px_#000000] pointer-events-none z-0 rotate-12"
                     />
 
-                    {/* Bottom-Left Electric Blue Floating Pill */}
+                    {/* Blue Floating Pill */}
                     <motion.div
                         initial={{ opacity: 0, y: 20 }}
                         animate={{ opacity: 1, y: 0 }}
@@ -91,13 +203,12 @@ const Hero = () => {
                         <span className="text-[10px] font-black text-white uppercase tracking-wider">60FPS MOTION</span>
                     </motion.div>
 
-                    {/* ── Main Hero Content ── */}
+                    {/* ── Main Content ── */}
                     <div className="relative z-10 text-center max-w-5xl mx-auto flex flex-col items-center">
 
-                        {/* Top Eyebrow Badge */}
+                        {/* Eyebrow Badge */}
                         <motion.div
-                            initial={{ opacity: 0, y: -10 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ opacity: 0, y: -10 }} animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5 }}
                             className="inline-flex items-center gap-2 px-4 py-1.5 mb-8 rounded-full border-2 border-black bg-white text-black font-black text-xs uppercase tracking-widest shadow-[3px_3px_0px_0px_#000000] hover:translate-x-0.5 hover:translate-y-0.5 transition-transform cursor-default"
                         >
@@ -106,53 +217,58 @@ const Hero = () => {
                             <span className="px-1.5 py-0.5 rounded bg-black text-white text-[10px] font-mono ml-1">PRO</span>
                         </motion.div>
 
-                        {/* Main Typography Headline (Exact Image Font Arrangement) */}
+                        {/* ── Headline: exactly 2 rows ── */}
                         <motion.div
-                            initial={{ opacity: 0, y: 20 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.6, delay: 0.1 }}
-                            className="mb-6 w-full max-w-[1000px] mx-auto text-center"
+                            className="mb-6 w-full"
                         >
-                            <h1 className="hero-title text-[clamp(34px,11.5vw,90px)] text-center text-white leading-[1.04] mb-6 max-w-[1000px] mx-auto">
-                                <span className="block drop-shadow-md sm:whitespace-nowrap">
-                                    <span className="text-white font-semibold">
-                                        Craft the
-                                    </span>
-                                    <InlineIcon bg="bg-[#A78BFA]">
-                                        <Bot className="w-[0.5em] h-[0.5em] text-black" strokeWidth={2.5} />
-                                    </InlineIcon>
-                                    <span className="serif-italic text-[#3D5CFF] drop-shadow-[0_0_30px_rgba(61,92,255,0.45)]">
-                                        Future,
-                                    </span>
+                            <h1
+                                className="font-black text-white text-center leading-[1.18] mb-0"
+                                style={{ fontSize: 'clamp(24px, 5.2vw, 64px)' }}
+                            >
+                                {/* ROW 1 — static */}
+                                <span className="block font-semibold whitespace-nowrap">
+                                    Build stunning interfaces with
                                 </span>
-                                <span className="block mt-2 sm:mt-4 drop-shadow-md sm:whitespace-nowrap">
-                                    <InlineIcon bg="bg-[#FFC700]">
-                                        <Flame className="w-[0.48em] h-[0.48em] text-black" fill="currentColor" strokeWidth={2.5} />
-                                    </InlineIcon>
-                                    <span className="text-white font-semibold">
-                                        of{' '}
+
+                                {/* ROW 2 — UI HUB logo (larger) + Prompts + + AI chip */}
+                                <span
+                                    className="flex items-center justify-center mt-[0.22em]"
+                                    style={{ gap: '0.24em', flexWrap: 'nowrap' }}
+                                >
+                                    {/* UI HUB logo — larger, no coloured box */}
+                                    <img
+                                        src="/logo.svg"
+                                        alt="UI HUB"
+                                        draggable={false}
+                                        className="shrink-0 object-contain"
+                                        style={{ width: '1.1em', height: '1.1em', mixBlendMode: 'screen' }}
+                                    />
+
+                                    {/* Fixed "Prompts +" */}
+                                    <span className="font-black whitespace-nowrap">
+                                        Prompts&nbsp;+
                                     </span>
-                                    <span className="serif-italic text-[#3D5CFF] drop-shadow-[0_0_30px_rgba(61,92,255,0.45)]">
-                                        UI
-                                    </span>
+
+                                    {/* Dynamic AI chip */}
+                                    <AIChip prefersReduced={prefersReduced} />
                                 </span>
                             </h1>
                         </motion.div>
 
-                        {/* Subtitle Description */}
+                        {/* Subtitle */}
                         <motion.p
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                             transition={{ duration: 0.6, delay: 0.2 }}
                             className="text-sm sm:text-base md:text-lg text-neutral-300 max-w-2xl mx-auto mb-10 leading-relaxed font-medium"
                         >
                             A curated collection of <strong className="text-white font-black">100+ premium</strong>, production-ready UI components, AI-powered design prompts, and physics-driven animations.
                         </motion.p>
 
-                        {/* Interactive Search Console */}
+                        {/* Search */}
                         <motion.form
-                            initial={{ opacity: 0, y: 15 }}
-                            animate={{ opacity: 1, y: 0 }}
+                            initial={{ opacity: 0, y: 15 }} animate={{ opacity: 1, y: 0 }}
                             transition={{ duration: 0.5, delay: 0.3 }}
                             onSubmit={handleSearch}
                             className="w-full max-w-2xl mx-auto mb-10 relative"
@@ -179,10 +295,9 @@ const Hero = () => {
                             />
                         </motion.form>
 
-                        {/* Primary CTAs */}
+                        {/* CTAs */}
                         <motion.div
-                            initial={{ opacity: 0 }}
-                            animate={{ opacity: 1 }}
+                            initial={{ opacity: 0 }} animate={{ opacity: 1 }}
                             transition={{ duration: 0.5, delay: 0.4 }}
                             className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center items-center mb-10 w-full sm:w-auto"
                         >
@@ -193,7 +308,6 @@ const Hero = () => {
                                     <ArrowRight size={15} strokeWidth={3} />
                                 </button>
                             </Link>
-
                             <Link to="/templates" className="w-full sm:w-auto">
                                 <button className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl border-3 border-black bg-[#FFC700] text-black font-black text-xs uppercase tracking-widest shadow-[5px_5px_0px_0px_#000000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0px_0px_#000000] transition-all flex items-center justify-center gap-2 cursor-pointer">
                                     <Sparkles size={15} className="text-black fill-black" />
@@ -201,7 +315,6 @@ const Hero = () => {
                                     <span className="px-1.5 py-0.5 bg-black text-white text-[8px] font-mono rounded font-bold">NEW</span>
                                 </button>
                             </Link>
-
                             <Link to="/pricing" className="w-full sm:w-auto">
                                 <button className="w-full sm:w-auto px-6 sm:px-8 py-3.5 sm:py-4 rounded-xl border-3 border-black bg-white text-black font-black text-xs uppercase tracking-widest shadow-[5px_5px_0px_0px_#000000] hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-[3px_3px_0px_0px_#000000] transition-all flex items-center justify-center gap-2 cursor-pointer">
                                     <span>VIEW PLANS</span>
