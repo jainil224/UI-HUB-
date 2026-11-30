@@ -1,4 +1,4 @@
-﻿<p align="center">
+<p align="center">
   <img src="frontend/public/logo.svg" alt="UI HUB" width="180" />
 </p>
 
@@ -50,36 +50,27 @@ Verified catalog numbers in the current repository and live site:
 
 ## 2. Demo: Build with UI HUB
 
-<video controls preload="metadata" width="100%">
-  <source src="readme-videos/build%20withe%20UI%20HUB.mp4" type="video/mp4" />
-  Your browser does not support HTML video. [Open the Build with UI HUB demo](readme-videos/build%20withe%20UI%20HUB.mp4).
-</video>
+![Build with UI HUB demo preview](priview/build%20withe%20UI%20HUB.gif)
 
-Repository-relative source: `readme-videos/build withe UI HUB.mp4`
+> Animated preview renders inline on GitHub.
 
 ---
 
 ## 3. Demo: Component Section
 
-<video controls preload="metadata" width="100%">
-  <source src="readme-videos/componenet%20section.mp4" type="video/mp4" />
-  Your browser does not support HTML video. [Open the component section demo](readme-videos/componenet%20section.mp4).
-</video>
+![Component section demo preview](priview/componenet%20section.gif)
 
-Repository-relative source: `readme-videos/componenet section.mp4`
+> Animated preview renders inline on GitHub.
 
 ---
 
 ## 4. Demo: Template Section
 
-<video controls preload="metadata" width="100%">
-  <source src="readme-videos/template%20section.mp4" type="video/mp4" />
-  Your browser does not support HTML video. [Open the template section demo](readme-videos/template%20section.mp4).
-</video>
+![Template section demo preview](priview/template%20section.gif)
 
-Repository-relative source: `readme-videos/template section.mp4`
+> Animated preview renders inline on GitHub.
 
-> Commit the `readme-videos/` folder with this README so GitHub can serve the three MP4 files.
+> GitHub README files do not render raw repository `<video>` elements. These animated GIF previews render inline so visitors can watch the demos directly in the README.
 
 ---
 
@@ -124,7 +115,7 @@ UI-HUB-/
   cli/            ui-hub-cli terminal client
   docs/           CLI, MCP, and deploy/runbook documentation
   scripts/        Root utility scripts
-  readme-videos/  Local MP4 demo sources used by this README
+  priview/        Animated GIF demo previews rendered in this README
 ```
 
 > The published MCP server home is [jainil224/UI-HUB-MCP-](https://github.com/jainil224/UI-HUB-MCP-). The mcp-server/ directory in this repository is the sync working copy.
