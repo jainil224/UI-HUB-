@@ -88,7 +88,9 @@ const BentoCard = ({ spec, comp }: { spec: BentoSpec; comp: BentoComp }) => {
             whileInView={{ opacity: 1, y: 0 }}
             viewport={{ once: true }}
             transition={{ duration: 0.4, ease: 'easeOut' }}
-            onClick={() => {
+            onClick={(e) => {
+                // Ignore synthetic auto-demo clicks bubbling from idle live previews
+                if (!e.isTrusted || e.defaultPrevented) return;
                 navigate(`/library?id=${comp.id}`);
                 window.scrollTo(0, 0);
             }}

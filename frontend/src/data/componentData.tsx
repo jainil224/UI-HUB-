@@ -112,6 +112,7 @@ const GeneratingOrb = React.lazy(() => import('../components/ui/GeneratingOrb'))
 const TradingCandles = React.lazy(() => import('../components/ui/TradingCandles'));
 const TradingCandle = React.lazy(() => import('../components/ui/TradingCandle'));
 const Acodibg = React.lazy(() => import('../components/ui/Acodibg'));
+const Acoding = React.lazy(() => import('../components/ui/Acoding'));
 const RingImage = React.lazy(() => import('../components/ui/RingImage'));
 const DealWheel = React.lazy(() => import('../components/ui/DealWheel').then(m => ({ default: m.DealWheel })));
 const GradientASCII = React.lazy(() => import('../components/ui/GradientASCII'));
@@ -1727,7 +1728,7 @@ const ThreeDSliderPreview: React.FC = () => {
             overflow: 'hidden',
             borderRadius: '24px'
         }}>
-            <ThreeDSlider autoPlay={true} interval={6000} />
+            <ThreeDSlider autoPlay={false} interval={6000} />
 
             {/* Library Themed Overlay */}
             <div style={{
@@ -2836,6 +2837,7 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'trading-candles': TradingCandles,
     'trading-candle': TradingCandle,
     'acodibg': Acodibg,
+    'acoding': Acoding,
     'ring-image': RingImage,
     'deal-wheel': DealWheel,
     'gradient-ascii': GradientASCII,
@@ -5028,7 +5030,7 @@ const AuroraBpmLoaderPreview: React.FC = () => {
             padding: 28,
         }}>
             <Suspense fallback={null}>
-                <AuroraBpmLoader autoPlay label="sync" />
+                <AuroraBpmLoader label="sync" />
             </Suspense>
         </div>
     );
@@ -15763,7 +15765,7 @@ Live Link: https://ai.studio/apps/e15c9ca4-119e-4483-a2a9-14b15669f991`,
         description: "A symbiote pill button whose goo tentacles lunge at a drawn hand, crawl over it as a venom coating, and snap back with spikes and droplets.",
         preview: () => (
             <div className="w-full h-full flex items-center justify-center overflow-hidden bg-[#F0F0F0]">
-                <VenomButton />
+                <VenomButton autoplay={false} />
             </div>
         ),
         code: `import VenomButton from '@/components/ui/VenomButton';\n\nexport default function Demo() {\n  return (\n    <div className="w-full h-[520px] flex items-center justify-center bg-[#F0F0F0] rounded-3xl">\n      <VenomButton label="We are Venom" />\n    </div>\n  );\n}`,
@@ -15782,7 +15784,7 @@ Live Link: https://ai.studio/apps/e15c9ca4-119e-4483-a2a9-14b15669f991`,
         description: "A lacquered red pill button strung with spider-web strands that sense a drawn glove, lunge to grab it, splat webbing across it and snap back under gravity.",
         preview: () => (
             <div className="w-full h-full flex items-center justify-center overflow-hidden bg-black">
-                <SpiderButton autoplay />
+                <SpiderButton />
             </div>
         ),
         code: `import SpiderButton from '@/components/ui/SpiderButton';\n\nexport default function Demo() {\n  return (\n    <div className="w-full h-[520px] flex items-center justify-center bg-black rounded-3xl">\n      <SpiderButton label="let’s collaborate" autoplay />\n    </div>\n  );\n}`,
@@ -15925,7 +15927,7 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         description: "A scroll-driven Three.js candlestick heart: seven rounded SDF candles brighten, then a white fill front and coloured glow sweep down them in world space while faint chart candles fade into the dark, with DPR cap and reduced-motion support.",
         preview: () => (
             <div className="w-full h-full overflow-hidden bg-black">
-                <TradingCandle compact autoPlay title={null} heartY={0.5} />
+                <TradingCandle compact title={null} heartY={0.5} />
             </div>
         ),
         code: "",
@@ -15943,7 +15945,7 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         description: "A scroll-driven Canvas 2D glass analytics carousel: six hand-painted cards warp across the viewport with exponential inertia, velocity-based blur, edge highlights and a DPR-capped offscreen strip.",
         preview: () => (
             <div className="w-full h-full overflow-hidden" style={{ background: '#e4e7ea' }}>
-                <Acodibg compact autoPlay showHint={false} />
+                <Acodibg compact showHint={false} />
             </div>
         ),
         code: "",
@@ -16040,5 +16042,23 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         ),
         code: "",
         vibePrompt: "Build a React + TypeScript full-surface WebGL background component named FlowingBlueBackground. Use only React and native WebGL1. Embed the supplied JPEG as a base64 data URI and upload it as a texture with LINEAR filtering and CLAMP_TO_EDGE wrapping. Use a fullscreen triangle-strip quad with the exact vertex shader mapping p*0.5+0.5, flipped Y, and a fragment shader that performs cover-fit UV mapping from res and img uniforms, samples two low-frequency value-noise fields at u*2.6 and u*3.8, converts them to angles with time offsets t*0.22/t*0.15 and -t*0.18/t*0.24, displaces the sample UV by (cos(a)+0.5*cos(b), sin(a)+0.5*sin(b))*0.03, strengthens the displacement toward the lower half with smoothstep(0.1,0.85,u.y), applies a soft breathing multiplier 1+0.09*sin(t*0.9+u.x*3)*smoothstep(0.3,1,u.y), and clamps the sampled UV to 0..1. Default speed is 0.5, cap devicePixelRatio at 2, resize the backing store from the component root with ResizeObserver and window resize, expose window.__seek/__play/__pause, and pause automatically under prefers-reduced-motion."
+    },
+    // ---- Acoding (Card Deal scroll animation) -----------------------------
+    {
+        id: "acoding",
+        title: "Acoding",
+        category: "scroll",
+        addedAt: "2026-12-02",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "Four cards are dealt into a grid on the wind: each rises out of the blue darkness nearly edge on and curled like paper, fills with a blue light as it flies, then flattens into its cell while the light drains out of it and a bloom follows the pointer through the gaps.",
+        preview: () => (
+            <div className="w-full h-full overflow-hidden">
+                <Acoding compact />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Build a single self-contained React + TypeScript component named Acoding that deals cards into a grid as the page scrolls, using only React and CSS (no animation library). A section reserves 3.6 screens of scroll height with a sticky top-0 h-svh panel inside; scroll progress is read per frame with requestAnimationFrame, smoothed with exponential damping (1 - exp(-dt * 7)) and written to a --p custom property, with --form (share of cards landed) and --pan (pixel offset of a phone stack) alongside it. Each card is a chain of 24 vertical strips (SEG = 24) that hinge on their far edge with rotateY to curl the card like paper in flight, and switches to a single flat face once the curl drops below 0.25deg, so no seams show. Each card starts 0.04 into the timeline and takes a fraction of the remaining progress, launching nearly edge on (translate3d 140px forward, 28deg rotateX, 62deg rotateY, 58deg rotateZ) from the lower corner on its side of the grid, travelling on a quadratic Bezier through a control point 0.3 screens above its cell, easing out with 1 - (1 - t)^1.45, then untwisting more slowly than it rises so it is still turning as it lands. The light is a tint (default #0a45ff) that fills the card from its top-right corner through a radial-gradient mask driven by --fill, drains back out just as the next card lands, and then glows behind the grid through the gaps on a 34vmax radial gradient that follows the pointer with exponential smoothing. Shade both bent edges with linear gradients driven by --edge-l/--edge-r, and dim the face by 0.35 * (1 - cos(ry) * cos(rx)) via --sh. Lay out two columns above 640px and one full-width column below, using min(22px, max(12px, W * 0.014)) gaps, 0.16 headroom and 0.12 footroom, and grow the section so a phone stack scrolls up as the cards land. Pause the loop with IntersectionObserver when off screen, rebuild on ResizeObserver, respect prefers-reduced-motion by snapping progress to 1, and expose a compact mode that scrubs the same animation from an internal scroll column so it works inside a fixed-height preview."
     },
 ];

@@ -286,9 +286,11 @@ const BuildWithUIHubUsedComponents: React.FC<BuildWithUIHubUsedComponentsProps> 
                                         </button>
                                     )}
                                     {component.preview && MINI_FULL_VIEWPORT_IDS.has(component.id) ? (
-                                        <PreviewErrorBoundary>
-                                            <ScaledIframePreview component={component} />
-                                        </PreviewErrorBoundary>
+                                        <PreviewInteractionProvider className="absolute inset-0">
+                                            <PreviewErrorBoundary>
+                                                <ScaledIframePreview component={component} />
+                                            </PreviewErrorBoundary>
+                                        </PreviewInteractionProvider>
                                     ) : component.preview ? (
                                         <PreviewInteractionProvider className="relative w-full h-full flex items-center justify-center overflow-hidden">
                                             <PreviewErrorBoundary>
