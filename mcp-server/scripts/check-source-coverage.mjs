@@ -43,4 +43,20 @@ if (missing.length > 0) {
   process.exit(1);
 }
 
-console.log(`check-source-coverage OK: ${premiumIds.length}/${premiumIds.length} premium ids present in sourceCode.json (${Object.keys(sourceCode).length} total entries)`);
+// Codex contracts are generated from the same source vault. A missing entry
+// would make get_codex_prompt fail for a premium component, so gate on it too.
+const codexPath = path.join(MCP_DATA, 'codexPrompts.json');
+if (!fs.existsSync(codexPath)) {
+  console.error('check-source-coverage: missing', codexPath, '(run: node scripts/sync-frontend-data.mjs)');
+  process.exit(1);
+}
+const codexPrompts = JSON.parse(fs.readFileSync(codexPath, 'utf8')).codex || {};
+const missingCodex = premiumIds.filter((id) => typeof codexPrompts[id] !== 'string' || codexPrompts[id].length === 0);
+if (missingCodex.length > 0) {
+  console.error(`\ncheck-source-coverage FAILED: ${missingCodex.length} premium component(s) missing from codexPrompts.json:`);
+  for (const id of missingCodex) console.error(`  - ${id}`);
+  console.error('\nRun: node scripts/sync-frontend-data.mjs\n');
+  process.exit(1);
+}
+
+console.log(`check-source-coverage OK: ${premiumIds.length}/${premiumIds.length} premium ids present in sourceCode.json and codexPrompts.json (${Object.keys(sourceCode).length} total source entries)`);

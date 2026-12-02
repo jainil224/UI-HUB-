@@ -4,6 +4,7 @@
  * Extracts from the UI HUB frontend (frontend/src/data):
  *   - componentData.tsx          -> COMPONENT_METADATA + CATEGORY_LIST (src/data/components.ts)
  *   - antigravity|claude|lovable -> aiPrompts.json
+ *   - promptBuilders.ts          -> codexPrompts.json (generated Codex build contracts)
  *   - componentMetadata.ts       -> componentMetadata.json
  *   - templatesData.ts           -> templates.json
  *   - embeddedSourceCode.ts + dedicated source files -> sourceCode.json
@@ -441,6 +442,70 @@ fs.writeFileSync(path.join(OUT, 'sourceCode.json'), JSON.stringify(sourceCode, n
 fs.writeFileSync(path.join(OUT, 'templateSourceCode.json'), JSON.stringify(templateSource, null, 2), 'utf8');
 console.log('sourceCode.json written with', Object.keys(sourceCode).length, 'entries');
 console.log('templateSourceCode.json written with', Object.keys(templateSource).length, 'entries');
+
+// ---------------------------------------------------------------------------
+// 5b. Codex build contracts (src/data/codexPrompts.json)
+// ---------------------------------------------------------------------------
+// Generated with the canonical frontend builder so the MCP tool returns the
+// same contract the website shows. Codex has no authored override file.
+let codexBuilder = null;
+try {
+  codexBuilder = evalTs('frontend/src/utils/promptBuilders.ts');
+} catch (e) {
+  console.error('  (skip codexPrompts.json:', e.message + ')');
+}
+if (!codexBuilder || typeof codexBuilder.buildCodexPrompt !== 'function') {
+  console.error('codexPrompts.json NOT written: canonical buildCodexPrompt unavailable');
+  process.exitCode = 1;
+} else {
+  const DEFAULT_DEPS = {
+    'framer-motion': '^11.0.0',
+    'lucide-react': '^0.400.0',
+    'clsx': '^2.1.0',
+    'tailwind-merge': '^2.2.0',
+  };
+  const codexPrompts = {};
+  const componentById = new Map(components.map((c) => [c.id, c]));
+  const codexIds = new Set([...components.map((c) => c.id), ...canonicalPremiumIds]);
+  for (const id of codexIds) {
+    const code = sourceCode[id];
+    if (!code || !code.trim()) continue;
+    const c = componentById.get(id);
+    const title = (c && c.title) || humanizeId(id);
+    const vibe = metadata[id]?.vibeMeta;
+    // Mirrors the precedence in frontend/src/utils/promptUtils.ts. Variants are
+    // a UI-only concept and are not exposed by the MCP tool, so the base spec wins.
+    // Premium-only ids have no catalog record, so their mirrored vibe metadata
+    // supplies the behaviour description instead.
+    const rawSpec =
+      (c && (antigravity[id] || lovable[id] || c.vibePrompt || c.description)) ||
+      vibe?.description ||
+      vibe?.behavior ||
+      `Cinema-grade '${title}' animated React component built with Tailwind CSS and Framer Motion.`;
+    const manifest = {
+      componentId: id,
+      displayName: title,
+      category: (c && c.category) || 'UI Animation',
+      description: String(rawSpec).split('\n')[0].replace(/^#+\s*/, '') || `Interactive ${title} component.`,
+      sourceCode: code,
+      animationEngine: code.includes('gsap') ? 'gsap' : code.includes('three') ? 'three.js' : 'framer-motion',
+      interactionTriggers: ['mount', 'hover', 'click'],
+      dependencies: { npm: { ...DEFAULT_DEPS } },
+      props: [],
+      knownGotchas: ['Ensure parent container has relative positioning and appropriate bounding dimensions.'],
+    };
+    codexPrompts[id] = codexBuilder.buildCodexPrompt(manifest);
+  }
+  fs.writeFileSync(path.join(OUT, 'codexPrompts.json'), JSON.stringify({
+    _meta: {
+      generatedAt: new Date().toISOString(),
+      sources: ['promptBuilders.ts'],
+      systems: ['codex'],
+    },
+    codex: codexPrompts,
+  }, null, 2), 'utf8');
+  console.log('codexPrompts.json written with', Object.keys(codexPrompts).length, 'generated build contracts');
+}
 
 // Canonical premium ID list (MCP-local copy so the standalone repo build has no
 // dependency on the frontend source tree). read by scripts/check-source-coverage.mjs

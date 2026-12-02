@@ -8,6 +8,7 @@ let sourceCodeMap = null;
 let promptSets = null;
 let metadataMap = null;
 let vibePromptMap = null;
+let codexPromptMap = null;
 let templateStore = null;
 const DATA_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'data');
 function loadJson(fileName) {
@@ -42,6 +43,14 @@ function loadVibePrompts() {
         return vibePromptMap;
     vibePromptMap = loadJson('componentVibePrompts.json');
     return vibePromptMap;
+}
+function loadCodexPrompts() {
+    if (codexPromptMap)
+        return codexPromptMap;
+    const raw = loadJson('codexPrompts.json');
+    const source = raw.codex || {};
+    codexPromptMap = Object.fromEntries(Object.entries(source).filter((entry) => typeof entry[1] === 'string' && entry[1].length > 0));
+    return codexPromptMap;
 }
 function loadTemplates() {
     if (templateStore)
@@ -189,6 +198,10 @@ export class ComponentService {
                 out[key] = source[componentId];
         }
         return Object.keys(out).length > 0 ? out : null;
+    }
+    /** Generated Codex build contract for a component, built from the canonical source vault. */
+    getCodexPrompt(componentId) {
+        return loadCodexPrompts()[componentId] || null;
     }
     /** Rich metadata (props + vibe) for a component, falling back to the vibe prompt. */
     getComponentMetadata(componentId) {

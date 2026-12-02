@@ -11,6 +11,7 @@ const dataFiles = [
   'sourceCode.json',
   'premiumComponents.json',
   'aiPrompts.json',
+  'codexPrompts.json',
   'componentMetadata.json',
   'componentVibePrompts.json',
   'templates.json',

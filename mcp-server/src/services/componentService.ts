@@ -20,6 +20,8 @@ type SourceCodeMap = Record<string, string>;
 let sourceCodeMap: SourceCodeMap | null = null;
 
 type PromptSets = { claude?: Record<string, string>; antigravity?: Record<string, string>; lovable?: Record<string, string> };
+
+type CodexPromptMap = Record<string, string>;
 let promptSets: PromptSets | null = null;
 
 type MetadataMap = Record<string, { props: any[]; vibeMeta: any }>;
@@ -27,6 +29,7 @@ let metadataMap: MetadataMap | null = null;
 
 type VibePromptMap = Record<string, string>;
 let vibePromptMap: VibePromptMap | null = null;
+let codexPromptMap: CodexPromptMap | null = null;
 
 interface TemplateStore {
   catalog: TemplateCatalogItem[];
@@ -67,6 +70,16 @@ function loadVibePrompts(): VibePromptMap {
   if (vibePromptMap) return vibePromptMap;
   vibePromptMap = loadJson<VibePromptMap>('componentVibePrompts.json');
   return vibePromptMap;
+}
+
+function loadCodexPrompts(): CodexPromptMap {
+  if (codexPromptMap) return codexPromptMap;
+  const raw = loadJson<{ codex?: Record<string, unknown> }>('codexPrompts.json');
+  const source = raw.codex || {};
+  codexPromptMap = Object.fromEntries(
+    Object.entries(source).filter((entry): entry is [string, string] => typeof entry[1] === 'string' && entry[1].length > 0)
+  );
+  return codexPromptMap;
 }
 
 function loadTemplates(): TemplateStore {
@@ -245,6 +258,11 @@ export class ComponentService {
       if (source[componentId]) out[key] = source[componentId];
     }
     return Object.keys(out).length > 0 ? out : null;
+  }
+
+  /** Generated Codex build contract for a component, built from the canonical source vault. */
+  getCodexPrompt(componentId: string): string | null {
+    return loadCodexPrompts()[componentId] || null;
   }
 
   /** Rich metadata (props + vibe) for a component, falling back to the vibe prompt. */
