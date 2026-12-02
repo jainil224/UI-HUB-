@@ -9,7 +9,7 @@ import { logActivity } from '../services/activityLogService.js';
 
 const router = express.Router();
 
-const VALID_SYSTEMS = new Set(['advance', 'antigravity', 'claude', 'cursor', 'lovable']);
+const VALID_SYSTEMS = new Set(['advance', 'antigravity', 'claude', 'cursor', 'lovable', 'codex']);
 const VALID_SURFACES = new Set(['component', 'template', 'build']);
 
 // Activity logging is best-effort: a logging outage must never turn a charged

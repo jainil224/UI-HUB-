@@ -1,6 +1,6 @@
 # UI HUB MCP
 
-Model Context Protocol (MCP) server that makes UI HUB's component library available to AI coding assistants such as **Cursor**, **Claude Code**, **VS Code / Copilot**, and other MCP-compatible clients.
+Model Context Protocol (MCP) server that makes UI HUB's component library available to AI coding assistants such as **Cursor**, **Claude Code**, **OpenAI Codex**, **VS Code / Copilot**, and other MCP-compatible clients.
 
 With the UI HUB MCP server connected, an AI assistant can **search**, **discover**, and **retrieve** UI HUB components — including their source code, dependencies, metadata, templates, and animations — and use them directly inside your projects.
 
@@ -192,6 +192,26 @@ Return dependencies required by a component.
 
 **Response:** `{ componentId, dependencies: ["react", "framer-motion", "lucide-react", ...] }`
 
+### `get_ai_prompts`
+
+Return the authored AI generation prompts for a component. **Pro keys only.**
+
+**Parameters:** `componentId` (string, required), `system` (optional: `claude`, `antigravity`, `lovable`)
+
+**Response:** `{ componentId, name, prompts: { claude, antigravity, lovable } }` (filtered when `system` is set).
+
+### `get_codex_prompt`
+
+Return the generated agentic Codex build contract for a component, built from its verbatim
+source. **Available on every plan** - no Pro key required.
+
+**Parameters:** `componentId` (string, required)
+
+**Response:** `{ componentId, name, system: "codex", prompt, availableSystems: ["codex"] }`.
+
+The contract follows `Goal -> Context -> Reference implementation -> Deliverables -> Boundaries -> Verification -> Report`
+and asks for a real file plus `npm run lint` and `npm run build` output instead of a chat code block.
+
 ---
 
 ## Example MCP Request
@@ -218,6 +238,8 @@ tools/call
 | Component search | ✅ | ✅ |
 | Component metadata | ✅ | ✅ |
 | Premium components (discover) | ✅ (locked) | ✅ |
+| Codex prompt (`get_codex_prompt`) | ✅ | ✅ |
+| Authored AI prompts (`get_ai_prompts`) | ❌ | ✅ |
 | Premium source code | ❌ | ✅ |
 | Premium templates | ❌ | ✅ |
 | Premium animations | ❌ | ✅ |

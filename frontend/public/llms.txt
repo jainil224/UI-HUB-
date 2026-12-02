@@ -1,6 +1,6 @@
-# UI HUB
+﻿# UI HUB
 
-> Free open-source React UI components, animation effects, WebGL 3D backgrounds, and website templates built for vibe coding with AI coding assistants (Cursor, Claude Code, Google Antigravity, Lovable).
+> Free open-source React UI components, animation effects, WebGL 3D backgrounds, and website templates built for vibe coding with AI coding assistants (Cursor, Claude Code, Google Antigravity, Lovable, Codex).
 
 UI HUB (https://www.uihub.codes/) provides production-ready React components with full TypeScript source code, Tailwind CSS styling, documented props, and copy-and-paste prompts for AI developer tools. Every component is released under the MIT license.
 
@@ -10,6 +10,7 @@ UI HUB (https://www.uihub.codes/) provides production-ready React components wit
 - [Component Library](https://www.uihub.codes/library): Interactive component studio with live preview tuning, prop explorer, and code export.
 - [Website Templates](https://www.uihub.codes/templates): 21 full website templates with video previews, code viewers, and AI vibe prompts.
 - [Build with UI HUB](https://www.uihub.codes/build-with-ui-hub): Section-level layouts (Heroes, Showcases, Footers) for rapid landing page assembly.
+- [AI Tool Guides](https://www.uihub.codes/ai-tools): Block-by-block documentation for the six prompt formats UI HUB ships, with MCP and CLI usage and worked examples.
 
 ## Component Categories
 
@@ -47,14 +48,25 @@ npm install three @types/three @react-three/fiber @react-three/drei
 
 ## AI Coding Tool Compatibility
 
-Each component page provides 5 curated AI vibe prompts designed for instant code generation:
+Each component page provides 6 curated AI vibe prompts designed for instant code generation:
 - **Advance:** Master format with complete TypeScript blueprint, props, gotchas, and full source.
 - **Antigravity:** Explicit scoped constraints for Google Antigravity / Gemini CLI.
 - **Claude Code:** Structural deconstruction with single-file mandate for Anthropic Claude.
 - **Cursor:** Concise typed prompt for Cursor IDE composer and inline edits.
 - **Lovable:** Visual behavior and responsiveness prompt for Lovable web app builder.
+- **Codex:** Agentic build contract for OpenAI Codex with verbatim source, deliverables, boundaries, verification, and report.
 
 ## License & Commercial Use
 
 All components and templates on UI HUB are licensed under the MIT License. They are free for personal, educational, and commercial projects with no attribution required.
 
+
+## AI Tool Guides
+
+- [All AI Tool Guides](https://www.uihub.codes/ai-tools): Compare the six prompt formats and choose one by workflow.
+- [Codex Prompt Guide](https://www.uihub.codes/ai-tools/codex): Seven-block build contract with goal, context, reference, deliverables, boundaries, verification and report.
+- [Claude Code Prompt Guide](https://www.uihub.codes/ai-tools/claude-code): Reference brief with numbered asks and a complete single-file output rule.
+- [Antigravity Prompt Guide](https://www.uihub.codes/ai-tools/antigravity): Build directive with explicit do and do not fences around the animation logic.
+- [Cursor Prompt Guide](https://www.uihub.codes/ai-tools/cursor): Compact IDE prompt with typed props, dependency line and code-only output.
+- [Lovable Prompt Guide](https://www.uihub.codes/ai-tools/lovable): Plain-language visual brief with reaction list, reference code and mobile requirement.
+- [ADVANCE Prompt Guide](https://www.uihub.codes/ai-tools/advance): Tool-agnostic ten-block master blueprint for cross-assistant handoffs.

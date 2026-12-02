@@ -76,7 +76,7 @@ export const GET_STARTED_PAGES: GetStartedDoc[] = [
                 heading: 'The advantages of UI HUB',
                 bullets: [
                     '100% source transparency — clean, commented React / TypeScript for every component',
-                    'AI-ready everywhere — a universal blueprint plus system-specific prompts (Advance, Antigravity, Claude, Cursor, Lovable)',
+                    'AI-ready everywhere — a universal blueprint plus system-specific prompts (Advance, Antigravity, Claude, Cursor, Lovable, Codex)',
                     'One library for cinematic and utility — 3D heroes, cursors, backgrounds, buttons and navbars share one design language',
                     'Works with your stack — React 19, TypeScript, Tailwind 4, Vite and Framer Motion, with HTML / CSS flavours ready to adapt',
                     'Consistent theme system — dark / light tokens you can plug into any project',
@@ -97,7 +97,7 @@ export const GET_STARTED_PAGES: GetStartedDoc[] = [
             },
             {
                 heading: 'The tech powering it',
-                body: 'React 19, TypeScript, Vite 6, Tailwind CSS 4, Three.js, Framer Motion, Firebase Auth & Storage, MongoDB database, Express backend and a Node.js + TypeScript MCP server — so it plays perfectly with AI tools like Antigravity, Claude and Lovable.',
+                body: 'React 19, TypeScript, Vite 6, Tailwind CSS 4, Three.js, Framer Motion, Firebase Auth & Storage, MongoDB database, Express backend and a Node.js + TypeScript MCP server — so it plays perfectly with AI tools like Antigravity, Claude, Lovable and Codex.',
             },
             {
                 heading: 'Ready to build?',
@@ -117,7 +117,7 @@ export const GET_STARTED_PAGES: GetStartedDoc[] = [
         blocks: [
             {
                 heading: 'How the workflow works',
-                body: 'UI HUB is built around a simple loop: find a component, copy its prompt (and code), then let an AI assistant like Antigravity, Claude or Lovable generate or adapt it for you. Here is the whole flow in a few steps.',
+                body: 'UI HUB is built around a simple loop: find a component, copy its prompt (and code), then let an AI assistant like Antigravity, Claude, Lovable or Codex generate or adapt it for you. Here is the whole flow in a few steps.',
             },
             {
                 heading: 'The workflow',
@@ -132,7 +132,7 @@ export const GET_STARTED_PAGES: GetStartedDoc[] = [
                     },
                     {
                         title: 'Paste it into your AI tool',
-                        body: 'Drop the copied prompt into Antigravity, Claude Code, Claude.ai or Lovable. Include the copied source alongside it and the model produces a production-ready version for your stack and design language.',
+                        body: 'Drop the copied prompt into Antigravity, Claude Code, Claude.ai, Lovable or Codex. Include the copied source alongside it and the model produces a production-ready version for your stack and design language.',
                         code: {
                             lang: 'text',
                             label: 'Sample AI prompt',
@@ -153,6 +153,7 @@ export const GET_STARTED_PAGES: GetStartedDoc[] = [
                     'Claude Code — paste it straight into the terminal as a normal message',
                     'Claude.ai / ChatGPT — paste it into the chat and add any project-specific notes',
                     'Lovable — paste it into the prompt box and let it scaffold the app around it',
+                    'Codex — paste it into the terminal agent and let it write the file, then run lint and build',
                     'GitHub Copilot — drop it into your agent request or pull it in from the docs',
                     'Or skip external tools entirely — open the component\u2019s Vibe tab and regenerate it right where you are',
                 ],
@@ -249,7 +250,7 @@ export const GET_STARTED_PAGES: GetStartedDoc[] = [
                         ['Full source code', '—', '✓ All source code'],
                         ['Premium components', '—', '✓ Unlocked automatically'],
                         ['Rate limit', 'Daily request limit', 'Higher usage limit'],
-                        ['AI tools (Cursor, Claude Code, VS Code / Copilot, Antigravity)', '✓', '✓ With extras'],
+                        ['AI tools (Cursor, Claude Code, VS Code / Copilot, Antigravity, Codex)', '✓', '✓ With extras'],
                         ['Support', 'Standard', 'Priority'],
                     ],
                 },

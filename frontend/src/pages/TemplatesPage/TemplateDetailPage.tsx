@@ -34,7 +34,7 @@ const TemplateCodeViewer = lazy(
     () => import('../../components/templates/TemplateCodeViewer'),
 );
 
-type AISystem = 'advance' | 'antigravity' | 'claude' | 'cursor' | 'lovable';
+type AISystem = 'advance' | 'antigravity' | 'claude' | 'cursor' | 'lovable' | 'codex';
 
 const PROMPT_OPTIONS: { system: AISystem; label: string; iconPath: string }[] = [
     { system: 'advance', label: 'ADVANCE', iconPath: '/favicon.svg' },
@@ -42,6 +42,7 @@ const PROMPT_OPTIONS: { system: AISystem; label: string; iconPath: string }[] = 
     { system: 'claude', label: 'CLAUDE CODE', iconPath: '/logos/claude-color.svg' },
     { system: 'cursor', label: 'CURSOR', iconPath: '/logos/Cursor_Symbol_0.svg' },
     { system: 'lovable', label: 'LOVABLE', iconPath: '/logos/lovable-color.svg' },
+    { system: 'codex', label: 'CODEX', iconPath: '/logos/codex-color.svg' },
 ];
 
 /** Query param that keeps the Similar Templates rail fully expanded. */

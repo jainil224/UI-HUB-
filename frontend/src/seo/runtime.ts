@@ -1,4 +1,5 @@
-import type { SeoConfig, SeoJsonLd } from '../components/Seo';
+﻿import type { SeoConfig, SeoJsonLd } from '../components/Seo';
+import { AI_TOOL_GUIDES, aiToolGuideBySlug } from '../data/aiToolGuides';
 import { componentList } from '../data/componentData';
 import {
     buildWithUIHubSlugByTemplateId,
@@ -8,12 +9,14 @@ import {
 } from '../data/templatesData';
 import type { TemplateSeoInput } from './metadata';
 import {
+    aiToolSeoRoute,
     buildDetailSeoRoute,
     homeSeoRoute,
     staticSeoRoute,
     templateSeoRoute,
     type SeoRoute,
 } from './routes';
+
 import { CATEGORY_SEO } from './taxonomy';
 
 /**
@@ -94,4 +97,16 @@ export function buildDetailSeoConfig(slug: string): SeoConfig | undefined {
     if (!entry) return undefined;
 
     return routeToSeoConfig(buildDetailSeoRoute(entry, all));
+}
+
+export function aiToolsIndexSeoConfig(): SeoConfig {
+    const config = staticPageSeoConfig('/ai-tools');
+    if (!config) throw new Error('Missing STATIC_ROUTES entry for /ai-tools');
+    return config;
+}
+
+export function aiToolSeoConfig(slug: string): SeoConfig | undefined {
+    const guide = aiToolGuideBySlug(slug);
+    if (!guide) return undefined;
+    return routeToSeoConfig(aiToolSeoRoute(guide, AI_TOOL_GUIDES));
 }

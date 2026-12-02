@@ -7,12 +7,13 @@ import {
     buildAntigravityPrompt,
     buildClaudePrompt,
     buildLovablePrompt,
-    buildCursorPrompt
+    buildCursorPrompt,
+    buildCodexPrompt
 } from './promptBuilders';
 
 /**
  * Builds a prompt for a website template using the exact prompt structure
- * from the component library (Advance, Antigravity, Claude Code, Lovable, Cursor)
+ * from the component library (Advance, Antigravity, Claude Code, Lovable, Cursor, Codex)
  * and embeds the exact production code used to build the website/template.
  */
 export function buildTemplatePrompt(template: TemplateItem, system: AISystem): string {
@@ -66,6 +67,8 @@ export function buildTemplatePrompt(template: TemplateItem, system: AISystem): s
             return buildLovablePrompt(manifest);
         case 'cursor':
             return buildCursorPrompt(manifest);
+        case 'codex':
+            return buildCodexPrompt(manifest);
         default:
             return buildAdvancePrompt(manifest);
     }

@@ -83,7 +83,7 @@ Verified catalog numbers in the current repository and live site:
 ## 5. Features
 
 - **Component library** - live previews, props, metadata, source code, categories, search, and favorites
-- **AI-ready prompts** - source-aware generation prompts for five named AI systems
+- **AI-ready prompts** - source-aware generation prompts for six named AI systems (Advance, Antigravity, Claude Code, Cursor, Lovable, Codex)
 - **Templates** - complete React, Tailwind, and Motion page examples with detail and preview routes
 - **Build with UI HUB** - full-page sections built from real UI HUB components
 - **Premium access control** - free and paid visibility rules enforced in the API and MCP server
@@ -325,6 +325,7 @@ Verified prompt formats:
 - **CLAUDE CODE**
 - **CURSOR**
 - **LOVABLE**
+- **CODEX**
 
 Relevant files:
 
@@ -333,10 +334,11 @@ Relevant files:
 - [embeddedSourceCode.ts](frontend/src/data/embeddedSourceCode.ts) - canonical source used in prompts
 - [componentMetadata.ts](frontend/src/data/componentMetadata.ts) - metadata used in manifests
 
-The CLI can fetch Claude, Antigravity, and Lovable prompts:
+The CLI can fetch Codex prompts on every plan, and Claude, Antigravity, or Lovable prompts with a Pro key:
 
 ```powershell
 npm run ui-hub -- prompt black-hole-3d --system claude
+npm run ui-hub -- prompt black-hole-3d --system codex
 ```
 
 ---

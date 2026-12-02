@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+﻿import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { loadSeoManifest } from './lib/seo-manifest.mjs';
 
@@ -120,6 +120,7 @@ function renderBody(route) {
     if (route.type === 'category') itemsHeading = 'Components in this category';
     else if (route.type === 'templates-index') itemsHeading = 'Website Templates';
     else if (route.type === 'build-index') itemsHeading = 'Full Page Sections';
+    else if (route.type === 'ai-tools-index') itemsHeading = 'AI Tool Guides';
     else if (route.type === 'home') itemsHeading = 'Explore UI HUB';
 
     const items =
@@ -214,7 +215,7 @@ ${urls}
 
 function renderRobots(manifest) {
     // Only private, auth-gated routes are disallowed. Public noindex routes
-    // (/library, /favorites, /demo/*, auth pages, …) must stay crawlable so
+    // (/library, /favorites, /demo/*, auth pages, â€¦) must stay crawlable so
     // Google can read the noindex directive they serve; blocking them here
     // would hide that directive.
     const blocked = manifest.ROBOTS_BLOCKED_PATHS.map((entry) => `Disallow: ${entry.path}`).join('\n');

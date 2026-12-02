@@ -86,7 +86,7 @@ const BF_DEALS = [
         was: '$49',
         tag: 'MOST WANTED',
         copy: 'Every animation, background and interaction component. One checkout, the whole library.',
-        points: ['178+ production components', 'All 5 AI prompt systems', 'Lifetime updates'],
+        points: ['178+ production components', 'All 6 AI prompt systems', 'Lifetime updates'],
         featured: true,
     },
     {
@@ -282,7 +282,7 @@ const BlackFriday: React.FC = () => {
                         <div className="mx-auto grid w-full max-w-[1120px] gap-6 px-8 md:grid-cols-3">
                             {[
                                 { icon: Zap, title: 'Copy. Paste. Ship.', copy: 'Typed TSX, exact source, zero setup guesswork.' },
-                                { icon: Sparkles, title: 'Five AI prompt systems', copy: 'Advance, Antigravity, Claude Code, Cursor and Lovable.' },
+                                { icon: Sparkles, title: 'Six AI prompt systems', copy: 'Advance, Antigravity, Claude Code, Cursor, Lovable and Codex.' },
                                 { icon: ShieldCheck, title: 'Commercial use', copy: 'Every component is cleared for client work.' },
                             ].map((perk) => (
                                 <div key={perk.title} className="rounded-2xl border border-white/10 bg-white/[0.035] p-6">

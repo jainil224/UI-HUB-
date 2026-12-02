@@ -490,7 +490,7 @@ const PricingPage = () => {
             metrics: {
                 resourceAccess: 'Limited',
                 aiCredits: '5 Credits / Day',
-                aiTools: 'Lovable + Cursor',
+                aiTools: 'Lovable + Cursor + Codex',
                 creditTopUp: 'Buy credits anytime',
                 componentCopy: '3 / Day',
                 sectionCopy: '3 / Day',

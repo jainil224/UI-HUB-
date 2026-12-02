@@ -66,8 +66,8 @@ export interface ComponentAeoInput {
     props?: ComponentPropRow[];
 }
 
-/** The five generation targets every component ships a prompt for. */
-const AI_PROMPT_TARGETS = ['Advance', 'Antigravity', 'Claude Code', 'Cursor', 'Lovable'] as const;
+/** The six generation targets every component ships a prompt for. */
+const AI_PROMPT_TARGETS = ['Advance', 'Antigravity', 'Claude Code', 'Cursor', 'Lovable', 'Codex'] as const;
 
 /**
  * `ComponentItem.description` is used by testimonial-style components for

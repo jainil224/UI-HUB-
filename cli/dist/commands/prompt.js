@@ -1,10 +1,10 @@
 import { usage } from '../errors.js';
 import { dim, out, printJson } from '../output.js';
 import { strFlag } from '../args.js';
-const SYSTEMS = ['claude', 'antigravity', 'lovable'];
+const SYSTEMS = ['claude', 'antigravity', 'lovable', 'codex'];
 export const prompt = {
-    help: 'Print AI generation prompts for a component (Pro required)',
-    usage: 'ui-hub prompt <componentId> [--system claude|antigravity|lovable] [--json]',
+    help: 'Print AI generation prompts for a component (Codex is free; others require Pro)',
+    usage: 'ui-hub prompt <componentId> [--system claude|antigravity|lovable|codex] [--json]',
     async run(ctx, args) {
         const id = args.pos[0];
         if (!id)
@@ -13,12 +13,29 @@ export const prompt = {
         const system = strFlag(args.flags, 'system');
         if (system) {
             if (!SYSTEMS.includes(system))
-                usage('--system must be claude, antigravity, or lovable.');
+                usage('--system must be claude, antigravity, lovable, or codex.');
             params.system = system;
         }
-        const res = await ctx.client.callTool('get_ai_prompts', params);
+        // Codex is generated from the source vault and free on every plan, so it
+        // uses its own tool instead of the Pro-gated get_ai_prompts endpoint.
+        const isCodex = system === 'codex';
+        const res = (await ctx.client.callTool(isCodex ? 'get_codex_prompt' : 'get_ai_prompts', isCodex ? { componentId: id } : params));
         if (ctx.json) {
             printJson(res);
+            return;
+        }
+        if (res?.error) {
+            out(dim(`${res.error}${res.message ? ': ' + res.message : ''}`));
+            return;
+        }
+        if (isCodex) {
+            if (typeof res?.prompt !== 'string' || res.prompt.length === 0) {
+                out(dim('No prompts available for this component.'));
+                return;
+            }
+            out(dim('# codex'));
+            out(res.prompt);
+            out('');
             return;
         }
         const prompts = res?.prompts ?? {};

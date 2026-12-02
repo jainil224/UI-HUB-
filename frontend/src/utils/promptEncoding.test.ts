@@ -1,7 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { getFallbackVibePrompt } from './promptUtils';
 
-const SYSTEMS = ['advance', 'antigravity', 'claude', 'lovable', 'cursor'] as const;
+const SYSTEMS = ['advance', 'antigravity', 'claude', 'lovable', 'cursor', 'codex'] as const;
 
 // Characters that must never appear in a generated prompt. A prompt is pasted
 // straight into an AI tool, so a single mis-encoded byte is user-visible.

@@ -1,4 +1,4 @@
-import type { Config } from 'tailwindcss'
+﻿import type { Config } from 'tailwindcss'
 
 const config: Config = {
     content: [
@@ -46,6 +46,15 @@ const config: Config = {
                 display: ['Orbitron', 'sans-serif'],
                 heading: ['Space+Grotesk', 'sans-serif'],
                 serif: ['"Source Serif 4"', 'Georgia', 'serif'],
+            },
+            keyframes: {
+                'hero-float': {
+                    '0%, 100%': { transform: 'translateY(0)' },
+                    '50%': { transform: 'translateY(-10px)' },
+                },
+            },
+            animation: {
+                'hero-float': 'hero-float 4s ease-in-out infinite',
             },
             backgroundColor: {
                 'black-rgb': 'rgb(10, 10, 10)',

@@ -10,6 +10,7 @@ import {
     buildClaudePrompt,
     buildLovablePrompt,
     buildCursorPrompt,
+    buildCodexPrompt,
 } from './promptBuilders';
 import { getApiBaseUrl } from './apiConfig';
 import { ANTIGRAVITY_PROMPTS } from '../data/antigravityPrompts';
@@ -91,6 +92,8 @@ export const getFallbackVibePrompt = (componentId: string, system: AISystem, ite
             return buildLovablePrompt(manifest);
         case 'cursor':
             return buildCursorPrompt(manifest);
+        case 'codex':
+            return buildCodexPrompt(manifest);
         default:
             return buildAdvancePrompt(manifest);
     }

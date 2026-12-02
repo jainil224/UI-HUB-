@@ -42,6 +42,7 @@ export interface TemplateItem {
     claude?: string;
     cursor?: string;
     lovable?: string;
+    codex?: string;
   };
 }
 

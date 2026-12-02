@@ -290,6 +290,9 @@ const PremiumGate = ({ message = "Unlock Premium Components" }: { message?: stri
 );
 
 const PRO_ONLY_TOOLS: AISystem[] = ['advance', 'antigravity', 'claude'];
+
+/** Tools any visitor can copy without an account, still capped by the daily free limit. */
+const FREE_PROMPT_TOOLS: AISystem[] = ['lovable', 'cursor', 'codex'];
 interface ToolTheme {
     name: string;
     sublabel: string;
@@ -381,6 +384,21 @@ const TOOL_THEMES: Record<AISystem, ToolTheme> = {
         accentColor: 'text-brand-blue',
         indicatorDot: 'bg-brand-blue',
         glowGradients: 'from-[#3D5CFF]/10 to-transparent'
+    },
+    codex: {
+        name: 'Codex',
+        sublabel: 'OPENAI AGENT',
+        bgDefault: 'bg-[#0A0A0A]',
+        bgHover: 'hover:bg-[#141414]',
+        bgActive: 'bg-[#141414]',
+        borderDefault: 'border-neutral-700',
+        borderHover: 'hover:border-white',
+        borderActive: 'border-white',
+        shadowActive: 'shadow-[4px_4px_0px_0px_#FFFFFF]',
+        shadowHover: 'hover:shadow-[4px_4px_0px_0px_#FFFFFF]',
+        accentColor: 'text-white',
+        indicatorDot: 'bg-white',
+        glowGradients: 'from-white/10 to-transparent'
     }
 };
 
@@ -412,6 +430,7 @@ const LOGO_SRC: Partial<Record<AISystem, string>> = {
     cursor: '/logos/Cursor_Symbol_0.svg',
     lovable: '/logos/lovable-color.svg',
     advance: '/favicon.svg',
+    codex: '/logos/codex-color.svg',
 };
 
 const LOGO_ALT: Partial<Record<AISystem, string>> = {
@@ -420,6 +439,7 @@ const LOGO_ALT: Partial<Record<AISystem, string>> = {
     cursor: 'Cursor logo',
     lovable: 'Lovable logo',
     advance: 'UI HUB Logo',
+    codex: 'Codex logo',
 };
 
 const PROMPT_OPTIONS: { system: AISystem; label: string }[] = [
@@ -428,6 +448,7 @@ const PROMPT_OPTIONS: { system: AISystem; label: string }[] = [
     { system: 'claude', label: 'CLAUDE CODE' },
     { system: 'cursor', label: 'CURSOR' },
     { system: 'lovable', label: 'LOVABLE' },
+    { system: 'codex', label: 'CODEX' },
 ];
 
 const COMPONENT_PREVIEW_IMAGES: Record<string, string> = {
@@ -519,7 +540,7 @@ const ToolCard = React.memo(({
                 </div>
 
                 <h4 className={`text-xl font-black uppercase tracking-tight leading-none transition-colors ${isLocked ? 'text-neutral-500' : theme.accentColor}`}>
-                    {tool === 'advance' ? 'Advance' : tool}
+                    {theme.name}
                 </h4>
             </div>
 
@@ -746,7 +767,7 @@ const VibeSystemSection = React.memo(({
     );
 
     // Terminal overlay states — when locked, render the full native lock screen (no collapse footer).
-    const showAuthOverlay = (!user || user.isAnonymous) && !['lovable', 'cursor'].includes(aiSystem);
+    const showAuthOverlay = (!user || user.isAnonymous) && !FREE_PROMPT_TOOLS.includes(aiSystem);
     const showProOverlay = item.isPremium
         ? !isEntitled
         : !canUsePromptTool(aiSystem);
@@ -759,10 +780,10 @@ const VibeSystemSection = React.memo(({
         setVibeExpanded(false);
     }, [item.id]);
 
-    // Lovable + Cursor prompts are generated locally; copy them without requiring an account.
+    // Lovable + Cursor + Codex prompts are generated locally; copy them without requiring an account.
     // Premium AI tools and premium components stay entitlement-gated.
     const handleCopyBlueprint = async () => {
-        // Free users are restricted to Lovable + Cursor before any credit is spent.
+        // Free users are restricted to Lovable + Cursor + Codex before any credit is spent.
         if (!canUsePromptTool(aiSystem)) {
             onToastStatus(promptCopyBlockMessage('TOOL_LOCKED'));
             return;
@@ -821,14 +842,14 @@ const VibeSystemSection = React.memo(({
                         }`}>
                             <Zap size={11} />
                             {promptCopiesRemaining !== 0
-                                ? `${promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining} Cop${promptCopiesRemaining === 1 ? 'y' : 'ies'} Left Today • Lovable + Cursor`
+                                ? `${promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining} Cop${promptCopiesRemaining === 1 ? 'y' : 'ies'} Left Today • Lovable + Cursor + Codex`
                                 : 'Daily Limit Reached — Upgrade Or Buy Credits'}
                         </span>
                     )}
                 </div>
                 {/* Mobile: wrap chips — every tool visible, one-tap select */}
                 <div className="flex flex-wrap gap-2 px-2 sm:hidden">
-                    {(['advance', 'antigravity', 'claude', 'lovable', 'cursor'] as const).map(tool => {
+                    {PROMPT_OPTIONS.map(({ system: tool }) => {
                         const locked = isToolLocked(tool);
                         const chipTheme = TOOL_THEMES[tool];
                         return (
@@ -845,7 +866,7 @@ const VibeSystemSection = React.memo(({
                                 }`}
                             >
                                 <ToolIcon tool={tool} active={activeTool === tool && !locked} size={14} />
-                                <span>{tool === 'advance' ? 'Advance' : tool}</span>
+                                <span>{chipTheme.name}</span>
                                 {locked ? (
                                     <Lock size={10} className="shrink-0" />
                                 ) : (
@@ -857,8 +878,8 @@ const VibeSystemSection = React.memo(({
                 </div>
 
                 {/* Tablet/Desktop: tool cards grid */}
-                <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-5 gap-4 md:gap-6 lg:px-4">
-                    {(['advance', 'antigravity', 'claude', 'lovable', 'cursor'] as const).map(tool => (
+                <div className="hidden sm:grid sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-6 gap-4 md:gap-6 lg:px-4">
+                    {PROMPT_OPTIONS.map(({ system: tool }) => (
                         <ToolCard
                             key={tool}
                             tool={tool}
@@ -941,7 +962,7 @@ const VibeSystemSection = React.memo(({
                                         : 'min-h-[300px] max-h-[500px] md:max-h-[700px] relative z-20'
                                 }`}
                             >
-                                {(!user || user.isAnonymous) && !['lovable', 'cursor'].includes(aiSystem) ? (
+                                {(!user || user.isAnonymous) && !FREE_PROMPT_TOOLS.includes(aiSystem) ? (
                                     <div className="absolute inset-0 flex flex-col items-center justify-center p-8 text-center bg-[#0A0A0E] z-30">
                                         <div className="w-14 h-14 rounded-lg bg-brand-yellow border-2 border-black flex items-center justify-center mb-6 shadow-[4px_4px_0px_0px_#000000]">
                                             <Lock className="text-black" size={26} />
@@ -1287,7 +1308,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
 
     // A single-component purchase is a paid entitlement: keep its premium AI
     // tools available for THAT component even though the account is on Free.
-    // Every other free account stays on Lovable + Cursor with 5 copies/day.
+    // Every other free account stays on Lovable + Cursor + Codex with 5 copies/day.
     const ownsComponent = !isProUser && item.isPremium === true && purchasedComponents.includes(item.id.toLowerCase());
     const canUsePromptTool = React.useCallback(
         (tool: AISystem) => canUseTool(tool) || (ownsComponent && isPremiumPromptTool(tool)),
@@ -1331,7 +1352,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
         if (promptCopying) return;
         const label = PROMPT_OPTIONS.find(o => o.system === system)?.label || system.toUpperCase();
 
-        // Free users get Lovable + Cursor only; Pro tools stay locked here too.
+        // Free users get Lovable + Cursor + Codex only; Pro tools stay locked here too.
         if (!canUsePromptTool(system)) {
             setPromptMenuOpen(false);
             showToastStatus(promptCopyBlockMessage('TOOL_LOCKED'));
@@ -2247,7 +2268,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                     Copy Vibe Prompt
                                                     {!isProUser && !ownsComponent && (
                                                         <span className="ml-1 text-brand-yellow">
-                                                            · {promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining}/5 left (Lovable + Cursor)
+                                                            · {promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining}/5 left (Lovable + Cursor + Codex)
                                                         </span>
                                                     )}
                                                 </div>

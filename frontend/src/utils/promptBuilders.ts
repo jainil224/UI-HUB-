@@ -1,4 +1,4 @@
-export type AISystem = 'antigravity' | 'lovable' | 'cursor' | 'claude' | 'advance';
+export type AISystem = 'antigravity' | 'lovable' | 'cursor' | 'claude' | 'advance' | 'codex';
 
 export interface VibeMeta {
     behavior: string;
@@ -26,6 +26,12 @@ export interface ComponentManifest {
     };
     props: Array<{ name: string; type: string; required?: boolean }>;
     knownGotchas?: string[];
+    /** Where the component should land in the consumer's repository. */
+    repoTarget?: string;
+    /** Consumer stack description used by the Codex build contract. */
+    repoStack?: string[];
+    /** Commands Codex must run and report before claiming success. */
+    verificationCommands?: string[];
 }
 
 export function analyzeAnimationFeatures(sourceCode: string) {
@@ -241,3 +247,94 @@ Props: ${propsList}
 Output 100% complete single-file TypeScript code. No explanations.`;
 }
 
+/** Converts a component slug into a valid PascalCase identifier. */
+export function toPascalCaseIdentifier(slug: string): string {
+    const pascal = slug
+        .split(/[^a-zA-Z0-9]+/)
+        .filter(Boolean)
+        .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
+        .join('');
+    if (!pascal) return 'Component';
+    return /^[A-Za-z]/.test(pascal) ? pascal : `UI${pascal}`;
+}
+
+/**
+ * 6. CodeX Template (repo-aware agentic build contract)
+ *
+ * Codex edits the repository and runs commands instead of answering with a code
+ * block, so this prompt states the outcome, the file scope and the verification
+ * gates, then lets the agent do the wiring. The reference source stays verbatim:
+ * only imports, aliases and design tokens may be adapted.
+ */
+export function buildCodexPrompt(m: ComponentManifest): string {
+    const { features, packages } = analyzeAnimationFeatures(m.sourceCode);
+    const componentName = toPascalCaseIdentifier(m.componentId);
+    const triggers = m.interactionTriggers?.length ? m.interactionTriggers.join(', ') : 'mount, hover';
+    const deps = { ...packages, ...(m.dependencies?.npm || {}) };
+    const depsList = Object.entries(deps)
+        .map(([name, version]) => `  - \`${name}\` ${version}`)
+        .join('\n');
+    const propsList = m.props?.length
+        ? m.props.map((p) => `  - \`${p.name}\`: ${p.type}${p.required ? ' (required)' : ' (optional)'}`).join('\n')
+        : "  - Keep the reference component's public props and defaults unchanged.";
+    const gotchas = m.knownGotchas?.length
+        ? m.knownGotchas.map((g) => `  - ${g}`).join('\n')
+        : '  - Keep the parent container bounding box and overflow handling the reference expects.';
+    const targetFile = m.repoTarget || `src/components/ui/${componentName}.tsx`;
+    const stack = m.repoStack?.length
+        ? m.repoStack.join(' + ')
+        : 'React + TypeScript + Vite + Tailwind CSS';
+    const verification = m.verificationCommands?.length
+        ? m.verificationCommands
+        : ['npm run lint', 'npm run build'];
+    const verificationList = verification.map((cmd, index) => `${index + 1}. \`${cmd}\``).join('\n');
+
+    return `# CODEX BUILD TASK \u2014 ${m.displayName} (${m.componentId})
+
+You are Codex working in my React + TypeScript repository. Follow this repository's AGENTS.md. Implement the component below, wire it in, and prove it builds.
+
+## Goal
+Ship \`${componentName}\` (category: ${m.category}) as a production-ready component at \`${targetFile}\`, plus one preview entry I can open in the browser.
+
+## Context
+- Stack: ${stack}. The \`@/\` alias maps to \`src/\`. If my repo differs, adapt and report the difference.
+- Motion engine: ${m.animationEngine}.
+- Behaviour: ${m.description.replace(/\.+$/, '')}.
+- Techniques that must survive:
+${features.map((f) => `  - ${f}`).join('\n')}
+- Triggers: ${triggers}.
+- Dependencies (add only the ones that are missing):
+${depsList || '  - none'}
+- Public props (keep their names, types and defaults):
+${propsList}
+- Known gotchas:
+${gotchas}
+
+## Reference implementation \u2014 ground truth
+Copy this logic exactly. Adapt imports, aliases and design tokens only.
+
+${codeBlock(m.sourceCode, `${m.componentId}.tsx`)}
+
+## Deliverables
+1. Write the component file above, complete. Create parent folders if they are missing.
+2. Wire exactly one visible preview: reuse an existing demo or preview route when one exists, otherwise add the smallest possible page. Report the path or URL.
+3. Add any local helper the reference imports, but only if it does not already exist.
+
+## Boundaries
+- Never overwrite an existing file: if \`${targetFile}\` already exists, stop and report it.
+- Do not change animation timings, easings, spring stiffness or damping, shader math, or the DOM structure that drives the effect.
+- Do not refactor unrelated code, rename exports, or edit global CSS or build config.
+- Do not install packages outside the dependency list above.
+- Do not silence errors with \`any\`, \`@ts-ignore\` or \`eslint-disable\`.
+- Do not run \`git commit\`, \`git push\`, or create branches.
+- If a convention is genuinely missing, ask once instead of guessing.
+
+## Verification (required)
+Run each command below and report the exact command with its outcome:
+${verificationList}
+${verification.length + 1}. Open the preview at 1440px and 375px, trigger ${triggers}, and confirm the motion matches the reference: no console errors, no blank canvas, no layout shift.
+If a command does not exist in this repository, say so explicitly. Never skip a step silently.
+
+## Report (max 10 lines)
+Files created or changed, packages installed, commands with exit status, any adaptation from the reference, and anything left unverified.`;
+}

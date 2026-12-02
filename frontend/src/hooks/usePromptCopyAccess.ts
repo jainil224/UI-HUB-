@@ -23,7 +23,7 @@ export interface UsePromptCopyAccess {
 
 /**
  * Shared prompt-copy gate for templates, Build with UI HUB sections and the
- * component library preview. Free users get 5 copies per day (Lovable/Cursor
+ * component library preview. Free users get 5 copies per day (Lovable/Cursor/Codex
  * only); signed-in users are governed by the server credit policy.
  */
 export const usePromptCopyAccess = (): UsePromptCopyAccess => {

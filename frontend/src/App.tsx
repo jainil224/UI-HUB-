@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useTheme } from './context/ThemeContext';
 import Navbar from './components/ui/Navbar';
@@ -25,6 +25,8 @@ const CookieSettingsPage = React.lazy(() => import('./pages/legal/CookieSettings
 const TemplatesPage = React.lazy(() => import('./pages/TemplatesPage/TemplatesPage'));
 const BuildWithUIHubPage = React.lazy(() => import('./pages/BuildWithUIHubPage/BuildWithUIHubPage'));
 const BuildWithUIHubDetailPage = React.lazy(() => import('./pages/BuildWithUIHubPage/BuildWithUIHubDetailPage'));
+const AiToolsPage = React.lazy(() => import('./pages/AiToolsPage/AiToolsPage'));
+const AiToolDetailPage = React.lazy(() => import('./pages/AiToolsPage/AiToolDetailPage'));
 const TemplateDetailPage = React.lazy(() => import('./pages/TemplatesPage/TemplateDetailPage'));
 const SectionScrollPage = React.lazy(() => import('./pages/Components/SectionScrollPage'));
 const DotsToSolidTextDemoPage = React.lazy(() => import('./pages/Components/DotsToSolidTextDemoPage'));
@@ -102,9 +104,14 @@ const AppShell = () => {
   const { theme } = useTheme();
   const location = useLocation();
 
+  const initialPathRef = React.useRef(location.pathname);
+  const skipBackgroundSync = initialPathRef.current.startsWith('/ai-tools');
+
   React.useEffect(() => {
-    triggerBackgroundComponentSync();
-  }, []);
+    if (!skipBackgroundSync) {
+      triggerBackgroundComponentSync();
+    }
+  }, [skipBackgroundSync]);
 
   React.useEffect(() => {
     window.scrollTo(0, 0);
@@ -215,6 +222,8 @@ const AppShell = () => {
               <Route path="/demo/cube-loaders" element={<CubeLoadersDemoPage />} />
               <Route path="/demo/hexa-sphere" element={<HexaSphereDemoPage />} />
               <Route path="/demo/:id" element={<DemoPage />} />
+              <Route path="/ai-tools" element={<AiToolsPage />} />
+              <Route path="/ai-tools/:slug" element={<AiToolDetailPage />} />
               <Route path="/pricing" element={<PricingPage />} />
               <Route path="/privacy" element={<PrivacyPolicyPage />} />
               <Route path="/terms" element={<TermsPage />} />

@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { Github, Linkedin, Instagram, ArrowUpRight, Zap, CircleDot, ArrowUp, Sparkles } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
@@ -7,6 +7,7 @@ import PixelDrift from './PixelDrift';
 const navigateLinks = [
     { to: '/', label: 'Home' },
     { to: '/library', label: 'Component Library' },
+    { to: '/ai-tools', label: 'AI Tool Guides' },
     { to: '/pricing', label: 'Pricing' },
     { to: '/favorites', label: 'Favorites' },
 ];
@@ -32,10 +33,10 @@ const socials = [
 
 const Footer = () => (
     <footer className="w-full bg-brand-bg relative overflow-hidden">
-        {/* ── Accent seam ─────────────────────────────────────────── */}
+        {/* â”€â”€ Accent seam â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <div className="h-1 w-full bg-gradient-to-r from-brand-blue via-brand-yellow to-brand-blue" />
 
-        {/* ── Ambient backdrop: graph grid + bottom glow ──────────── */}
+        {/* â”€â”€ Ambient backdrop: graph grid + bottom glow â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <div
             className="absolute inset-0 pointer-events-none"
             style={{
@@ -51,7 +52,7 @@ const Footer = () => (
             style={{ background: 'radial-gradient(ellipse at 50% 115%, rgba(61,92,255,0.16), transparent 60%)' }}
         />
 
-        {/* ── One unified content block ───────────────────────────── */}
+        {/* â”€â”€ One unified content block â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
         <div className="relative z-10 max-w-7xl mx-auto px-6">
             <div className="pt-14 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
                 {/* Brand */}
@@ -67,7 +68,7 @@ const Footer = () => (
 
                     <p className="text-neutral-400 text-sm leading-relaxed max-w-sm font-medium">
                         A premium UI component platform with 100+ cinematic components,
-                        AI-powered prompts, and 3D experiences — built for developers who
+                        AI-powered prompts, and 3D experiences â€” built for developers who
                         refuse to settle for ordinary.
                     </p>
 
@@ -105,7 +106,7 @@ const Footer = () => (
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-neutral-800/60 pt-5 mt-1">
                         <p className="flex items-center gap-2 text-[11px] font-mono font-bold tracking-wider text-neutral-400">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#00FF88] animate-pulse" />
-                            © 2026 UI HUB — BUILT FOR VIBE CODERS.
+                            Â© 2026 UI HUB â€” BUILT FOR VIBE CODERS.
                         </p>
                     </div>
                 </div>
@@ -195,9 +196,9 @@ const Footer = () => (
             </div>
         </div>
 
-        {/* ── Giant particle wordmark + legal row, fused as one ───── */}
+        {/* â”€â”€ Giant particle wordmark + legal row, fused as one â”€â”€â”€â”€â”€ */}
         <div className="relative select-none cursor-crosshair">
-            {/* Back to top — sits on the seam */}
+            {/* Back to top â€” sits on the seam */}
             <button
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 aria-label="Back to top"

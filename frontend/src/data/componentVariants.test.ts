@@ -15,7 +15,7 @@ describe('loader split regression', () => {
         expect(getComponentVariant('prism-pyramid', 'prism')).toBeUndefined();
     });
 
-    it.each(['antigravity', 'lovable', 'cursor', 'claude', 'advance'] as const)(
+    it.each(['antigravity', 'lovable', 'cursor', 'claude', 'advance', 'codex'] as const)(
         '%s prompt differs between caustic and monolith',
         (system) => {
             const a = getFallbackVibePrompt('cube-loader', system, undefined, 'caustic');

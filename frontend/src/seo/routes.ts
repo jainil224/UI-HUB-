@@ -1,4 +1,4 @@
-import {
+﻿import {
     ComponentSeoInput,
     TemplateSeoInput,
     componentDescription,
@@ -15,6 +15,7 @@ import {
 import {
     Breadcrumb,
     breadcrumbJsonLd,
+    faqPageJsonLd,
     collectionPageJsonLd,
     imageObjectJsonLd,
     organizationJsonLd,
@@ -25,6 +26,7 @@ import {
 import { CATEGORY_SEO, categoryLabel } from './taxonomy';
 import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, clampDescription, clampTitle } from './site';
 import type { ComponentAeo } from './aeo';
+import { AI_TOOL_GUIDES, AI_TOOLS_INDEX_INTRO, AI_TOOLS_PATH, aiToolPath, type AiToolGuide } from '../data/aiToolGuides';
 
 export type SeoRouteType =
     | 'home'
@@ -34,6 +36,8 @@ export type SeoRouteType =
     | 'template'
     | 'build-index'
     | 'build-detail'
+    | 'ai-tools-index'
+    | 'ai-tool'
     | 'static';
 
 export interface SeoRoute {
@@ -84,7 +88,7 @@ export const NOINDEX_ROBOTS = 'noindex, follow';
 const STATIC_ROUTES: { path: string; title: string; description: string; h1: string; changefreq: SeoRoute['changefreq']; priority: number }[] = [
     {
         path: '/templates',
-        title: clampTitle(`Website Templates – React & Tailwind CSS | ${SITE_NAME}`),
+        title: clampTitle(`Website Templates â€“ React & Tailwind CSS | ${SITE_NAME}`),
         description: clampDescription(
             'Browse free website templates built with React, Tailwind CSS and Framer Motion. Each template ships with a live preview, feature list and animation notes so you can judge it before using it.',
         ),
@@ -94,7 +98,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/build-with-ui-hub',
-        title: clampTitle(`Build with UI HUB – Full Page Sections | ${SITE_NAME}`),
+        title: clampTitle(`Build with UI HUB â€“ Full Page Sections | ${SITE_NAME}`),
         description: clampDescription(
             'Rebuild complete website sections with UI HUB: full page hero sections, footers and marketing blocks you can preview, inspect and copy into your own project.',
         ),
@@ -103,8 +107,18 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
         priority: 0.8,
     },
     {
+        path: '/ai-tools',
+        title: clampTitle('AI Tool Guides - Prompts for Cursor, Codex and Claude'),
+        description: clampDescription(
+            'Six prompt guides for Codex, Claude Code, Antigravity, Cursor, Lovable and ADVANCE, covering block structure, MCP usage and worked examples.',
+        ),
+        h1: 'AI Tool Guides',
+        changefreq: 'weekly',
+        priority: 0.8,
+    },
+    {
         path: '/pricing',
-        title: clampTitle(`Pricing – Developer Plans & Credits | ${SITE_NAME}`),
+        title: clampTitle(`Pricing â€“ Developer Plans & Credits | ${SITE_NAME}`),
         description: clampDescription(
             'Explore UI HUB pricing options and credit packages for React components, templates and full-page sections. Choose between Free and Pro developer tiers.',
         ),
@@ -114,7 +128,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/privacy',
-        title: clampTitle(`Privacy Policy – Data & Privacy Terms | ${SITE_NAME}`),
+        title: clampTitle(`Privacy Policy â€“ Data & Privacy Terms | ${SITE_NAME}`),
         description: clampDescription(
             'Learn how UI HUB collects, uses, encrypts and protects developer personal data, authentication details and account information.',
         ),
@@ -124,7 +138,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/terms',
-        title: clampTitle(`Terms of Service – Usage & License Terms | ${SITE_NAME}`),
+        title: clampTitle(`Terms of Service â€“ Usage & License Terms | ${SITE_NAME}`),
         description: clampDescription(
             'Review the terms of service, developer licensing and commercial usage rights that apply when using UI HUB components, code and templates.',
         ),
@@ -134,7 +148,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/payment-policy',
-        title: clampTitle(`Payment Policy – Billing & Refund Policy | ${SITE_NAME}`),
+        title: clampTitle(`Payment Policy â€“ Billing & Refund Policy | ${SITE_NAME}`),
         description: clampDescription(
             'Read the official UI HUB payment policy covering billing cycles, payment processing, credit redemption and refund eligibility.',
         ),
@@ -144,7 +158,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/cookies',
-        title: clampTitle(`Cookie Settings – Preferences & Policy | ${SITE_NAME}`),
+        title: clampTitle(`Cookie Settings â€“ Preferences & Policy | ${SITE_NAME}`),
         description: clampDescription(
             'Manage your cookie preferences and consent settings for UI HUB. Control essential, functional, performance and analytics cookies.',
         ),
@@ -156,7 +170,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
 
 function homeIntro(componentCount: number, templateCount: number, categoryCount: number): string {
     return [
-        `**UI HUB** is a component library for frontend developers working with React, Tailwind CSS, TypeScript and Framer Motion. Every component can be previewed in the browser and copied as production-ready code, and each one also ships with an AI-ready prompt for Lovable, Claude, Cursor and Google Antigravity, so you can generate the same component inside your own project.`,
+        `**UI HUB** is a component library for frontend developers working with React, Tailwind CSS, TypeScript and Framer Motion. Every component can be previewed in the browser and copied as production-ready code, and each one also ships with an AI-ready prompt for Lovable, Claude, Cursor, Codex and Google Antigravity, so you can generate the same component inside your own project.`,
         `The library currently holds ${componentCount} components across ${categoryCount} categories, plus ${templateCount} complete website templates. Categories cover interactive and animated backgrounds, 3D and WebGL effects, custom cursors, animated text, buttons, navbars, footers, forms, loaders, scroll animations and image interactions.`,
         `Every component page includes a live preview, a documented props table and the full source, so you can check the API before you commit to it. Search the library, filter by category, and copy the code when a component fits your design.`,
     ].join('\n\n');
@@ -166,7 +180,7 @@ export function homeSeoRoute(componentCount: number, templateCount: number, cate
     return {
         path: '/',
         type: 'home',
-        title: clampTitle('UI Hub – Free React UI Components & Animated Backgrounds'),
+        title: clampTitle('UI Hub â€“ Free React UI Components & Animated Backgrounds'),
         description: clampDescription(
             'Free React & Tailwind UI components: animated backgrounds, 3D effects, cursors, buttons and templates with live interactive previews and clean copy-paste code.',
         ),
@@ -184,6 +198,7 @@ export function homeSeoRoute(componentCount: number, templateCount: number, cate
         items: [
             { path: '/templates', title: 'Website Templates' },
             { path: '/build-with-ui-hub', title: 'Build with UI HUB' },
+            { path: '/ai-tools', title: 'AI Tool Guides' },
             ...CATEGORY_SEO.map((category) => ({
                 path: `/components/${category.slug}`,
                 title: category.label,
@@ -201,7 +216,7 @@ export function staticSeoRoute(path: string): SeoRoute | undefined {
 
     return {
         path: route.path,
-        type: route.path === '/templates' ? 'templates-index' : route.path === '/build-with-ui-hub' ? 'build-index' : 'static',
+        type: route.path === '/templates' ? 'templates-index' : route.path === '/build-with-ui-hub' ? 'build-index' : route.path === '/ai-tools' ? 'ai-tools-index' : 'static',
         title: route.title,
         description: route.description,
         h1: route.h1,
@@ -277,7 +292,7 @@ export function buildDetailSeoRoute(entry: BuildWithUIHubInput, all: BuildWithUI
     return {
         path,
         type: 'build-detail',
-        title: clampTitle(`${entry.title} – Free Website Section | ${SITE_NAME}`),
+        title: clampTitle(`${entry.title} â€“ Free Website Section | ${SITE_NAME}`),
         description: clampDescription(description),
         h1: entry.title,
         intro: `**${entry.title}** is available as a complete website section in UI HUB. Preview the section in the browser, review the markup and animation setup, then copy it into your own project.`,
@@ -303,6 +318,45 @@ export function buildDetailSeoRoute(entry: BuildWithUIHubInput, all: BuildWithUI
     };
 }
 
+export function aiToolSeoRoute(tool: AiToolGuide, all: AiToolGuide[]): SeoRoute {
+    const path = aiToolPath(tool.slug);
+    const breadcrumbs = [
+        { name: 'Home', path: '/' },
+        { name: 'AI Tool Guides', path: AI_TOOLS_PATH },
+        { name: tool.name, path },
+    ];
+    const title = clampTitle(tool.seoTitle);
+    const description = clampDescription(tool.seoDescription);
+    const intro = [
+        '**' + tool.name + '** uses the ' + tool.promptName + ': ' + tool.promptSummary,
+        tool.summary,
+        'The guide on this page documents every block, the additions that keep motion fidelity, the shortcuts that break it, the MCP and CLI routes, and a worked example taken from the same builder UI HUB ships.',
+    ].join('\n\n');
+    return {
+        path,
+        type: 'ai-tool',
+        title,
+        description,
+        h1: tool.name + ' Prompt Guide',
+        intro,
+        robots: INDEXABLE_ROBOTS,
+        canonical: absoluteUrl(path),
+        ogImage: DEFAULT_OG_IMAGE,
+        breadcrumbs,
+        jsonLd: [
+            breadcrumbJsonLd(breadcrumbs),
+            webPageJsonLd({ name: title, description, path }),
+            faqPageJsonLd(tool.faq),
+        ].filter(Boolean) as object[],
+        related: all
+            .filter((other) => other.slug !== tool.slug)
+            .map((other) => ({ path: aiToolPath(other.slug), title: other.name + ' prompt guide' })),
+        changefreq: 'monthly',
+        priority: 0.7,
+        indexable: true,
+    };
+}
+
 export function buildSeoManifest(input: SeoManifestInput): SeoRoute[] {
     const routes: SeoRoute[] = [];
     const { components, templates, buildWithUIHub, buildTemplateIds } = input;
@@ -320,6 +374,13 @@ export function buildSeoManifest(input: SeoManifestInput): SeoRoute[] {
         if (!built) continue;
         if (built.path === '/templates') {
             built.items = gridTemplates.map((t) => ({ path: `/templates/${t.id}`, title: t.title }));
+        }
+        if (built.path === '/ai-tools') {
+            built.items = AI_TOOL_GUIDES.map((guide) => ({
+                path: aiToolPath(guide.slug),
+                title: guide.name + ' prompt guide',
+            }));
+            built.intro = AI_TOOLS_INDEX_INTRO;
         }
         if (built.path === '/build-with-ui-hub') {
             built.items = buildWithUIHub.map((entry) => ({ path: `/build-with-ui-hub/${entry.slug}`, title: entry.title }));
@@ -422,6 +483,10 @@ export function buildSeoManifest(input: SeoManifestInput): SeoRoute[] {
 
     for (const entry of buildWithUIHub) {
         routes.push(buildDetailSeoRoute(entry, buildWithUIHub));
+    }
+
+    for (const tool of AI_TOOL_GUIDES) {
+        routes.push(aiToolSeoRoute(tool, AI_TOOL_GUIDES));
     }
 
     return routes;

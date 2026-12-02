@@ -6,7 +6,7 @@ import { useSkeleton } from '../../../context/SkeletonContext';
 import { HeroSkeleton } from '../../../components/ui/Skeleton';
 import SearchBox from '../../../components/ui/SearchBox';
 
-// ─── 4 AI platforms (Gemini, Grok, ChatGPT removed) ─────────────────────────
+// ─── 5 AI platforms ───────────────────────────────────────────────────────────
 
 const AI_PLATFORMS = [
     {
@@ -48,6 +48,16 @@ const AI_PLATFORMS = [
         bg: 'bg-[#1A1020]',
         logo: (
             <img src="/logos/lovable-color.svg" alt="Lovable"
+                className="w-full h-full object-contain" draggable={false} />
+        ),
+    },
+    {
+        name: 'CodeX',
+        color: '#7A9DFF',
+        isGradient: false,
+        bg: 'bg-white',
+        logo: (
+            <img src="/logos/codex-color.svg" alt="CodeX"
                 className="w-full h-full object-contain" draggable={false} />
         ),
     },

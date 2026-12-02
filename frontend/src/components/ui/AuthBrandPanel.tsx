@@ -9,7 +9,7 @@ interface AuthBrandPanelProps {
     useWave?: boolean;
 }
 
-const DEFAULT_BULLETS = ['60+ Animated Components', 'Drop-in React + Tailwind', '5 AI Vibe Prompts'];
+const DEFAULT_BULLETS = ['60+ Animated Components', 'Drop-in React + Tailwind', '6 AI Vibe Prompts'];
 
 const AuthBrandPanel = ({
     tagline = 'Premium Component Library',

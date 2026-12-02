@@ -6,7 +6,7 @@ export const FREE_DAILY_PROMPT_COPIES = 5;
 
 const STORAGE_KEY = 'ui-hub-free-prompt-copies';
 
-/** Tools that require Pro or above. Free users are limited to Lovable + Cursor. */
+/** Tools that require Pro or above. Free users are limited to Lovable, Cursor and Codex. */
 export const PREMIUM_PROMPT_TOOLS: readonly AISystem[] = ['advance', 'antigravity', 'claude'];
 
 export type PromptSurface = 'component' | 'template' | 'build';

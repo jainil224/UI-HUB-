@@ -1,4 +1,4 @@
-import { DEFAULT_OG_IMAGE, SITE_ALTERNATE_NAMES, SITE_NAME, SITE_URL, absoluteUrl } from './site';
+﻿import { DEFAULT_OG_IMAGE, SITE_ALTERNATE_NAMES, SITE_NAME, SITE_URL, absoluteUrl } from './site';
 
 export interface Breadcrumb {
     name: string;
@@ -133,6 +133,21 @@ export function imageObjectJsonLd(url: string): object {
         '@type': 'ImageObject',
         url: absoluteUrl(url),
         contentUrl: absoluteUrl(url),
+    };
+}
+
+export function faqPageJsonLd(items: { question: string; answer: string }[]): object {
+    return {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: items.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+                '@type': 'Answer',
+                text: item.answer,
+            },
+        })),
     };
 }
 

@@ -28,5 +28,5 @@ export function printHelp(commands) {
     out('  ui-hub use spotlight-cards ./my-site');
     out('  ui-hub template source sui-overflow -o ./site.tsx');
     out('');
-    out(dim('Premium source code and AI prompts require a Pro API key.'));
+    out(dim('Premium source code and non-Codex AI prompts require a Pro API key. Codex works on every plan.'));
 }
