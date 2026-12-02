@@ -177,6 +177,96 @@
       ]
     }
   },
+  "acoding": {
+    "props": [
+      {
+        "name": "cards",
+        "type": "DealCard[]",
+        "default": "the four demo cards",
+        "description": "The cards to deal. Each card has a ReactNode face and a screen-reader label."
+      },
+      {
+        "name": "columns",
+        "type": "number",
+        "default": "2",
+        "description": "Grid columns on wider screens; phones always get one full-width column."
+      },
+      {
+        "name": "aspect",
+        "type": "number",
+        "default": "0.6",
+        "description": "Card height as a share of its width."
+      },
+      {
+        "name": "radius",
+        "type": "number",
+        "default": "24",
+        "description": "Corner radius of the cards, in pixels."
+      },
+      {
+        "name": "length",
+        "type": "number",
+        "default": "3.6",
+        "description": "Section height in screens. More is slower."
+      },
+      {
+        "name": "tint",
+        "type": "string",
+        "default": "\"#0a45ff\"",
+        "description": "The light: cards fill with it in flight and it glows through the gaps after them."
+      },
+      {
+        "name": "tintInk",
+        "type": "string",
+        "default": "\"#ffffff\"",
+        "description": "Text colour on a card while it is filled with the light."
+      },
+      {
+        "name": "curl",
+        "type": "number",
+        "default": "100",
+        "description": "How far the cards curl in flight, in degrees across the card."
+      },
+      {
+        "name": "compact",
+        "type": "boolean",
+        "default": "false",
+        "description": "Scrub inside the parent frame with an internal scroll column, for fixed-height library previews."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "default": "undefined",
+        "description": "Optional class applied to the root element."
+      }
+    ],
+    "vibeMeta": {
+      "behavior": "A scroll-driven card deal: each card rises from the lower corner on its side of the grid, nearly edge on and curled along its inner edge like a sheet of paper, fills with the light as it flies, then untwists and flattens into its cell while the light drains out of it and the next card lands.",
+      "states": {
+        "from": "an empty blue stage with the hero line and no cards down",
+        "to": "all four cards flat in a two-column grid, washed in the light with the pointer bloom visible through the gaps"
+      },
+      "cssProperties": [
+        "scroll-driven",
+        "3d-transforms",
+        "css-variables",
+        "mask-image",
+        "container-queries",
+        "sticky-panel"
+      ],
+      "description": "Scroll-driven card deal on a sticky stage: 24-strip curled cards fly in from the corners, fill with a tinted light, and flatten into a grid while a pointer-following bloom grows behind them.",
+      "libraries": [
+        "react"
+      ],
+      "requirements": [
+        "requestAnimationFrame scroll loop with exponential smoothing",
+        "IntersectionObserver and ResizeObserver",
+        "prefers-reduced-motion support",
+        "compact preview mode scrubbed by an inner scroll column",
+        "no external animation library"
+      ]
+    }
+  },
   "gravitational-vortex": {
     "props": [
       {
