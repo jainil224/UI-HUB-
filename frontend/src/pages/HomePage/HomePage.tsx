@@ -4,6 +4,7 @@ import FAQ from './sections/FAQ';
 import ComponentGrid from './sections/ComponentGrid';
 import Stats from './sections/Stats';
 import CategoryShowcase from './sections/CategoryShowcase';
+import PopularComponents from './sections/PopularComponents';
 import { useSeo } from '../../components/Seo';
 import { homeSeoConfig } from '../../seo/runtime';
 
@@ -15,6 +16,7 @@ const HomePage = () => {
             <Hero />
             <Stats />
             <ComponentGrid />
+            <PopularComponents />
             <CategoryShowcase />
             <FAQ />
         </div>

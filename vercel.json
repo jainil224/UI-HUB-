@@ -13,7 +13,7 @@
     },
     {
       "source": "/library",
-      "destination": "/index.html"
+      "destination": "/library/index.html"
     },
     {
       "source": "/favorites",

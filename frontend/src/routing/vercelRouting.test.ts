@@ -52,9 +52,15 @@ describe('Task 5.15 - Vercel rewrite ordering', () => {
     });
 
     it('still serves the SPA for real frontend routes', () => {
-        for (const route of ['/library', '/favorites', '/login', '/admin/mcp/health', '/demo/3d-scroll-animation']) {
+        for (const route of ['/favorites', '/login', '/admin/mcp/health', '/demo/3d-scroll-animation']) {
             expect(firstMatch(route)).toBe('/index.html');
         }
+    });
+
+    it('serves /library its own noindex shell, not the home document', () => {
+        // The home document would ship the home canonical + Organization JSON-LD
+        // on an app URL, so /library has a dedicated prerendered file.
+        expect(firstMatch('/library')).toBe('/library/index.html');
     });
 });
 
@@ -89,7 +95,6 @@ describe('SEO routing contract', () => {
 
     it('covers every SPA-only route the router declares', () => {
         for (const route of [
-            '/library',
             '/favorites',
             '/preview-capture',
             '/login',
@@ -108,6 +113,7 @@ describe('SEO routing contract', () => {
         ]) {
             expect(firstMatch(route)).toBe('/index.html');
         }
+        expect(firstMatch('/library')).toBe('/library/index.html');
     });
 });
 

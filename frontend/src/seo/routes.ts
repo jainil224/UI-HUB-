@@ -27,6 +27,8 @@ import { CATEGORY_SEO, categoryLabel } from './taxonomy';
 import { DEFAULT_OG_IMAGE, SITE_NAME, absoluteUrl, clampDescription, clampTitle } from './site';
 import type { ComponentAeo } from './aeo';
 import { AI_TOOL_GUIDES, AI_TOOLS_INDEX_INTRO, AI_TOOLS_PATH, aiToolPath, type AiToolGuide } from '../data/aiToolGuides';
+import { pickRelated } from '../data/categoryRelations';
+import { POPULAR_COMPONENT_IDS } from '../data/popularComponents';
 
 export type SeoRouteType =
     | 'home'
@@ -176,7 +178,12 @@ function homeIntro(componentCount: number, templateCount: number, categoryCount:
     ].join('\n\n');
 }
 
-export function homeSeoRoute(componentCount: number, templateCount: number, categoryCount: number): SeoRoute {
+export function homeSeoRoute(
+    componentCount: number,
+    templateCount: number,
+    categoryCount: number,
+    popularLinks: { path: string; title: string }[] = [],
+): SeoRoute {
     return {
         path: '/',
         type: 'home',
@@ -199,6 +206,8 @@ export function homeSeoRoute(componentCount: number, templateCount: number, cate
             { path: '/templates', title: 'Website Templates' },
             { path: '/build-with-ui-hub', title: 'Build with UI HUB' },
             { path: '/ai-tools', title: 'AI Tool Guides' },
+            // Popular components, mirroring the home page "Most viewed" block.
+            ...popularLinks,
             ...CATEGORY_SEO.map((category) => ({
                 path: `/components/${category.slug}`,
                 title: category.label,
@@ -240,6 +249,41 @@ export function staticSeoRoute(path: string): SeoRoute | undefined {
         changefreq: route.changefreq,
         priority: route.priority,
         indexable: true,
+    };
+}
+
+/**
+ * /library is the interactive browse/search app view. It is deliberately
+ * noindex (component and category pages carry the indexed content) but still
+ * needs its OWN prerendered document: without it the SPA fallback serves the
+ * home page HTML, so /library would ship the home canonical, the home title and
+ * the Organization/WebSite JSON-LD. Crawlers that only read the initial HTML
+ * would treat every app URL as a duplicate of \`/\`.
+ *
+ * The canonical here is the bare /library path. The client replaces it with the
+ * matching \`/components/<category>/<slug>\` URL when an \`?id=\` is present.
+ */
+export function librarySeoRoute(): SeoRoute {
+    return {
+        path: '/library',
+        type: 'static',
+        title: 'Component Library - Browse 181 React UI Components | UI Hub',
+        description:
+            'Browse the full UI Hub library: animated backgrounds, 3D effects, cursors, text animations, buttons and loaders, with live previews and React code.',
+        h1: 'Component Library',
+        intro: '',
+        robots: NOINDEX_ROBOTS,
+        canonical: absoluteUrl('/library'),
+        ogImage: DEFAULT_OG_IMAGE,
+        // No breadcrumbs: they would reference /library, which is noindex.
+        breadcrumbs: [],
+        // A noindex app view must not emit WebPage/Breadcrumb schema: structured
+        // data on a page we ask Google to drop is a contradictory signal.
+        jsonLd: [],
+        related: [],
+        changefreq: 'weekly',
+        priority: 0.1,
+        indexable: false,
     };
 }
 
@@ -365,9 +409,18 @@ export function buildSeoManifest(input: SeoManifestInput): SeoRoute[] {
     const gridTemplates = templates.filter((template) => !buildMasters.has(template.id));
     const indexableComponents = components.filter((component) => component.category !== 'custom');
 
+    const popularLinks = POPULAR_COMPONENT_IDS.flatMap((id) => {
+        const component = indexableComponents.find((entry) => entry.id === id);
+        return component ? [{ path: componentPath(component), title: component.title }] : [];
+    });
+
     routes.push(
-        homeSeoRoute(components.length, gridTemplates.length, CATEGORY_SEO.length),
+        homeSeoRoute(components.length, gridTemplates.length, CATEGORY_SEO.length, popularLinks),
     );
+
+    // /library, /favorites and the auth pages are served through the SPA
+    // fallback, so they need their own noindex document instead of the home one.
+    routes.push(librarySeoRoute());
 
     for (const route of STATIC_ROUTES) {
         const built = staticSeoRoute(route.path);
@@ -442,10 +495,13 @@ export function buildSeoManifest(input: SeoManifestInput): SeoRoute[] {
             { name: label, path: `/components/${component.category}` },
             { name: component.title, path },
         ];
-        const related = indexableComponents
-            .filter((other) => other.category === component.category && other.id !== component.id)
-            .slice(0, 6)
-            .map((other) => ({ path: componentPath(other), title: other.title }));
+        // Mirrors the runtime RelatedComponents block (three same-category
+        // siblings + two thematic neighbours) so the prerendered seed HTML
+        // carries the same internal links the hydrated page shows.
+        const related = pickRelated(component, indexableComponents).map((other) => ({
+            path: componentPath(other),
+            title: other.title,
+        }));
         routes.push({
             path,
             type: 'component',

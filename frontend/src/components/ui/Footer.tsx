@@ -3,6 +3,7 @@ import { Github, Linkedin, Instagram, ArrowUpRight, Zap, CircleDot, ArrowUp, Spa
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import PixelDrift from './PixelDrift';
+import { CATEGORY_SEO } from '../../seo/taxonomy';
 
 const navigateLinks = [
     { to: '/', label: 'Home' },
@@ -17,6 +18,13 @@ const resourceLinks = [
     { href: 'https://github.com/jainil224/UI-HUB-/issues', label: 'Report a Bug' },
     { href: 'https://github.com/jainil224', label: 'Author' },
 ];
+
+// Community submissions live at /components/custom, which is intentionally
+// noindex, so it is excluded from the crawlable category column.
+const categoryLinks = CATEGORY_SEO.filter((category) => category.slug !== 'custom').map((category) => ({
+    to: `/components/${category.slug}`,
+    label: category.label,
+}));
 
 const utilityLinks = [
     { label: 'Privacy Policy', to: '/privacy', dot: 'bg-brand-blue' },
@@ -56,7 +64,7 @@ const Footer = () => (
         <div className="relative z-10 max-w-7xl mx-auto px-6">
             <div className="pt-14 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
                 {/* Brand */}
-                <div className="lg:col-span-5 flex flex-col gap-5">
+                <div className="lg:col-span-4 flex flex-col gap-5">
                     <Link to="/" className="flex items-center gap-2.5 group w-fit">
                         <span className="flex items-center justify-center w-11 h-11 bg-white border-2 border-black rounded-sm brutal-shadow-blue shrink-0 group-hover:-translate-y-0.5 transition-transform">
                             <Logo className="w-7 h-7" />
@@ -112,7 +120,29 @@ const Footer = () => (
                 </div>
 
                 {/* Link columns */}
-                <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-10 lg:pl-12">
+                <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:pl-12">
+                    {/* Categories */}
+                    <div className="flex flex-col gap-4">
+                        <h4 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white border-b border-neutral-800 pb-3">
+                            <span className="w-2 h-2 rounded-full bg-brand-blue border border-black" />
+                            Categories
+                        </h4>
+                        <ul className="flex flex-col gap-2.5">
+                            {categoryLinks.map(({ to, label }) => (
+                                <li key={to}>
+                                    <Link
+                                        to={to}
+                                        className="group flex items-center gap-1.5 w-fit text-sm font-bold text-neutral-400 hover:text-white hover:translate-x-1 transition-all"
+                                    >
+                                        <span className="w-0 group-hover:w-2 h-px bg-brand-blue transition-all" />
+                                        {label}
+                                        <ArrowUpRight size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
                     {/* Navigate */}
                     <div className="flex flex-col gap-4">
                         <h4 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white border-b border-neutral-800 pb-3">

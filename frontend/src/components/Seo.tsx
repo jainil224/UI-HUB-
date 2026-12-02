@@ -89,6 +89,20 @@ export function useSeo({ title, description, canonicalPath, robots, ogImage, jso
     }, [title, description, canonicalPath, robots, ogImage, jsonLd]);
 }
 
+/**
+ * Narrow head helpers for app views that manage one tag without owning the
+ * whole document (e.g. /library points its canonical at the matching component
+ * page). Both reuse the same upsert path as \`useSeo\`, so a later useSeo call
+ * simply overwrites them.
+ */
+export function applySeoCanonical(pathOrUrl: string) {
+    upsertCanonical(absolute(pathOrUrl));
+}
+
+export function applySeoRobots(robots: string) {
+    upsertMeta('meta[name="robots"]', 'name', 'robots', robots);
+}
+
 export function Seo(_config: SeoConfig) {
     return null;
 }
@@ -115,7 +129,16 @@ export function RouteSeoGuard() {
     useEffect(() => {
         if (!isSeoNoIndexPath(location.pathname)) return;
 
-        upsertMeta('meta[name="robots"]', 'name', 'robots', 'noindex, nofollow');
+        // /library is an app view of pages that DO exist under /components, so it
+        // keeps a canonical (set per ?id= by LibraryPage) and uses "follow" to
+        // pass link equity to the component pages. Everything else here is truly
+        // private: no canonical at all and no follow.
+        const isLibraryApp = location.pathname === '/library';
+
+        upsertMeta('meta[name="robots"]', 'name', 'robots', isLibraryApp ? 'noindex, follow' : 'noindex, nofollow');
+
+        if (isLibraryApp) return;
+
         for (const element of Array.from(document.head.querySelectorAll('link[rel="canonical"]'))) {
             element.removeAttribute('href');
         }

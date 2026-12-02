@@ -10,6 +10,8 @@ import { componentList, ComponentItem } from '../../data/componentData';
 import { useAuth } from '../../context/AuthContext';
 import { prefetchComponentChunk } from '../../utils/prefetchUtils';
 import { isNewComponent } from '../../utils/componentUtils';
+import { componentPath } from '../../seo/metadata';
+import { applySeoCanonical, applySeoRobots } from '../../components/Seo';
 const uiHubLogo = '/logo.svg';
 
 interface Category {
@@ -194,18 +196,53 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
 
     const isComponentRoute = /^\/components\/[^/]+(\/[^/]+)?$/.test(location.pathname);
 
-    const handleComponentSelect = (item: ComponentItem) => {
+    // ?id= only counts when it names a real component. An unknown id must not
+    // claim some other component's canonical, so it falls back to /library.
+    const canonicalComponent = useMemo(() => {
+        const requestedId = initialComponentId || idFromUrl;
+        if (!requestedId) return undefined;
+        return allComponents.find((item) => item.id === requestedId);
+    }, [initialComponentId, idFromUrl, allComponents]);
+
+    /**
+     * /library is noindex but is NOT a duplicate of nothing: each ?id= view is a
+     * second copy of one component page. Declaring the component URL as the
+     * canonical consolidates any external links to the app view, and "follow"
+     * keeps passing equity to the component links in the sidebar.
+     *
+     * /components/<category>/<slug> is owned by ComponentPage, so this bails out
+     * there rather than fighting its useSeo call.
+     */
+    useEffect(() => {
+        if (isComponentRoute) return;
+        applySeoCanonical(canonicalComponent ? componentPath(canonicalComponent) : '/library');
+        applySeoRobots('noindex, follow');
+    }, [isComponentRoute, canonicalComponent]);
+
+    /**
+     * Shared UI state reset used by both the sidebar links and the imperative
+     * selection handler. Navigation itself is left to react-router `<Link>` so
+     * every component entry keeps a real, crawlable href.
+     */
+    const prepareComponentView = (item: ComponentItem) => {
         closePreview();
         setOptimisticId(item.id);
         setActiveDocId(null);
         setIsMobileMenuOpen(false);
+        if (mainContainerRef.current) mainContainerRef.current.scrollTo({ top: 0, behavior: 'auto' });
+        window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+
+    const componentHref = (item: ComponentItem) =>
+        isComponentRoute ? componentPath(item) : `/library?id=${item.id}`;
+
+    const handleComponentSelect = (item: ComponentItem) => {
+        prepareComponentView(item);
         if (isComponentRoute) {
             navigate(`/components/${item.category}/${item.id}`, { replace: true });
         } else {
             navigate(`/library?id=${item.id}`, { replace: true });
         }
-        if (mainContainerRef.current) mainContainerRef.current.scrollTo({ top: 0, behavior: 'auto' });
-        window.scrollTo({ top: 0, behavior: 'auto' });
     };
 
     const handleDocSelect = (docId: string) => {
@@ -353,9 +390,11 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
                                         {drawerSearchResults.map(item => {
                                             const isActive = highlightedComponentId === item.id;
                                             return (
-                                                <button
+                                                <Link
                                                     key={item.id}
-                                                    onClick={() => handleComponentSelect(item)}
+                                                    to={componentHref(item)}
+                                                    replace
+                                                    onClick={() => prepareComponentView(item)}
                                                     onMouseEnter={() => prefetchComponentChunk(item.id)}
                                                     onFocus={() => prefetchComponentChunk(item.id)}
                                                     className={`w-full flex items-center justify-between gap-2 text-left px-3 py-2.5 rounded-lg text-xs font-bold uppercase tracking-wider transition-all ${
@@ -373,7 +412,7 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
                                                     <span className="flex shrink-0 items-center gap-2">
                                                         <span className="text-[9px] text-neutral-500 uppercase">{item.category}</span>
                                                     </span>
-                                                </button>
+                                                </Link>
                                             );
                                         })}
                                         {drawerSearchResults.length === 0 && (
@@ -442,9 +481,11 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
                                                         {cat.items.map(item => {
                                                             const isActive = highlightedComponentId === item.id;
                                                             return (
-                                                                <button
+                                                                <Link
                                                                     key={item.id}
-                                                                    onClick={() => handleComponentSelect(item)}
+                                                                    to={componentHref(item)}
+                                                                    replace
+                                                                    onClick={() => prepareComponentView(item)}
                                                                     onMouseEnter={() => prefetchComponentChunk(item.id)}
                                                                     onFocus={() => prefetchComponentChunk(item.id)}
                                                                     className={`w-full flex items-center justify-between text-left px-2.5 py-2 rounded-md text-[11px] uppercase tracking-wider font-bold transition-all duration-150 ${
@@ -464,7 +505,7 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
                                                                             </span>
                                                                         )}
                                                                     </span>
-                                                                </button>
+                                                                </Link>
                                                             );
                                                         })}
                                                     </div>
@@ -565,10 +606,12 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
                                                     {cat.items.map(item => {
                                                         const isActive = highlightedComponentId === item.id;
                                                         return (
-                                                            <button 
-                                                                key={item.id} 
+                                                            <Link
+                                                                key={item.id}
                                                                 data-active-component={isActive ? 'true' : undefined}
-                                                                onClick={() => handleComponentSelect(item)} 
+                                                                to={componentHref(item)}
+                                                                replace
+                                                                onClick={() => prepareComponentView(item)}
                                                                 onMouseEnter={(e) => handlePreviewEnter(item, e)}
                                                                 onMouseLeave={handlePreviewLeave}
                                                                 onFocus={() => prefetchComponentChunk(item.id)}
@@ -589,7 +632,7 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
                                                                         </span>
                                                                     )}
                                                                 </span>
-                                                            </button>
+                                                            </Link>
                                                         );
                                                     })}
                                                 </div>

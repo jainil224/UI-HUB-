@@ -29,6 +29,10 @@
       "destination": "https://ui-hub-3fe3d.firebaseapp.com/__/auth/:path*"
     },
     {
+      "source": "/library",
+      "destination": "/library/index.html"
+    },
+    {
       "source": "/(.*)",
       "destination": "/index.html"
     }

@@ -43,6 +43,7 @@ import {
 } from '../../../../services/templateViews';
 import { useComponentViewCounts } from '../../../../hooks/useTemplateViewCounts';
 import TerminalUIDocsSection from './TerminalUIDocsSection';
+import RelatedComponents from './RelatedComponents';
 
 
 /**
@@ -2547,6 +2548,9 @@ vanillaCode={vanillaCode}
                       />
                 )}
             </AnimatePresence>
+
+            {/* ── Related components (real anchors for internal linking) ── */}
+            <RelatedComponents item={item} />
 
             {/* ── Use with AI ── */}
             <UseWithAI isPremium={!!item.isPremium} componentId={item.id} />
