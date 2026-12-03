@@ -203,7 +203,7 @@ Return the authored AI generation prompts for a component. **Pro keys only.**
 ### `get_codex_prompt`
 
 Return the generated agentic Codex build contract for a component, built from its verbatim
-source. **Available on every plan** - no Pro key required.
+source. **Requires a Pro key** (`PREMIUM_ACCESS_REQUIRED` on Free).
 
 **Parameters:** `componentId` (string, required)
 
@@ -238,7 +238,7 @@ tools/call
 | Component search | ✅ | ✅ |
 | Component metadata | ✅ | ✅ |
 | Premium components (discover) | ✅ (locked) | ✅ |
-| Codex prompt (`get_codex_prompt`) | ✅ | ✅ |
+| Codex prompt (`get_codex_prompt`) | ❌ | ✅ |
 | Authored AI prompts (`get_ai_prompts`) | ❌ | ✅ |
 | Premium source code | ❌ | ✅ |
 | Premium templates | ❌ | ✅ |

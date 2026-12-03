@@ -290,10 +290,10 @@ const PremiumGate = ({ message = "Unlock Premium Components" }: { message?: stri
     </div>
 );
 
-const PRO_ONLY_TOOLS: AISystem[] = ['advance', 'antigravity', 'claude'];
+const PRO_ONLY_TOOLS: AISystem[] = ['advance', 'antigravity', 'claude', 'codex'];
 
 /** Tools any visitor can copy without an account, still capped by the daily free limit. */
-const FREE_PROMPT_TOOLS: AISystem[] = ['lovable', 'cursor', 'codex'];
+const FREE_PROMPT_TOOLS: AISystem[] = ['lovable', 'cursor'];
 interface ToolTheme {
     name: string;
     sublabel: string;
@@ -781,10 +781,10 @@ const VibeSystemSection = React.memo(({
         setVibeExpanded(false);
     }, [item.id]);
 
-    // Lovable + Cursor + Codex prompts are generated locally; copy them without requiring an account.
+    // Lovable + Cursor prompts are generated locally; copy them without requiring an account.
     // Premium AI tools and premium components stay entitlement-gated.
     const handleCopyBlueprint = async () => {
-        // Free users are restricted to Lovable + Cursor + Codex before any credit is spent.
+        // Free users are restricted to Lovable + Cursor before any credit is spent.
         if (!canUsePromptTool(aiSystem)) {
             onToastStatus(promptCopyBlockMessage('TOOL_LOCKED'));
             return;
@@ -843,7 +843,7 @@ const VibeSystemSection = React.memo(({
                         }`}>
                             <Zap size={11} />
                             {promptCopiesRemaining !== 0
-                                ? `${promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining} Cop${promptCopiesRemaining === 1 ? 'y' : 'ies'} Left Today • Lovable + Cursor + Codex`
+                                ? `${promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining} Cop${promptCopiesRemaining === 1 ? 'y' : 'ies'} Left Today • Lovable + Cursor`
                                 : 'Daily Limit Reached — Upgrade Or Buy Credits'}
                         </span>
                     )}
@@ -1309,7 +1309,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
 
     // A single-component purchase is a paid entitlement: keep its premium AI
     // tools available for THAT component even though the account is on Free.
-    // Every other free account stays on Lovable + Cursor + Codex with 5 copies/day.
+    // Every other free account stays on Lovable + Cursor with 5 copies/day.
     const ownsComponent = !isProUser && item.isPremium === true && purchasedComponents.includes(item.id.toLowerCase());
     const canUsePromptTool = React.useCallback(
         (tool: AISystem) => canUseTool(tool) || (ownsComponent && isPremiumPromptTool(tool)),
@@ -1353,7 +1353,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
         if (promptCopying) return;
         const label = PROMPT_OPTIONS.find(o => o.system === system)?.label || system.toUpperCase();
 
-        // Free users get Lovable + Cursor + Codex only; Pro tools stay locked here too.
+        // Free users get Lovable + Cursor only; Pro tools stay locked here too.
         if (!canUsePromptTool(system)) {
             setPromptMenuOpen(false);
             showToastStatus(promptCopyBlockMessage('TOOL_LOCKED'));
@@ -2269,7 +2269,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                     Copy Vibe Prompt
                                                     {!isProUser && !ownsComponent && (
                                                         <span className="ml-1 text-brand-yellow">
-                                                            · {promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining}/5 left (Lovable + Cursor + Codex)
+                                                            · {promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining}/5 left (Lovable + Cursor)
                                                         </span>
                                                     )}
                                                 </div>
@@ -2333,38 +2333,52 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                 </div>
                             </div>
 
-                            <div className={`relative w-full flex-1 min-h-0 ${item.category === 'footer' || isFullscreen ? 'overflow-y-auto overflow-x-hidden block' : 'flex items-center justify-center overflow-hidden'}`}>
-                                {previewInView || isFullscreen ? (
-                                    <PreviewErrorBoundary 
-                                        key={`${item.id}-${resetKey}`} 
-                                        componentId={item.id}
-                                        onReset={() => setResetKey(k => k + 1)}
+                            {(() => {
+                                const isSelfScrolling = item.category === 'text-scroll' || item.isFullBleed;
+                                return (
+                                    <div
+                                        className={
+                                            isSelfScrolling
+                                                ? 'relative w-full flex-1 min-h-0 h-full overflow-hidden'
+                                                : 'relative w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain custom-scrollbar flex flex-col'
+                                        }
+                                        style={isSelfScrolling ? undefined : { WebkitOverflowScrolling: 'touch' }}
                                     >
-                                        <div className={`w-full ${item.category === 'footer' || isFullscreen ? 'min-h-full' : 'h-full flex items-center justify-center'} ${(item.category === 'button' || item.category === 'text' || item.category === 'effect' || item.category === 'image-interaction') && !item.isFullBleed ? 'p-6 md:p-12' : ''}`}>
-                                            <React.Suspense fallback={<PreviewSkeleton />}>
-                                                <motion.div
-                                                    key={`preview-${item.id}-${resetKey}`}
-                                                    initial={{ opacity: 0 }}
-                                                    animate={{ opacity: 1 }}
-                                                    transition={{ duration: 0.2, ease: "easeOut" }}
-                                                    className={`w-full ${item.category === 'footer' || isFullscreen ? 'min-h-full' : 'h-full flex items-center justify-center'}`}
-                                                >
-                                                    <PreviewInteractionProvider
-                                                        className="w-full h-full"
-                                                        centerContent={!item.isFullBleed && ['button', 'text', 'text-scroll', 'effect', 'image-interaction', 'form'].includes(item.category)}
-                                                        persistAutoDemo={PERSISTENT_AUTO_DEMO_CATEGORIES.has(item.category)}
-                                                        replayAutoDemo={item.category === 'button'} autoClickAutoDemo={item.category === 'image-interaction'}
-                                                    >
-                                                        {item.preview({ showDemoButton: true, variant, onCustomize: handleCustomize })}
-                                                    </PreviewInteractionProvider>
-                                                </motion.div>
-                                            </React.Suspense>
-                                        </div>
-                                    </PreviewErrorBoundary>
-                                ) : (
-                                    <PreviewSkeleton />
-                                )}
-                            </div>
+                                        {previewInView || isFullscreen ? (
+                                            <PreviewErrorBoundary 
+                                                key={`${item.id}-${resetKey}`} 
+                                                componentId={item.id}
+                                                onReset={() => setResetKey(k => k + 1)}
+                                            >
+                                                <div className={`w-full ${isSelfScrolling ? 'h-full' : 'flex-1 flex flex-col'} ${(item.category === 'button' || item.category === 'text' || item.category === 'effect' || item.category === 'image-interaction') && !item.isFullBleed ? 'p-6 md:p-12' : ''}`}>
+                                                    <React.Suspense fallback={<PreviewSkeleton />}>
+                                                        <motion.div
+                                                            key={`preview-${item.id}-${resetKey}`}
+                                                            initial={{ opacity: 0 }}
+                                                            animate={{ opacity: 1 }}
+                                                            transition={{ duration: 0.2, ease: "easeOut" }}
+                                                            className={`w-full ${isSelfScrolling ? 'h-full' : `flex-1 flex flex-col ${item.category === 'footer' || isFullscreen ? 'min-h-full' : 'justify-center'}`}`}
+                                                        >
+                                                            <PreviewInteractionProvider
+                                                                className={`w-full ${isSelfScrolling ? 'h-full' : 'flex-1 flex flex-col'}`}
+                                                                centerContent={!item.isFullBleed && ['button', 'text', 'text-scroll', 'effect', 'image-interaction', 'form'].includes(item.category)}
+                                                                persistAutoDemo={PERSISTENT_AUTO_DEMO_CATEGORIES.has(item.category)}
+                                                                replayAutoDemo={item.category === 'button'} autoClickAutoDemo={item.category === 'image-interaction'}
+                                                                autoDemo
+                                                                allowIdlePointerEvents={item.category === 'text-scroll'}
+                                                            >
+                                                                {item.preview({ showDemoButton: true, variant, onCustomize: handleCustomize })}
+                                                            </PreviewInteractionProvider>
+                                                        </motion.div>
+                                                    </React.Suspense>
+                                                </div>
+                                            </PreviewErrorBoundary>
+                                        ) : (
+                                            <PreviewSkeleton />
+                                        )}
+                                    </div>
+                                );
+                            })()}
                         </div>
                         </Reveal>
 

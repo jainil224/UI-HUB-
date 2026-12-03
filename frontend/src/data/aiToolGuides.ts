@@ -241,7 +241,7 @@ const ADVANCE_GUIDE: AiToolGuide = {
         {
             question: 'Why is ADVANCE a Pro tool?',
             answer:
-                'Free accounts can copy five prompts per day from Lovable, Cursor and Codex. ADVANCE, Antigravity and Claude are Pro tools because they carry the full reference implementation and are the formats used for production handoffs.',
+                'Free accounts can copy five prompts per day from Lovable and Cursor. ADVANCE, Antigravity, Claude and Codex are Pro tools because they carry the full reference implementation and are the formats used for production handoffs.',
         },
         {
             question: 'Can I shorten the blueprint before sending it?',
@@ -561,7 +561,7 @@ const CODEX_GUIDE: AiToolGuide = {
     logo: '/logos/codex-color.svg',
     logoBg: 'bg-white',
     accent: '#7A9DFF',
-    tier: 'Free',
+    tier: 'Pro',
     promptName: 'Codex build contract',
     promptSummary:
         'Seven blocks: Goal, Context, Reference implementation, Deliverables, Boundaries, Verification and Report. The contract asks for a real file, lint and build output, and a browser check at 1440px and 375px.',
@@ -649,9 +649,9 @@ const CODEX_GUIDE: AiToolGuide = {
     ],
     mcp: {
         available: true,
-        heading: 'MCP: Codex prompt on every plan',
+        heading: 'MCP: Codex prompt for Pro keys',
         body:
-            'get_codex_prompt returns the generated build contract for a component from its verbatim source and is available on every plan, including free keys. It follows the same Goal to Report structure documented above, so an MCP client and the website produce the same contract.',
+            'get_codex_prompt returns the generated build contract for a component from its verbatim source and requires a Pro API key. It follows the same Goal to Report structure documented above, so an MCP client and the website produce the same contract.',
         sample: {
             title: 'Fetch the Codex contract over MCP',
             language: 'json',
@@ -679,9 +679,9 @@ const CODEX_GUIDE: AiToolGuide = {
                 'Because a coding agent can claim success without evidence. A short report listing files, packages, commands and exit status makes the run auditable, and it surfaces anything the agent could not verify.',
         },
         {
-            question: 'Is the Codex prompt free?',
+            question: 'Do I need Pro for the Codex prompt?',
             answer:
-                'Yes. Codex is one of the three free prompt tools, together with Cursor and Lovable, and get_codex_prompt over MCP works on every plan. Free accounts still share the five-per-day copy limit on the website.',
+                'Yes. Codex is a Pro tool on the website alongside ADVANCE, Antigravity and Claude, because it carries the full reference implementation and build contract.',
         },
         {
             question: 'What if my repository has no lint script?',
@@ -820,7 +820,7 @@ const CURSOR_GUIDE: AiToolGuide = {
         {
             question: 'Is the Cursor prompt free?',
             answer:
-                'Yes. Cursor is one of the three free prompt tools alongside Lovable and Codex. Free accounts share five prompt copies per UTC day across every surface.',
+                'Yes. Cursor is one of the two free prompt tools alongside Lovable. Free accounts share five prompt copies per UTC day across every surface.',
         },
         {
             question: 'Should I use Cursor agent mode or inline edit?',
@@ -964,7 +964,7 @@ const LOVABLE_GUIDE: AiToolGuide = {
         {
             question: 'Is the Lovable prompt free?',
             answer:
-                'Yes. Lovable is one of the three free prompt tools, with Cursor and Codex. The five-per-day copy limit is shared across all surfaces for free accounts.',
+                'Yes. Lovable is one of the two free prompt tools alongside Cursor. The five-per-day copy limit is shared across all surfaces for free accounts.',
         },
         {
             question: 'Why is the brief written in plain language if it includes code?',
@@ -1085,9 +1085,9 @@ export const AI_TOOL_CLI_NOTES: Record<AiToolKey, AiToolCliNote> = {
     },
     codex: {
         systemFlag: '--system codex',
-        heading: 'CLI: build contract on every plan',
+        heading: 'CLI: Codex contract on Pro',
         body:
-            'ui-hub prompt with --system codex is available on free and Pro keys. It returns the same Goal to Report contract as the website, generated from the verbatim component source.',
+            'ui-hub prompt with --system codex requires a Pro key. It returns the same Goal to Report contract as the website, generated from the verbatim component source.',
         sample: {
             title: 'Fetch the Codex contract',
             language: 'bash',

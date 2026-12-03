@@ -14,8 +14,8 @@ test('pro accounts get five daily and fifty monthly AI credits', () => {
   assert.ok(!PLANS.pro.features.some((feature) => feature.includes('100 Monthly')));
 });
 
-test('advance, antigravity and claude are the only Pro-only prompt tools', () => {
-  assert.deepEqual([...PREMIUM_AI_TOOLS].sort(), ['advance', 'antigravity', 'claude']);
+test('advance, antigravity, claude and codex are the only Pro-only prompt tools', () => {
+  assert.deepEqual([...PREMIUM_AI_TOOLS].sort(), ['advance', 'antigravity', 'claude', 'codex']);
   assert.equal(PREMIUM_AI_TOOLS.includes('lovable'), false);
   assert.equal(PREMIUM_AI_TOOLS.includes('cursor'), false);
 });

@@ -15,7 +15,7 @@ interface ToolResponse {
 }
 
 export const prompt: Command = {
-  help: 'Print AI generation prompts for a component (Codex is free; others require Pro)',
+  help: 'Print AI generation prompts for a component (requires Pro)',
   usage: 'ui-hub prompt <componentId> [--system claude|antigravity|lovable|codex] [--json]',
   async run(ctx: Ctx, args: ParsedArgs) {
     const id = args.pos[0];
@@ -28,8 +28,8 @@ export const prompt: Command = {
       params.system = system;
     }
 
-    // Codex is generated from the source vault and free on every plan, so it
-    // uses its own tool instead of the Pro-gated get_ai_prompts endpoint.
+    // Codex has its own generated contract tool. Both prompt tools are Pro-gated,
+    // so a free key receives the server's premium error either way.
     const isCodex = system === 'codex';
     const res = (await ctx.client.callTool(
       isCodex ? 'get_codex_prompt' : 'get_ai_prompts',

@@ -334,7 +334,7 @@ Relevant files:
 - [embeddedSourceCode.ts](frontend/src/data/embeddedSourceCode.ts) - canonical source used in prompts
 - [componentMetadata.ts](frontend/src/data/componentMetadata.ts) - metadata used in manifests
 
-The CLI can fetch Codex prompts on every plan, and Claude, Antigravity, or Lovable prompts with a Pro key:
+The CLI can fetch Codex, Claude, Antigravity, or Lovable prompts with a Pro key:
 
 ```powershell
 npm run ui-hub -- prompt black-hole-3d --system claude

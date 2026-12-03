@@ -35,7 +35,7 @@ server-side by the existing MCP server (`mcp-server/`).
 - 📋 **Pull source** as copy-paste text or write it directly to a file (`-o`)
 - 🧱 **Save components** into your project with `use` (component file + deps)
 - 🧪 **Templates & animations** — full-page template source and animation code (Pro)
-- 🤖 **AI prompts** — fetch Codex prompts on every plan; Claude/Antigravity/Lovable prompts require Pro
+- 🤖 **AI prompts** — fetch Codex, Claude, Antigravity, or Lovable prompts with a Pro key
 - 🔐 **Key management** — `login`, `whoami`, `logout`, and `config set-endpoint`
 - 🧪 **Scriptable** — `--json` on every command, machine-readable error envelopes, distinct exit codes
 - ⚡ **Zero runtime dependencies** — native `fetch`, Node ≥ 18.18
@@ -222,7 +222,7 @@ ui-hub use <componentId> [dir]
 | `code <id>` | Print component source, or save with `-o` | `-o <file>`, `--framework react`, `--styling …`, `--json` |
 | `deps <id>` | List a component's dependencies | `--json` |
 | `categories` | Category names + counts | `--json` |
-| `prompt <id>` | Fetch AI generation prompts (Codex is free; other systems require Pro) | `--system claude\|antigravity\|lovable\|codex`, `--json` |
+| `prompt <id>` | Fetch AI generation prompts (requires Pro) | `--system claude\|antigravity\|lovable\|codex`, `--json` |
 | `behavior "<vibe>"` | Search by visual behavior description | `--category`, `--limit`, `--json` |
 | `template <id>` | Show template info | `--json` |
 | `template search [q]` | Search templates | `--json` |
@@ -298,7 +298,7 @@ fi
 |:---|:---|:---|
 | Search / metadata / categories / deps / behavior search | ✅ | ✅ |
 | Premium component source + `show` code | ❌ `PREMIUM_ACCESS_REQUIRED` | ✅ |
-| Codex prompt (`prompt --system codex`) | ✅ | ✅ |
+| Codex prompt (`prompt --system codex`) | ❌ `PREMIUM_ACCESS_REQUIRED` | ✅ |
 | Authored AI prompts (`prompt`, other systems) | ❌ | ✅ |
 | Template source (`template source`) | ❌ | ✅ |
 | Request limit | 100/day | 10,000+/day |

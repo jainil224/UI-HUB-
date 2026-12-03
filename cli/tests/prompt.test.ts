@@ -31,7 +31,7 @@ async function capture(fn: () => Promise<void>): Promise<string> {
   return lines.join('\n');
 }
 
-test('prompt --system codex calls the generated free tool and prints the contract', async () => {
+test('prompt --system codex calls the generated contract tool and prints it', async () => {
   const calls: Call[] = [];
   const ctx = makeCtx(calls, { componentId: 'cube-loader', system: 'codex', prompt: '# CODEX BUILD TASK - Cube Loader' });
   const args: ParsedArgs = { pos: ['cube-loader'], flags: { system: 'codex' } };

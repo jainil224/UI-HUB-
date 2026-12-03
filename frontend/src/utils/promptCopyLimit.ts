@@ -6,8 +6,8 @@ export const FREE_DAILY_PROMPT_COPIES = 5;
 
 const STORAGE_KEY = 'ui-hub-free-prompt-copies';
 
-/** Tools that require Pro or above. Free users are limited to Lovable, Cursor and Codex. */
-export const PREMIUM_PROMPT_TOOLS: readonly AISystem[] = ['advance', 'antigravity', 'claude'];
+/** Tools that require Pro or above. Free users are limited to Lovable and Cursor. */
+export const PREMIUM_PROMPT_TOOLS: readonly AISystem[] = ['advance', 'antigravity', 'claude', 'codex'];
 
 export type PromptSurface = 'component' | 'template' | 'build';
 
@@ -131,7 +131,7 @@ export const consumePromptCredit = async (
 export const promptCopyBlockMessage = (reason?: PromptCopyBlockReason): string => {
     switch (reason) {
         case 'TOOL_LOCKED':
-            return 'PRO TOOL — UPGRADE TO UNLOCK ADVANCE / ANTIGRAVITY / CLAUDE';
+            return 'PRO TOOL — UPGRADE TO UNLOCK ADVANCE / ANTIGRAVITY / CLAUDE / CODEX';
         case 'LIMIT_REACHED':
             return 'DAILY LIMIT REACHED — 5 PROMPTS / DAY. UPGRADE OR BUY CREDITS';
         case 'AUTH_REQUIRED':

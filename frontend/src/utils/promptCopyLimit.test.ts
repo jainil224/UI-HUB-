@@ -32,10 +32,11 @@ beforeEach(() => {
 });
 
 describe('prompt copy tool allowlist', () => {
-    it('locks advance, antigravity and claude for free users', () => {
+    it('locks advance, antigravity, claude and codex for free users', () => {
         expect(isPremiumPromptTool('advance')).toBe(true);
         expect(isPremiumPromptTool('antigravity')).toBe(true);
         expect(isPremiumPromptTool('claude')).toBe(true);
+        expect(isPremiumPromptTool('codex')).toBe(true);
     });
 
     it('allows lovable and cursor for free users', () => {

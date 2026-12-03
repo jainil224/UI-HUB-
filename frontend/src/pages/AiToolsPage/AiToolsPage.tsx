@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Sparkles, Terminal, Layers, ShieldCheck } from 'lucide-react';
 import { useSeo } from '../../components/Seo';
@@ -123,7 +123,7 @@ const AiToolsPage = () => {
                             </h2>
                         </div>
                         <p className="hidden max-w-sm text-right text-xs text-neutral-500 md:block">
-                            Three formats are free to copy: Codex, Cursor and Lovable. ADVANCE, Antigravity and Claude
+                            Two formats are free to copy: Cursor and Lovable. ADVANCE, Antigravity, Claude and Codex
                             are Pro tools.
                         </p>
                     </div>
@@ -273,8 +273,8 @@ const AiToolsPage = () => {
                     <ShieldCheck size={22} className="text-[#3D5CFF]" aria-hidden="true" />
                     <h2 className="mt-3 text-2xl font-black uppercase tracking-tight">Copy limits and tiers</h2>
                     <p className="mt-2 max-w-3xl text-sm leading-relaxed text-neutral-300">
-                        Free accounts get five prompt copies per UTC day from Codex, Cursor and Lovable. ADVANCE,
-                        Antigravity and Claude require Pro. The prompt content itself is documented here in full, so
+                        Free accounts get five prompt copies per UTC day from Cursor and Lovable. ADVANCE,
+                        Antigravity, Claude and Codex require Pro. The prompt content itself is documented here in full, so
                         you can write your own version of any format without copying it from the site.
                     </p>
                     <div className="mt-6 flex flex-wrap gap-3">

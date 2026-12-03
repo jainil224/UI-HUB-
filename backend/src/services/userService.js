@@ -4,7 +4,7 @@ import { AI_CREDITS } from '../config/plans.js';
 
 const USERS_COLLECTION = 'users';
 
-export const PREMIUM_AI_TOOLS = ['advance', 'antigravity', 'claude'];
+export const PREMIUM_AI_TOOLS = ['advance', 'antigravity', 'claude', 'codex'];
 export const MAX_FREE_AI_TRIALS = AI_CREDITS.freeDaily;
 export const TRIAL_WINDOW_MS = 24 * 60 * 60 * 1000; // 24 hours
 

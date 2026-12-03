@@ -9,6 +9,12 @@
 
 const IDLE_PREVIEW_SELECTOR = '[data-preview-root="true"][data-preview-interacting="false"]';
 
+/** A component that scrolls internally can keep the gate awake while its own gesture is running. */
+const ACTIVE_CANVAS_SELECTOR = '[data-preview-canvas-active="true"]';
+
+/** Idle auto-demo previews must keep drawing, otherwise their scroll-driven canvases freeze mid-demo. */
+const AUTO_DEMO_SELECTOR = '.uihub-preview-auto';
+
 /** Draw calls are allowed this long after mount/resize so the first frame lands. */
 const WARMUP_MS = 500;
 
@@ -49,7 +55,9 @@ function shouldFreeze(canvas: HTMLCanvasElement): boolean {
         state.checkedAt = now;
         state.frozen =
             now - state.startedAt > WARMUP_MS &&
-            canvas.closest<HTMLElement>(IDLE_PREVIEW_SELECTOR) !== null;
+            canvas.closest<HTMLElement>(IDLE_PREVIEW_SELECTOR) !== null &&
+            canvas.closest<HTMLElement>(ACTIVE_CANVAS_SELECTOR) === null &&
+            canvas.closest<HTMLElement>(AUTO_DEMO_SELECTOR) === null;
     }
     return state.frozen;
 }

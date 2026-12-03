@@ -22,9 +22,11 @@ interface PreviewInteractionProviderProps {
     autoClickAutoDemo?: boolean
     /** Enables synthetic idle demo. Disabled by default so previews wait for user interaction. */
     autoDemo?: boolean
+    /** Keep inner content interactive while idle so native scroll gestures land on it. */
+    allowIdlePointerEvents?: boolean
 }
 
-export function PreviewInteractionProvider({ children, className = '', style, onInteractStart, centerContent = false, persistAutoDemo = false, replayAutoDemo = false, autoClickAutoDemo = false, autoDemo = false }: PreviewInteractionProviderProps) {
+export function PreviewInteractionProvider({ children, className = '', style, onInteractStart, centerContent = false, persistAutoDemo = false, replayAutoDemo = false, autoClickAutoDemo = false, autoDemo = false, allowIdlePointerEvents = false }: PreviewInteractionProviderProps) {
     const ref = useRef<HTMLDivElement>(null)
     const contentRef = useRef<HTMLDivElement>(null)
     const [isInteracting, setIsInteracting] = useState(false)
@@ -116,6 +118,7 @@ export function PreviewInteractionProvider({ children, className = '', style, on
             style={style}
             onPointerEnter={() => update(true)}
             onPointerDown={() => update(true)}
+            onTouchStart={() => update(true)}
             onWheel={() => update(true)}
             onPointerLeave={() => update(false)}
             onPointerCancel={() => update(false)}
@@ -132,7 +135,7 @@ export function PreviewInteractionProvider({ children, className = '', style, on
                         e.stopPropagation();
                     }
                 }}
-                className={`uihub-preview-surface w-full h-full ${centerContent ? 'flex items-center justify-center' : ''} ${isInteracting ? 'pointer-events-auto' : 'pointer-events-none'}`}
+                className={`uihub-preview-surface w-full h-full ${centerContent ? 'flex items-center justify-center' : ''} ${allowIdlePointerEvents || isInteracting ? 'pointer-events-auto' : 'pointer-events-none'}`}
             >
                 {children}
             </div>

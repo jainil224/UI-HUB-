@@ -20,8 +20,8 @@ test('the backend registers a codex builder', () => {
   assert.equal(typeof TOOL_BUILDERS.codex, 'function');
 });
 
-test('codex stays a free tool', () => {
-  assert.equal(PREMIUM_AI_TOOLS.includes('codex'), false);
+test('codex is a Pro tool', () => {
+  assert.equal(PREMIUM_AI_TOOLS.includes('codex'), true);
 });
 
 test('the codex contract embeds the source and the verification gates', () => {
