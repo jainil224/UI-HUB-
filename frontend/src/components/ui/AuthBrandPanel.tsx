@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
-import { Check } from 'lucide-react';
+import { ArrowUpRight, Check, Grid2X2 } from 'lucide-react';
+import { GrainGradient } from '@paper-design/shaders-react';
 import Logo from './Logo';
 import WaveBackground from './WaveBackground';
 
@@ -7,59 +8,99 @@ interface AuthBrandPanelProps {
     tagline?: string;
     bullets?: string[];
     useWave?: boolean;
+    className?: string;
 }
 
 const DEFAULT_BULLETS = ['60+ Animated Components', 'Drop-in React + Tailwind', '6 AI Vibe Prompts'];
 
+/** Shared Paper shader configuration for the auth brand surfaces. */
+export function AuthGradient({ className = '' }: { className?: string }) {
+    return (
+        <GrainGradient
+            speed={1}
+            scale={1}
+            rotation={0}
+            offsetX={0}
+            offsetY={0}
+            softness={0.5}
+            intensity={0.5}
+            noise={0.25}
+            shape="corners"
+            colors={['#FFFFFF', '#3D5CFF', '#3D5CFF', '#FFFFFF']}
+            colorBack="#00000000"
+            className={className}
+        />
+    );
+}
+
+/**
+ * Right-hand brand card of the auth split layout (mirrors the supplied `auth-section-1`).
+ * The grain gradient is the shipped Paper shader; `useWave` is kept as an opt-in fallback
+ * for callers that prefer the previous wave canvas.
+ */
 const AuthBrandPanel = ({
     tagline = 'Premium Component Library',
     bullets = DEFAULT_BULLETS,
     useWave = false,
+    className = '',
 }: AuthBrandPanelProps) => {
     return (
-        <div className={`relative w-full md:w-[45%] md:min-h-[580px] min-h-[92px] flex items-center justify-center px-6 py-4 md:p-10 overflow-hidden ${useWave ? 'bg-brand-black/70' : 'bg-gradient-to-br from-[#2540D6] via-[#3D5CFF] to-[#050A14]'}`}>
-            {/* Wave Animated Background (left panel of the login card) */}
-            {useWave && (
+        <div className={`relative flex h-full min-h-0 overflow-hidden rounded-md bg-black p-8 text-white lg:p-10 xl:p-12 ${className}`}>
+            {useWave ? (
                 <>
                     <WaveBackground />
-                    <div className="absolute inset-0 z-[1] bg-black/30 backdrop-blur-sm pointer-events-none" />
+                    <div className="absolute inset-0 z-[1] bg-black/40" />
                 </>
+            ) : (
+                <AuthGradient className="absolute inset-0 h-full w-full bg-black" />
             )}
 
-            {/* Decorative Gradient Blobs */}
-            {!useWave && (
-                <>
-                    <div className="absolute -top-16 -right-12 w-64 h-64 rounded-full bg-brand-yellow/25 blur-3xl pointer-events-none" />
-                    <div className="absolute -bottom-16 -left-12 w-72 h-72 rounded-full bg-[#3D5CFF]/50 blur-3xl pointer-events-none" />
-                    <div className="absolute top-1/3 -left-16 w-40 h-40 rounded-full bg-brand-red/20 blur-3xl pointer-events-none" />
-                    <div className="absolute inset-0 bg-[radial-gradient(circle_at_30%_20%,rgba(255,255,255,0.14),transparent_55%)] pointer-events-none" />
-                </>
-            )}
-
-            {/* Curved Divider Into Form Panel */}
-            <svg viewBox="0 0 60 600" preserveAspectRatio="none" className="absolute top-0 right-0 hidden md:block h-full w-14 text-brand-surface pointer-events-none">
-                <path d="M60 0 C18 90 18 510 60 600 Z" fill="currentColor" />
-            </svg>
-
-            <div className="relative z-10 flex flex-row items-center justify-center gap-3 md:flex-col md:gap-5">
-                <Link to="/" className="hover:opacity-90 transition-opacity shrink-0">
-                    <Logo className="w-9 h-9 md:w-14 md:h-14" showText={false} color="#FFFFFF" />
+            <div className="relative z-10 flex h-full w-full flex-col justify-between gap-8">
+                <Link
+                    to="/"
+                    className="inline-flex w-fit items-center gap-3 transition-opacity hover:opacity-80"
+                    aria-label="UI HUB home"
+                >
+                    <Logo className="h-8 w-8" showText={false} color="#FFFFFF" />
+                    <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-white/80">UI HUB</span>
                 </Link>
-                <div className="space-y-2">
-                    <h2 className="text-xl md:text-3xl font-heading font-black text-white uppercase tracking-tight">UI HUB</h2>
-                    <p className="hidden md:block text-[10px] font-bold text-white/80 uppercase tracking-[0.25em]">{tagline}</p>
-                </div>
-                <div className="hidden md:flex h-px w-16 bg-white/25" />
-                <ul className="hidden md:flex flex-col items-start space-y-2.5">
-                    {bullets.map(feat => (
-                        <li key={feat} className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-white/90">
-                            <span className="w-5 h-5 rounded bg-white/15 border border-white/30 flex items-center justify-center shrink-0">
-                                <Check size={11} strokeWidth={3} />
+
+                <h2 className="max-w-[620px] text-4xl font-medium leading-[0.98] tracking-[-0.05em] text-white sm:text-5xl lg:pt-4 lg:text-[52px] xl:text-[64px]">
+                    {tagline}
+                </h2>
+
+                <div className="flex flex-col gap-5">
+                    <ul className="flex flex-col gap-3">
+                        {bullets.map((feature) => (
+                            <li key={feature} className="flex items-center gap-3 text-[13px] leading-5 text-white/75 sm:text-sm">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/25 bg-white/10">
+                                    <Check size={12} strokeWidth={3} />
+                                </span>
+                                {feature}
+                            </li>
+                        ))}
+                    </ul>
+
+                    <Link
+                        to="/library"
+                        aria-label="Browse component library"
+                        className="group flex w-full max-w-[360px] items-center gap-3 rounded-md border border-white/20 bg-white/10 p-2.5 backdrop-blur-sm transition-colors hover:border-white/40 hover:bg-white/15"
+                    >
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-white text-black">
+                            <Grid2X2 size={17} strokeWidth={2.2} />
+                        </span>
+                        <span className="min-w-0 flex-1">
+                            <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-white/55">
+                                Component library
                             </span>
-                            {feat}
-                        </li>
-                    ))}
-                </ul>
+                            <span className="block text-sm font-medium text-white">Browse all components</span>
+                        </span>
+                        <ArrowUpRight
+                            size={16}
+                            className="shrink-0 text-white/70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
+                        />
+                    </Link>
+                </div>
             </div>
         </div>
     );
