@@ -144,6 +144,9 @@ const FeatherSphere = React.lazy(() => import('../components/ui/FeatherSphere'))
 const WaveTunnel = React.lazy(() => import('../components/ui/WaveTunnel'));
 const SpiderCrawler = React.lazy(() => import('../components/ui/SpiderCrawler'));
 const LightBeamType = React.lazy(() => import('../components/ui/LightBeamType'));
+const FluidType = React.lazy(() => import('../components/ui/FluidType'));
+const Coding = React.lazy(() => import('../components/ui/Coding'));
+const TunnelScroll = React.lazy(() => import('../components/ui/TunnelScroll'));
 const NeonRain = React.lazy(() => import('../components/ui/NeonRain'));
 const VioletCascade = React.lazy(() => import('../components/ui/VioletCascade'));
 const PulseLattice = React.lazy(() => import('../components/ui/PulseLattice'));
@@ -2877,6 +2880,9 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'wave-tunnel': WaveTunnel,
     'spider-crawler': SpiderCrawler,
     'light-beam-type': LightBeamType,
+    'fluid-type': FluidType,
+    'coding': Coding,
+    'tunnel-scroll': TunnelScroll,
     'neon-rain': NeonRain,
     'violet-cascade': VioletCascade,
     'pulse-lattice': PulseLattice,
@@ -16060,5 +16066,58 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         ),
         code: "",
         vibePrompt: "Build a single self-contained React + TypeScript component named Acoding that deals cards into a grid as the page scrolls, using only React and CSS (no animation library). A section reserves 3.6 screens of scroll height with a sticky top-0 h-svh panel inside; scroll progress is read per frame with requestAnimationFrame, smoothed with exponential damping (1 - exp(-dt * 7)) and written to a --p custom property, with --form (share of cards landed) and --pan (pixel offset of a phone stack) alongside it. Each card is a chain of 24 vertical strips (SEG = 24) that hinge on their far edge with rotateY to curl the card like paper in flight, and switches to a single flat face once the curl drops below 0.25deg, so no seams show. Each card starts 0.04 into the timeline and takes a fraction of the remaining progress, launching nearly edge on (translate3d 140px forward, 28deg rotateX, 62deg rotateY, 58deg rotateZ) from the lower corner on its side of the grid, travelling on a quadratic Bezier through a control point 0.3 screens above its cell, easing out with 1 - (1 - t)^1.45, then untwisting more slowly than it rises so it is still turning as it lands. The light is a tint (default #0a45ff) that fills the card from its top-right corner through a radial-gradient mask driven by --fill, drains back out just as the next card lands, and then glows behind the grid through the gaps on a 34vmax radial gradient that follows the pointer with exponential smoothing. Shade both bent edges with linear gradients driven by --edge-l/--edge-r, and dim the face by 0.35 * (1 - cos(ry) * cos(rx)) via --sh. Lay out two columns above 640px and one full-width column below, using min(22px, max(12px, W * 0.014)) gaps, 0.16 headroom and 0.12 footroom, and grow the section so a phone stack scrolls up as the cards land. Pause the loop with IntersectionObserver when off screen, rebuild on ResizeObserver, respect prefers-reduced-motion by snapping progress to 1, and expose a compact mode that scrubs the same animation from an internal scroll column so it works inside a fixed-height preview."
+    },
+    // ---- Fluid Type (liquid glass cursor reveal) -------------------------
+    {
+        id: "fluid-type",
+        title: "Fluid Type",
+        category: "text",
+        addedAt: "2026-12-03",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "Giant outlined words sit in the dark until a liquid-glass cursor passes through them: the pointer paints a trail that drifts along its own flow, then refracts a dark chrome scene with nine-tap motion smear, chromatic aberration and a lit bevel that shows in full only inside the letters.",
+        preview: () => (
+            <div className="absolute inset-0 bg-black overflow-hidden">
+                <FluidType lines={["UI HUB"]} className="font-sans font-bold tracking-[-0.04em]" />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "",
+    },
+    // ---- Coding (step-stack scroll deck) --------------------------------
+    {
+        id: "coding",
+        title: "Coding",
+        category: "scroll",
+        addedAt: "2026-12-03",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "A pinned stage where a giant marquee slides behind a deck of cards that rise out of a slot as you scroll: each card curls back like a sheet out of a machine, lands filled with the light, then drains to plain while earlier steps stay on the pile, dim, step up and sway with how fast you scroll.",
+        preview: () => (
+            <div className="h-full w-full overflow-hidden bg-[#040a26]">
+                <Coding compact />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "",
+    },
+    {
+        id: "tunnel-scroll",
+        title: "Tunnel Scroll",
+        category: "image-interaction",
+        addedAt: "2026-12-03",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "A camera dives down a cylinder papered with photographs: scroll pins the page and glides you deeper while the tube twists, then turns you to face the wall you were rushing past. Every tile is a rounded photograph on a brick-offset grid, neighbours never repeat, and hovering lifts the tile under the pointer off the wall.",
+        preview: () => (
+            <div className="h-full w-full overflow-hidden bg-[#f3f3f1]">
+                <TunnelScroll compact />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "",
     },
 ];

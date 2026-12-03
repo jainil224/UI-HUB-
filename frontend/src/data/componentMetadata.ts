@@ -3431,6 +3431,79 @@ requirements: ["Canvas 2D", "requestAnimationFrame loop", "ResizeObserver", "Int
             requirements: ["WebGL1 vertex and fragment shaders", "embedded base64 JPEG texture", "value-noise UV displacement", "cover-fit aspect mapping", "ResizeObserver and window resize", "DPR cap 2", "window.__seek/__play/__pause", "prefers-reduced-motion"]
         }
     },
+    "fluid-type": {
+        props: [
+            { name: "lines", type: "string[]", default: "[]", description: "The words to render, one line each. The type is auto-sized so the longest line fills about nine tenths of the width." },
+            { name: "colors", type: "string[]", default: '["#0a45ff", "#22d3ee", "#e8321f", "#ff8a1f"]', description: "Four chrome colours: deep and light cool, then deep and light warm, sampled by the glass refraction." },
+            { name: "spill", type: "number", default: "0.16", description: "How much of the glass shows outside the letters, 0 to 1." },
+            { name: "linger", type: "number", default: "1", description: "How long the trail lingers before it fades, roughly in seconds." },
+            { name: "swirl", type: "number", default: "1", description: "How strongly the trail drifts along its own flow after the pointer passes." },
+            { name: "aberration", type: "number", default: "50", description: "How far the glass splits light into its colour channels, 0 to 100; 50 matches the original dispersion." },
+            { name: "mark", type: "{ paths: string[]; cut?: string; cutWidth?: number }", default: "undefined", description: "Optional mark drawn before the first line as SVG path data in a 100 by 100 box centred on 0; cut is stroked out and filled back in for a hairline gap." },
+            { name: "outline", type: "string", default: '"rgba(255,255,255,0.2)"', description: "Colour of the letter outlines behind the glass." },
+            { name: "className", type: "string", default: '""', description: "Classes applied to the root; set the font family, weight and tracking here because the canvas mask inherits them." },
+        ],
+        vibeMeta: {
+            behavior: "A WebGL2 liquid-glass text reveal in three passes. A quarter-resolution paint target stores pointer velocity plus two weights that fade at different rates; every frame the pointer is drawn as a capsule from its last position to the current one, and a blurred copy pushes the paint along its own flow so the trail drifts like liquid. A display pass samples the paint as a height field to build a glass normal, smears a dark chrome scene along the motion in nine jittered taps, bends each colour channel by the aberration, traces the letter rims through the same lens, and shows the glass in full inside the type and faintly outside it. A resting light band sweeps the outlines while the pointer is away; a 2.6s opening sweep runs once when the component first becomes visible.",
+            states: { from: "dim outlined words on black with a light band crossing them", to: "a liquid-glass trail refracting warm and cool chrome inside the letters with a lit chromatic bevel" },
+            cssProperties: ["WebGL2", "half-float render targets", "quarter-resolution paint sim", "nine-tap gaussian blur", "canvas text mask", "chromatic aberration", "additive rim compositing", "pointer events", "IntersectionObserver", "ResizeObserver", "prefers-reduced-motion", "devicePixelRatio cap 1.5"],
+            description: "A WebGL2 liquid-glass cursor reveal: pointer trails drift like liquid and refract a dark chrome scene through giant outlined type, with motion smear, chromatic aberration and a still resting sweep for reduced motion.",
+            libraries: ["react"],
+            requirements: ["React 19", "WebGL2 with EXT_color_buffer_float for the animated trail", "static sweep fallback when float render targets or reduced motion are unavailable", "Canvas 2D text mask sized to the canvas", "quarter-resolution paint and eighth-resolution blur targets", "IntersectionObserver and ResizeObserver", "requestAnimationFrame loop", "prefers-reduced-motion handling", "DPR cap at 1.5", "full WebGL resource teardown"]
+        }
+    },
+    "coding": {
+        props: [
+            { name: "steps", type: "Step[]", default: "5 built-in demo steps", description: "The deck: each step carries its card face as ReactNode and a screen-reader label. Faces are drawn twice (plain and filled with the light), so colour them with --step-bg, --step-ink, --step-mute, --step-accent and --step-track." },
+            { name: "marquee", type: "string", default: '"How It Works"', description: "The giant line that slides behind the deck." },
+            { name: "length", type: "number", default: "5", description: "Height of the section in screens; more is slower. In contained mode it is a share of the scroll frame." },
+            { name: "aspect", type: "number", default: "1.12", description: "Card height as a share of its width." },
+            { name: "radius", type: "number", default: "24", description: "Corner radius of the cards, in pixels." },
+            { name: "tint", type: "string", default: '"#0a45ff"', description: "The light a card rises filled with before it drains away, soft edged, as the card lands." },
+            { name: "tintInk", type: "string", default: '"#ffffff"', description: "Text colour on a card while it is filled with the light." },
+            { name: "curl", type: "number", default: "110", description: "How far a card is curled back as it comes up, in degrees from its bottom edge to its top edge." },
+            { name: "bounce", type: "number", default: "0.5", description: "How lively the springs are: 0 settles without a wobble, 1 overshoots and sways." },
+            { name: "children", type: "ReactNode", default: "undefined", description: "Layers inside the pinned screen, under the marquee and the cards; they can read --p (scroll progress, 0 to 1)." },
+            { name: "marqueeClassName", type: "string", default: '""', description: "Classes for the sliding line: size, weight and colour." },
+            { name: "className", type: "string", default: '""', description: "Classes for the root section." },
+            { name: "contained", type: "boolean", default: "false", description: "UI HUB addition: fill a fixed-height parent and read progress from its scroller, for library previews." },
+            { name: "scrollerRef", type: "RefObject<HTMLElement | null>", default: "section parent", description: "UI HUB addition: the element that scrolls the deck in contained mode." },
+            { name: "initialProgress", type: "number", default: "0", description: "UI HUB addition: where the contained deck opens, 0 to 1, so an idle preview starts on a real pile of cards." },
+            { name: "compact", type: "boolean", default: "false", description: "UI HUB addition on the Coding wrapper: scrub the deck inside a fixed-height frame instead of the page." },
+        ],
+        vibeMeta: {
+            behavior: "A process told as a deck, pinned in one screen. A giant marquee drifts across the stage while cards rise from below like sheets out of a slot: each is cut into 16 horizontal strips hinged on their top edge, so it can curl back and unroll flat as it lands. A spring per card follows the scroll with substeps, overshoots and settles; the newest card lands with a radial mask filling it with the light, which drains away from the bottom up as the card flattens. Across a card, one gradient shades the curled top, and every card already landed below adds a step-up, a 5% shrink and dimming, so older steps stay readable on the pile. The deck leans on a softer spring with scroll speed, and the top card floats on a slow sine.",
+            states: { from: "an empty pinned stage with a sliding marquee and the first card curled up out of the slot, filled with light", to: "a settled pile of flat cards, the newest plain, the older steps dimmed and stepped back, the marquee still sliding" },
+            cssProperties: ["CSS 3D transforms", "preserve-3d strip hinge (16 segments)", "radial-gradient mask fill", "container query units (cqw)", "spring integration with substeps", "linear-gradient curl shading", "sticky pinned stage", "IntersectionObserver", "ResizeObserver", "prefers-reduced-motion"],
+            description: "A scroll-pinned step deck: cards rise out of a slot, curl like sheets, land filled with the light and drain to plain while the pile steps back and a giant marquee slides behind it.",
+            libraries: ["react"],
+            requirements: ["React 19", "no canvas, WebGL or animation library - DOM, CSS 3D and rAF only", "a scrolling ancestor (the page, or the inner scroller in compact/contained mode)", "container-query units for the card faces", "prefers-reduced-motion resolves to the settled end state", "IntersectionObserver pauses the loop off screen"],
+        },
+    },
+    "tunnel-scroll": {
+        props: [
+            { name: "images", type: "TunnelImage[]", default: "16 built-in tiles", description: "The photographs that paper the wall, as `{ src, alt }` pairs. Neighbours around the ring and along the tube never repeat, so the wall never tiles visibly." },
+            { name: "mode", type: "\"scroll\" | \"auto\"", default: "\"scroll\"", description: "`scroll` dives with the page as the pinned track passes; `auto` runs the unattended loop: dive in, hold on the wall, float back out on an 11s period." },
+            { name: "track", type: "string", default: "\"320svh\"", description: "Scroll length of the pinned track in `scroll` mode, as any CSS length. More track is a slower dive." },
+            { name: "height", type: "string", default: "\"100svh\"", description: "Height of the pinned viewport the canvas fills." },
+            { name: "spin", type: "number", default: "1.4", description: "Twist speed of the tube in turns per minute; the wall turns under the camera while the dive progress is held." },
+            { name: "className", type: "string", default: "\"\"", description: "Extra classes on the root track element." },
+            { name: "style", type: "React.CSSProperties", default: "undefined", description: "Inline styles merged onto the root track element." },
+            { name: "scrollerRef", type: "React.RefObject<HTMLElement | null>", default: "undefined", description: "UI HUB addition: the element that scrolls the pinned track. When set, progress is read from it instead of the page, so the dive can scrub inside a preview." },
+            { name: "initialProgress", type: "number", default: "0.42 in preview", description: "UI HUB addition: where a contained scroll track opens, 0 to 1, so the preview starts on a real mid-tube frame instead of the empty mouth." },
+            { name: "hold", type: "number", default: "undefined", description: "UI HUB addition: hold the dive at a fixed progress instead of following scroll or the auto loop, so a frozen preview still shows a real mid-tube frame." },
+            { name: "background", type: "string", default: "\"#f3f3f1\"", description: "UI HUB addition: stage and WebGL clear color behind the tube. Auth pages use a near-black value so the tunnel blends into the dark shell." },
+            { name: "compact", type: "boolean", default: "false", description: "UI HUB addition on the Tunnel Scroll wrapper: fill a fixed-height library preview with its own scroll track, so the preview scrubs the dive instead of taking over the page scroll." },
+        ],
+        vibeMeta: {
+            behavior: "A cylinder of photographs rendered with Three.js: radius 6, length 70, 14 tiles around and 28 rings, each tile 93% of its cell with a 9px rounded alpha mask. Rings are offset half a tile so the wall reads as brickwork, and `photoFor` maps (ring, i) to (i*3 + ring*5 + (ring%2)*7) % n so no neighbour repeats. A MeshBasicMaterial per photo draws one InstancedMesh, so the whole wall is 16 draw calls. Camera progress p is eased toward the scroll ratio (or the auto loop: 0 for 12% of the period, smooth dive to 50%, hold to 66%, float back out). `cameraAt(p)` glides z from -2 to -56 as the dive eases 0..0.62, then pitches the camera to PI/2 and lifts it slightly as `turn` eases 0.55..1, so you end facing the wall you were rushing past. The tube group spins around z at `spin` turns per minute. A raycaster against the instanced meshes picks the tile under the pointer, which lifts 6% off the wall and grows 8% on an eased hover amount; the cursor becomes a pointer while a tile is hovered.",
+            states: { from: "a white mouth looking down a long bone-white tube, a black disc at the far end and tiny photographs on the wall", to: "a wall of full-height photographs passing in front of the camera as it turns to face the tube, one tile lifted under the pointer" },
+            cssProperties: ["full-bleed WebGL canvas with a rounded alphaMap for soft tile corners", "sticky pinned stage inside a 320svh scroll track", "smoothstep dive and turn curves over a single progress value", "instance matrix basis built from theta so tiles are chords of the cylinder", "hover lift and scale on an eased per-tile amount", "prefers-reduced-motion drops the twist and the auto loop"],
+            description: "A scroll-pinned dive through a cylinder papered with photographs: the camera glides down the tube, twists, then turns to face the wall, and hovering lifts the tile under the pointer.",
+            libraries: ["three", "react"],
+            requirements: ["React 19 and three (already installed at ^0.183)", "sixteen cross-origin webp tiles from kedhar-components.pages.dev (Access-Control-Allow-Origin: *)", "WebGL2 or WebGL1 - the renderer falls back gracefully if context creation throws", "the supplied engine kept intact; additions are the hold, scrollerRef, initialProgress, background and compact wrappers only", "prefers-reduced-motion resolves to a still frame", "IntersectionObserver stops the loop off screen"],
+        },
+    },
 };
 
 
