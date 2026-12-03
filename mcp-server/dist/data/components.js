@@ -255,7 +255,11 @@ const CATEGORY_MAP = {
     "gradient-ascii": "particles-background",
     "deal-wheel": "image-interaction",
     "terminal-ui": "loader",
-    "flowing-blue-background": "background"
+    "flowing-blue-background": "background",
+    "acoding": "scroll",
+    "fluid-type": "text",
+    "coding": "scroll",
+    "tunnel-scroll": "image-interaction"
 };
 // id -> common dependencies
 const DEPENDENCIES_MAP = {
@@ -440,6 +444,10 @@ const DEPENDENCIES_MAP = {
     'deal-wheel': ["react", "framer-motion"],
     'terminal-ui': ["react"],
     'flowing-blue-background': ["react"],
+    'acoding': ["react", "framer-motion"],
+    'fluid-type': ["react", "framer-motion"],
+    'coding': ["react", "framer-motion"],
+    'tunnel-scroll': ["react", "framer-motion"],
 };
 function humanizeId(id) {
     return id

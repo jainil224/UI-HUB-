@@ -4,17 +4,17 @@ import { componentService } from '../services/componentService.js';
 import { analyticsService } from '../services/analyticsService.js';
 
 /**
- * Codex is a free, generated-only prompt system. Its contract is produced at
+ * Codex is a Pro-gated, generated-only prompt system. Its contract is produced at
  * sync time by the canonical frontend builder, so this tool serves the exact
- * same text the website shows without requiring a Pro key.
+ * same text the website shows while enforcing the same Pro entitlement.
  */
 export const get_codex_prompt = createTool(
   'get_codex_prompt',
-  'Return the agentic Codex build contract for a UI HUB component, generated from its verbatim source. Available on every plan.',
+  'Return the agentic Codex build contract for a UI HUB component, generated from its verbatim source. Requires a UI HUB Pro subscription.',
   z.object({
     componentId: z.string().min(1).describe('The unique ID of the component'),
   }),
-  {},
+  { requiresPremium: true },
   async (args, user) => {
     const meta = componentService.getComponentMeta(args.componentId);
     if (!meta) {
