@@ -90,7 +90,7 @@ export const NOINDEX_ROBOTS = 'noindex, follow';
 const STATIC_ROUTES: { path: string; title: string; description: string; h1: string; changefreq: SeoRoute['changefreq']; priority: number }[] = [
     {
         path: '/templates',
-        title: clampTitle(`Website Templates â€“ React & Tailwind CSS | ${SITE_NAME}`),
+        title: clampTitle(`Website Templates React & Tailwind CSS | ${SITE_NAME}`),
         description: clampDescription(
             'Browse free website templates built with React, Tailwind CSS and Framer Motion. Each template ships with a live preview, feature list and animation notes so you can judge it before using it.',
         ),
@@ -100,7 +100,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/build-with-ui-hub',
-        title: clampTitle(`Build with UI HUB â€“ Full Page Sections | ${SITE_NAME}`),
+        title: clampTitle(`Build with UI HUB Full Page Sections | ${SITE_NAME}`),
         description: clampDescription(
             'Rebuild complete website sections with UI HUB: full page hero sections, footers and marketing blocks you can preview, inspect and copy into your own project.',
         ),
@@ -120,7 +120,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/pricing',
-        title: clampTitle(`Pricing â€“ Developer Plans & Credits | ${SITE_NAME}`),
+        title: clampTitle(`Pricing Developer Plans & Credits | ${SITE_NAME}`),
         description: clampDescription(
             'Explore UI HUB pricing options and credit packages for React components, templates and full-page sections. Choose between Free and Pro developer tiers.',
         ),
@@ -130,7 +130,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/privacy',
-        title: clampTitle(`Privacy Policy â€“ Data & Privacy Terms | ${SITE_NAME}`),
+        title: clampTitle(`Privacy Policy Data & Privacy Terms | ${SITE_NAME}`),
         description: clampDescription(
             'Learn how UI HUB collects, uses, encrypts and protects developer personal data, authentication details and account information.',
         ),
@@ -140,7 +140,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/terms',
-        title: clampTitle(`Terms of Service â€“ Usage & License Terms | ${SITE_NAME}`),
+        title: clampTitle(`Terms of Service Usage & License Terms | ${SITE_NAME}`),
         description: clampDescription(
             'Review the terms of service, developer licensing and commercial usage rights that apply when using UI HUB components, code and templates.',
         ),
@@ -150,7 +150,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/payment-policy',
-        title: clampTitle(`Payment Policy â€“ Billing & Refund Policy | ${SITE_NAME}`),
+        title: clampTitle(`Payment Policy Billing & Refund Policy | ${SITE_NAME}`),
         description: clampDescription(
             'Read the official UI HUB payment policy covering billing cycles, payment processing, credit redemption and refund eligibility.',
         ),
@@ -160,7 +160,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/cookies',
-        title: clampTitle(`Cookie Settings â€“ Preferences & Policy | ${SITE_NAME}`),
+        title: clampTitle(`Cookie Settings Preferences & Policy | ${SITE_NAME}`),
         description: clampDescription(
             'Manage your cookie preferences and consent settings for UI HUB. Control essential, functional, performance and analytics cookies.',
         ),
@@ -187,7 +187,7 @@ export function homeSeoRoute(
     return {
         path: '/',
         type: 'home',
-        title: clampTitle('UI Hub â€“ Free React UI Components & Animated Backgrounds'),
+        title: clampTitle('UI Hub Free React UI Components & Animated Backgrounds'),
         description: clampDescription(
             'Free React & Tailwind UI components: animated backgrounds, 3D effects, cursors, buttons and templates with live interactive previews and clean copy-paste code.',
         ),
@@ -336,7 +336,7 @@ export function buildDetailSeoRoute(entry: BuildWithUIHubInput, all: BuildWithUI
     return {
         path,
         type: 'build-detail',
-        title: clampTitle(`${entry.title} â€“ Free Website Section | ${SITE_NAME}`),
+        title: clampTitle(`${entry.title} Free Website Section | ${SITE_NAME}`),
         description: clampDescription(description),
         h1: entry.title,
         intro: `**${entry.title}** is available as a complete website section in UI HUB. Preview the section in the browser, review the markup and animation setup, then copy it into your own project.`,
