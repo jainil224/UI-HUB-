@@ -8,8 +8,10 @@ import { pickRelated } from './categoryRelations';
  */
 export function getRelatedComponents(
     item: ComponentItem,
-    sameCategoryCount = 3,
+    sameCategoryCount = 4,
     relatedCategoryCount = 2,
 ): ComponentItem[] {
+    // Prefer same-category (most relevant) components first, then a couple of
+    // thematic neighbors. This keeps "Related components" consistent per item.
     return pickRelated(item, componentList, sameCategoryCount, relatedCategoryCount);
 }

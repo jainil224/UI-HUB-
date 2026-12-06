@@ -4,7 +4,7 @@ import { motion } from 'framer-motion';
 import { Lock } from 'lucide-react';
 import { ComponentItem } from '../../data/componentData';
 import { PreviewInteractionProvider } from '../../context/PreviewInteractionContext';
-import { PERSISTENT_AUTO_DEMO_CATEGORIES } from '../../utils/previewAutoDemo';
+
 
 const CARD_WIDTH = 480;
 const CARD_HEIGHT = 340;
@@ -89,7 +89,15 @@ export default function HoverPreviewPopover({ item, rect, onClose, onKeepOpen }:
                     </div>
                 </div>
                 <div className="relative overflow-hidden bg-neutral-950" style={{ height: PREVIEW_HEIGHT, contain: 'paint' }}>
-                    <PreviewInteractionProvider className="relative w-full h-full" onInteractStart={onKeepOpen} persistAutoDemo={PERSISTENT_AUTO_DEMO_CATEGORIES.has(item.category)} replayAutoDemo={item.category === 'button'} autoClickAutoDemo={item.category === 'image-interaction'}>
+                    <PreviewInteractionProvider
+                        className="relative w-full h-full"
+                        onInteractStart={onKeepOpen}
+                        centerContent={['button','text','text-scroll','effect','image-interaction','form','particles-background','interactive-background','background','3d','space','loader'].includes(item.category)}
+                        persistAutoDemo={['button','text','text-scroll','image-interaction','particles-background','interactive-background','background','loader','3d','space','scroll','effect'].includes(item.category)}
+                        replayAutoDemo={item.category === 'button'}
+                        autoClickAutoDemo={['image-interaction','loader'].includes(item.category) || item.id === 'cards-beam' || item.id === '3d-slider'}
+                        autoDemo={['button','text','text-scroll','image-interaction','particles-background','interactive-background','background','loader','3d','space','scroll','effect'].includes(item.category)}
+                    >
                         <React.Suspense fallback={<PreviewFallback />}>
                             {natural ? (
                                 <div className={`w-full h-full flex items-center justify-center ${item.category === 'text' ? 'p-3' : 'p-6'}`}>

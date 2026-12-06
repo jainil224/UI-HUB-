@@ -36,7 +36,7 @@ const CategoryShowcase = () => {
                 <StaggerTestimonials />
 
                 <p className="mt-2 px-4 text-center text-[10px] font-mono font-black uppercase tracking-[0.2em] text-neutral-500">
-                    tap a card or use the arrows to meet the community
+                    drag, swipe, scroll, or use arrows to browse the community
                 </p>
             </div>
         </section>

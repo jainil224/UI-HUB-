@@ -36,7 +36,8 @@ export function PreviewInteractionProvider({ children, className = '', style, on
         const content = contentRef.current
         if (!content) return
 
-        if (isInteracting) {
+        // When autoDemo is enabled, keep animations running even while idle.
+        if (isInteracting || autoDemo) {
             for (const [animation, record] of pausedAnimationsRef.current) {
                 try {
                     if (record.restart) animation.currentTime = 0
@@ -86,7 +87,7 @@ export function PreviewInteractionProvider({ children, className = '', style, on
             observer.disconnect()
             window.clearInterval(timer)
         }
-    }, [isInteracting])
+    }, [isInteracting, autoDemo])
     const update = (active: boolean) => {
         setIsInteracting(active)
         if (active) onInteractStart?.()
@@ -97,9 +98,8 @@ export function PreviewInteractionProvider({ children, className = '', style, on
     }
 
     useEffect(() => {
-        // Every demo mode must hand control to the user the moment the pointer
-        // enters. Persistent mode only changes WHILE idle (held hover state and
-        // synthetic motion); it must never fight a real hover, drag or scrub.
+        // Synthetic auto-demo is intentionally disabled: previews must stay static
+        // until the user hovers/interacts with the preview area.
         if (!autoDemo || !persistAutoDemo || isInteracting) return
         return startPreviewAutoDemo(contentRef.current, true, replayAutoDemo, autoClickAutoDemo)
     }, [autoDemo, persistAutoDemo, replayAutoDemo, autoClickAutoDemo, isInteracting])

@@ -176,6 +176,9 @@ const RelatedComponents = ({ item }: { item: ComponentItem }) => {
                     View all {categoryLabel(item.category)}
                 </Link>
             </div>
+            <p className="mb-4 text-xs text-neutral-400">
+                Similar {categoryLabel(item.category).toLowerCase()} components you can use with this style.
+            </p>
 
             {/* Desktop: large grid */}
             <div className="hidden md:grid grid-cols-2 lg:grid-cols-3 gap-4">

@@ -509,7 +509,8 @@ export default function GravitationalVortex(props: GravitationalVortexProps) {
             gl.uniform1f(u.aspect, w / Math.max(1, h))
             gl.uniform1f(u.accentMix, L.accentMix / 100)
             const sh = eyeShift(tiltRad, orbitRad, dist, funnel, focal)
-            gl.uniform2f(u.shift, sh[0], sh[1])
+            // Keep the vortex visually centered in preview/container.
+            gl.uniform2f(u.shift, sh[0] * 0.2, sh[1] * 0.2)
             gl.uniform3fv(u.base, L.base)
             gl.uniform3fv(u.accent, L.accent)
 
@@ -532,10 +533,10 @@ export default function GravitationalVortex(props: GravitationalVortexProps) {
         <div
             ref={hostRef}
             style={{
-                minWidth: 1200,
-                minHeight: 800,
                 width: "100%",
                 height: "100%",
+                minWidth: 0,
+                minHeight: 0,
                 position: "relative",
                 overflow: "hidden",
                 background: `radial-gradient(60% 50% at 50% 50%, ${GLOW} 0%, transparent 72%), ${bgCss}`,

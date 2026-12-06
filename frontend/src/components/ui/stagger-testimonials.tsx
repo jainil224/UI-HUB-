@@ -232,6 +232,9 @@ const TestimonialCard: React.FC<TestimonialCardProps> = ({
 export const StaggerTestimonials: React.FC = () => {
     const [cardSize, setCardSize] = useState(365);
     const [testimonialsList, setTestimonialsList] = useState<Testimonial[]>(TESTIMONIALS);
+    const dragStartX = React.useRef<number | null>(null);
+    const dragDeltaX = React.useRef(0);
+    const didDrag = React.useRef(false);
 
     const handleMove = (steps: number) => {
         const newList = [...testimonialsList];
@@ -262,8 +265,57 @@ export const StaggerTestimonials: React.FC = () => {
         return () => window.removeEventListener('resize', updateSize);
     }, []);
 
+    const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+        if ((e.target as HTMLElement).closest('button')) return;
+        dragStartX.current = e.clientX;
+        dragDeltaX.current = 0;
+        didDrag.current = false;
+        e.currentTarget.setPointerCapture(e.pointerId);
+    };
+
+    const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+        if (dragStartX.current === null) return;
+        dragDeltaX.current = e.clientX - dragStartX.current;
+        if (Math.abs(dragDeltaX.current) > 10) didDrag.current = true;
+    };
+
+    const finishDrag = () => {
+        if (dragStartX.current === null) return;
+        const delta = dragDeltaX.current;
+        dragStartX.current = null;
+        dragDeltaX.current = 0;
+        const threshold = Math.max(40, cardSize * 0.12);
+        if (delta <= -threshold) handleMove(1);
+        else if (delta >= threshold) handleMove(-1);
+        window.setTimeout(() => { didDrag.current = false; }, 0);
+    };
+
+    const handleCardMove = (steps: number) => {
+        if (didDrag.current) return;
+        handleMove(steps);
+    };
+
+    const wheelLock = React.useRef(0);
+    const onWheel = (e: React.WheelEvent<HTMLDivElement>) => {
+        const delta = Math.abs(e.deltaX) > Math.abs(e.deltaY) ? e.deltaX : e.deltaY;
+        if (Math.abs(delta) < 20) return;
+        const now = Date.now();
+        if (now - wheelLock.current < 350) return;
+        wheelLock.current = now;
+        handleMove(delta > 0 ? 1 : -1);
+    };
+
     return (
-        <div className="relative w-full overflow-hidden" style={{ height: 600 }}>
+        <div
+            className="relative w-full overflow-hidden select-none cursor-grab active:cursor-grabbing touch-pan-y"
+            style={{ height: 600 }}
+            onPointerDown={onPointerDown}
+            onPointerMove={onPointerMove}
+            onPointerUp={finishDrag}
+            onPointerCancel={finishDrag}
+            onPointerLeave={() => { if (dragStartX.current !== null) finishDrag(); }}
+            onWheel={onWheel}
+        >
             {testimonialsList.map((testimonial, index) => {
                 const position = testimonialsList.length % 2
                     ? index - (testimonialsList.length + 1) / 2
@@ -272,7 +324,7 @@ export const StaggerTestimonials: React.FC = () => {
                     <TestimonialCard
                         key={testimonial.tempId}
                         testimonial={testimonial}
-                        handleMove={handleMove}
+                        handleMove={handleCardMove}
                         position={position}
                         cardSize={cardSize}
                     />

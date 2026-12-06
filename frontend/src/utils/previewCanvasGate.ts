@@ -16,10 +16,10 @@ const ACTIVE_CANVAS_SELECTOR = '[data-preview-canvas-active="true"]';
 const AUTO_DEMO_SELECTOR = '.uihub-preview-auto';
 
 /** Draw calls are allowed this long after mount/resize so the first frame lands. */
-const WARMUP_MS = 500;
+const WARMUP_MS = 80;
 
 /** The idle state is re-checked at most this often per canvas (perf guard). */
-const CHECK_INTERVAL_MS = 50;
+const CHECK_INTERVAL_MS = 40;
 
 interface CanvasGateState {
     startedAt: number;

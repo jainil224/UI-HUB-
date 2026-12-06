@@ -1,7 +1,6 @@
 import React from 'react';
 import { useTheme } from '../../../../context/ThemeContext';
 import { PreviewInteractionProvider } from '../../../../context/PreviewInteractionContext';
-import { PERSISTENT_AUTO_DEMO_CATEGORIES } from '../../../../utils/previewAutoDemo';
 import { motion, AnimatePresence, useReducedMotion, useMotionValue } from 'motion/react';
 import {
     ChevronLeft, RotateCcw, Eye, Code, Terminal,
@@ -2335,14 +2334,17 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
 
                             {(() => {
                                 const isSelfScrolling = item.category === 'text-scroll' || item.isFullBleed;
+                                const isCanvasLike = ['interactive-background', 'particles-background', 'background', '3d', 'space', 'cursor'].includes(item.category);
+                                const isEdgeToEdge = isSelfScrolling || isCanvasLike || ['navbar', 'section', 'hero'].includes(item.category);
+                                const needsPadding = !isEdgeToEdge && !item.isFullBleed && ['button', 'text', 'effect', 'image-interaction', 'loader', 'form'].includes(item.category);
                                 return (
                                     <div
                                         className={
-                                            isSelfScrolling
-                                                ? 'relative w-full flex-1 min-h-0 h-full overflow-hidden'
+                                            isEdgeToEdge
+                                                ? 'relative w-full flex-1 min-h-0 h-full overflow-hidden flex items-center justify-center'
                                                 : 'relative w-full flex-1 min-h-0 overflow-y-auto overflow-x-hidden touch-pan-y overscroll-contain custom-scrollbar flex flex-col'
                                         }
-                                        style={isSelfScrolling ? undefined : { WebkitOverflowScrolling: 'touch' }}
+                                        style={isEdgeToEdge ? undefined : { WebkitOverflowScrolling: 'touch' }}
                                     >
                                         {previewInView || isFullscreen ? (
                                             <PreviewErrorBoundary 
@@ -2350,21 +2352,22 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                 componentId={item.id}
                                                 onReset={() => setResetKey(k => k + 1)}
                                             >
-                                                <div className={`w-full ${isSelfScrolling ? 'h-full' : 'flex-1 flex flex-col'} ${(item.category === 'button' || item.category === 'text' || item.category === 'effect' || item.category === 'image-interaction') && !item.isFullBleed ? 'p-6 md:p-12' : ''}`}>
+                                                <div className={`w-full ${isEdgeToEdge ? 'h-full' : 'flex-1 flex flex-col'} ${needsPadding ? 'p-6 md:p-10' : ''}`}>
                                                     <React.Suspense fallback={<PreviewSkeleton />}>
                                                         <motion.div
                                                             key={`preview-${item.id}-${resetKey}`}
                                                             initial={{ opacity: 0 }}
                                                             animate={{ opacity: 1 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
-                                                            className={`w-full ${isSelfScrolling ? 'h-full' : `flex-1 flex flex-col ${item.category === 'footer' || isFullscreen ? 'min-h-full' : 'justify-center'}`}`}
+                                                            className={`w-full ${isEdgeToEdge ? 'h-full flex items-center justify-center overflow-hidden' : `flex-1 flex flex-col ${item.category === 'footer' || isFullscreen ? 'min-h-full' : 'justify-center'}`}`}
                                                         >
                                                             <PreviewInteractionProvider
-                                                                className={`w-full ${isSelfScrolling ? 'h-full' : 'flex-1 flex flex-col'}`}
-                                                                centerContent={!item.isFullBleed && ['button', 'text', 'text-scroll', 'effect', 'image-interaction', 'form'].includes(item.category)}
-                                                                persistAutoDemo={PERSISTENT_AUTO_DEMO_CATEGORIES.has(item.category)}
-                                                                replayAutoDemo={item.category === 'button'} autoClickAutoDemo={item.category === 'image-interaction'}
-                                                                autoDemo
+                                                                className={`w-full ${isEdgeToEdge ? 'h-full' : 'flex-1 flex flex-col'}`}
+                                                                centerContent={!item.isFullBleed && !isCanvasLike}
+                                                                persistAutoDemo={['button', 'text', 'text-scroll', 'image-interaction', 'particles-background', 'interactive-background', 'background', 'loader', '3d', 'space', 'scroll', 'effect', 'navbar', 'footer', 'form', 'cursor'].includes(item.category)}
+                                                                replayAutoDemo={item.category === 'button'}
+                                                                autoClickAutoDemo={['image-interaction', 'loader'].includes(item.category) || item.id === 'cards-beam' || item.id === '3d-slider'}
+                                                                autoDemo={['button','text','text-scroll','image-interaction','particles-background','interactive-background','background','loader','3d','space','scroll','effect','navbar','footer','form','cursor'].includes(item.category)}
                                                                 allowIdlePointerEvents={item.category === 'text-scroll'}
                                                             >
                                                                 {item.preview({ showDemoButton: true, variant, onCustomize: handleCustomize })}
@@ -2535,36 +2538,40 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                         </section>
                         </SectionParallax>
                         </Reveal>
+
+                        {/* Related components first (below preview/code), then prompts */}
+                        <RelatedComponents item={item} />
                     </motion.div>
                 ) : (
-                    <VibeSystemSection
-                        item={item}
-                        user={user}
-                        isProUser={isProUser}
-                        isEntitled={canAccessComponent}
-                        onBuyComponent={handleBuyComponent}
-                        buyLabel={buyPriceLabel}
-                        trialsRemaining={trialsRemaining}
-                        trialExpiresAt={trialExpiresAt}
-                        setTrialsRemaining={setTrialsRemaining}
-                        setTrialExpiresAt={setTrialExpiresAt}
-                        componentConfig={componentConfig}
-vanillaCode={vanillaCode}
-                          setShowAuthModal={setShowAuthModal}
-                          variant={variant}
-                          customizedSource={customizedSource}
-                          onToastStatus={showToastStatus}
-                          onToastCopy={showCopyToast}
-                                                     canUsePromptTool={canUsePromptTool}
-                           reservePromptCopy={reservePromptCopy}
-                           promptCopiesRemaining={promptCopiesRemaining}
-                           previewNode={copyToastPreviewNode}
-                      />
+                    <>
+                        {/* Related components first (below preview), then prompts */}
+                        <RelatedComponents item={item} />
+                        <VibeSystemSection
+                            item={item}
+                            user={user}
+                            isProUser={isProUser}
+                            isEntitled={canAccessComponent}
+                            onBuyComponent={handleBuyComponent}
+                            buyLabel={buyPriceLabel}
+                            trialsRemaining={trialsRemaining}
+                            trialExpiresAt={trialExpiresAt}
+                            setTrialsRemaining={setTrialsRemaining}
+                            setTrialExpiresAt={setTrialExpiresAt}
+                            componentConfig={componentConfig}
+                            vanillaCode={vanillaCode}
+                            setShowAuthModal={setShowAuthModal}
+                            variant={variant}
+                            customizedSource={customizedSource}
+                            onToastStatus={showToastStatus}
+                            onToastCopy={showCopyToast}
+                            canUsePromptTool={canUsePromptTool}
+                            reservePromptCopy={reservePromptCopy}
+                            promptCopiesRemaining={promptCopiesRemaining}
+                            previewNode={copyToastPreviewNode}
+                        />
+                    </>
                 )}
             </AnimatePresence>
-
-            {/* ── Related components (real anchors for internal linking) ── */}
-            <RelatedComponents item={item} />
 
             {/* ── Use with AI ── */}
             <UseWithAI isPremium={!!item.isPremium} componentId={item.id} />
