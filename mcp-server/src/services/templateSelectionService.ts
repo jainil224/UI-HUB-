@@ -265,8 +265,15 @@ export function browseOptions(input: BrowseInput, user: McpUser): { options: Tem
     }
   }
   if (wantBuild) {
+    // Load premium component ids for gating (build sections may reference premium components even when section.isPro is false)
+    let premiumIds = new Set<string>();
+    try {
+      const prem = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'premiumComponents.json'), 'utf8'));
+      if (Array.isArray(prem)) premiumIds = new Set(prem.map((x: any) => String(x)));
+    } catch { /* ignore */ }
     for (const b of loadBuildSections()) {
-      if (effectiveFreeOnly && b.isPro) continue;
+      const hasPremiumComponent = Array.isArray((b as any).componentIds) && (b as any).componentIds.some((id: string) => premiumIds.has(id));
+      if (effectiveFreeOnly && ((b as any).isPro || hasPremiumComponent)) continue;
       const hay = normalizeText([b.id, b.slug, b.templateId, b.title, b.description, b.category, b.framework, b.styling, b.animation, ...(b.componentIds || []), b.promptPreview, 'build with ui hub', 'section', 'full section'].join(' '));
       pool.push({ kind: 'build-section', b, hay, base: 0 });
     }

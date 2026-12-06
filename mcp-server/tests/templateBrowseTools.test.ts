@@ -61,15 +61,15 @@ describe('template browse/select/verify tools', () => {
   });
 
   it('get_template_bundle returns exact source for build-with-uihub section', async () => {
-    const browse: any = await tool('browse_template_options').handler({ section: 'build-with-uihub', query: 'distill', maxResults: 4, media: 'none' }, { user: freeUser } as any);
+    const browse: any = await tool('browse_template_options').handler({ section: 'build-with-uihub', query: 'halo hero', maxResults: 4, media: 'none' }, { user: freeUser } as any);
     const b = parse(browse);
-    const pick = b.options.find((o: any) => o.id === 'distill') || b.options[0];
+    const pick = b.options.find((o: any) => o.id === 'halo-arch-hero') || b.options[0];
     const bundleRes: any = await tool('get_template_bundle').handler({ selectionToken: b.selectionToken, id: pick.id, section: 'build-with-uihub', mode: 'exact' }, { user: freeUser } as any);
     expect(bundleRes.isError).toBeFalsy();
     const contract = JSON.parse(bundleRes.content[0].text);
     expect(contract.section).toBe('build-with-uihub');
-    expect(contract.componentIds).toContain('cards-beam');
-    expect(contract.sourceKind).toBe('html');
+    expect(contract.componentIds).toContain('deal-wheel');
+    expect(['html', 'tsx']).toContain(contract.sourceKind);
   });
 
   it('rejects bundle fetch for id not in selection token', async () => {

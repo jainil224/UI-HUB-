@@ -49,7 +49,7 @@ export function candidateKey(section, id) {
     return `${section}:${id}`;
 }
 export function isCandidateAllowed(payload, section, id) {
-    if (payload.section === 'all') {
+    if (payload.section === 'all' || payload.section === 'uihub') {
         return payload.candidateIds.includes(candidateKey(section, id)) || payload.candidateIds.includes(id);
     }
     if (payload.section !== section)

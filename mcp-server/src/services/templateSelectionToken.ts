@@ -1,12 +1,12 @@
 ﻿import crypto from 'node:crypto';
 import config from '../config/env.js';
 
-export type TemplateSection = 'templates' | 'build-with-uihub' | 'all';
+export type TemplateSection = 'templates' | 'build-with-uihub' | 'components' | 'all' | 'uihub';
 
 export interface TemplateSelectionPayload {
   v: 1;
   section: TemplateSection;
-  candidateIds: string[]; // encoded as "templates:<id>" or "build-with-uihub:<id>" when mixed; plain ids when single section
+  candidateIds: string[]; // encoded as "templates:<id>" / "build-with-uihub:<id>" / "components:<id>" when mixed; plain ids when single section
   tier: string;
   uid: string;
   query?: string;
@@ -66,12 +66,12 @@ export function verifyTemplateSelection(token: string): VerifyResult {
   }
 }
 
-export function candidateKey(section: 'templates' | 'build-with-uihub', id: string): string {
+export function candidateKey(section: 'templates' | 'build-with-uihub' | 'components', id: string): string {
   return `${section}:${id}`;
 }
 
-export function isCandidateAllowed(payload: TemplateSelectionPayload, section: 'templates' | 'build-with-uihub', id: string): boolean {
-  if (payload.section === 'all') {
+export function isCandidateAllowed(payload: TemplateSelectionPayload, section: 'templates' | 'build-with-uihub' | 'components', id: string): boolean {
+  if (payload.section === 'all' || payload.section === 'uihub') {
     return payload.candidateIds.includes(candidateKey(section, id)) || payload.candidateIds.includes(id);
   }
   if (payload.section !== section) return false;

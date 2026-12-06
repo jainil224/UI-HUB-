@@ -14,7 +14,13 @@ export type McpEventType =
   | 'metadata_fetch'
   | 'ai_prompt_fetch'
   | 'template_source_fetch'
-  | 'behavior_search';
+  | 'behavior_search'
+  | 'uihub_search'
+  | 'bundle_fetch'
+  | 'compare_fetch'
+  | 'plan_fetch'
+  | 'restyle_plan'
+  | 'style_preset_fetch';
 
 export interface McpEvent {
   event: McpEventType;

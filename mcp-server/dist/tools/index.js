@@ -16,6 +16,17 @@ import { list_all_components } from './listAllComponents.js';
 import { browse_template_options } from './browseTemplateOptions.js';
 import { get_template_bundle } from './getTemplateBundle.js';
 import { verify_template_output } from './verifyTemplateOutput.js';
+import { search_uihub } from './searchUihub.js';
+import { browse_component_options } from './browseComponentOptions.js';
+import { get_component_bundle } from './getComponentBundle.js';
+import { get_build_section_pack } from './getBuildSectionPack.js';
+import { compare_options } from './compareOptions.js';
+import { get_free_alternatives } from './getFreeAlternatives.js';
+import { get_install_plan } from './getInstallPlan.js';
+import { list_style_presets } from './listStylePresets.js';
+import { get_style_preset } from './getStylePreset.js';
+import { plan_website_restyle } from './planWebsiteRestyle.js';
+import { get_section_component_recommendations } from './getSectionComponentRecommendations.js';
 export const TOOLS = [
     search_components,
     get_component,
@@ -35,6 +46,17 @@ export const TOOLS = [
     browse_template_options,
     get_template_bundle,
     verify_template_output,
+    search_uihub,
+    browse_component_options,
+    get_component_bundle,
+    get_build_section_pack,
+    compare_options,
+    get_free_alternatives,
+    get_install_plan,
+    list_style_presets,
+    get_style_preset,
+    plan_website_restyle,
+    get_section_component_recommendations,
 ];
 export const TOOL_NAMES = TOOLS.map((t) => t.name);
 //# sourceMappingURL=index.js.map

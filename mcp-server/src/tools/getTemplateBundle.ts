@@ -4,6 +4,8 @@ import { analyticsService } from '../services/analyticsService.js';
 import { permissionService } from '../services/permissionService.js';
 import { verifyTemplateSelection, isCandidateAllowed } from '../services/templateSelectionToken.js';
 import { buildTemplateBundle, sha256 } from '../services/templateSelectionService.js';
+import { componentService } from '../services/componentService.js';
+import { getStylePresetById, buildRethemeGuide } from '../services/stylePresetService.js';
 
 export const get_template_bundle = createTool(
   'get_template_bundle',
@@ -12,7 +14,9 @@ export const get_template_bundle = createTool(
     selectionToken: z.string().min(10).describe('The selectionToken returned by browse_template_options.'),
     id: z.string().min(1).describe('The chosen option id from browse_template_options (template id, or build-with-uihub slug).'),
     section: z.enum(['templates', 'build-with-uihub']).describe('The section of the chosen option.'),
-    mode: z.enum(['exact', 'adapt']).optional().default('exact').describe('exact = copy source verbatim. adapt = keep structure but allow requested branding/copy/color changes.'),
+    mode: z.enum(['exact', 'adapt', 'retheme']).optional().default('exact').describe('exact = copy source verbatim. adapt = keep structure but allow requested branding/copy/color changes. retheme = keep source verbatim and include theme/color adaptation guide.'),
+    presetId: z.string().optional().describe('Optional style preset id (from list_style_presets) for retheme guidance.'),
+    themeTokens: z.record(z.string()).optional().describe('Optional theme token overrides.'),
   }),
   { requiresPremium: false },
   async (args, user) => {
@@ -34,7 +38,13 @@ export const get_template_bundle = createTool(
       return mcpError('NOT_FOUND', `No ${args.section === 'templates' ? 'template' : 'Build with UI HUB section'} found for id "${args.id}".`);
     }
 
-    if (bundle.isPro) {
+    // Also block build-with-uihub sections that reference premium components (even if section is not marked Pro)
+    let premiumComponentIds: string[] = [];
+    if (bundle.kind === 'build-section') {
+      premiumComponentIds = (bundle.componentIds || []).filter((id: string) => !!componentService.getComponentMeta(id)?.isPremium);
+    }
+    const needsPremium = !!bundle.isPro || premiumComponentIds.length > 0;
+    if (needsPremium) {
       const auth = permissionService.authorize(user, { isPremium: true });
       if (!auth.allowed) {
         await analyticsService.track({
@@ -46,8 +56,11 @@ export const get_template_bundle = createTool(
           componentId: bundle.templateId,
           tool: 'get_template_bundle',
           timestamp: Date.now(),
-        });
-        return mcpError('PREMIUM_ACCESS_REQUIRED', 'This template requires a UI HUB Pro subscription. Free users can only access free templates/sections.');
+          metadata: { premiumComponentIds },
+        } as any);
+        return mcpError('PREMIUM_ACCESS_REQUIRED', premiumComponentIds.length > 0
+          ? `This section requires a UI HUB Pro subscription because it includes premium component(s): ${premiumComponentIds.join(', ')}. Free users can only access free templates/sections.`
+          : 'This template requires a UI HUB Pro subscription. Free users can only access free templates/sections.');
       }
     }
 
@@ -74,6 +87,8 @@ export const get_template_bundle = createTool(
     } as any);
 
     const mode = args.mode || 'exact';
+    const preset = args.presetId ? getStylePresetById(args.presetId) : null;
+    const adaptationGuide = (mode === 'adapt' || mode === 'retheme') ? buildRethemeGuide({ mode, preset, themeTokens: args.themeTokens }) : undefined;
     const contract = {
       id: bundle.id,
       kind: bundle.kind,
@@ -102,9 +117,12 @@ export const get_template_bundle = createTool(
       installSteps: bundle.sourceKind === 'html'
         ? ['Create an index.html file.', 'Paste the source exactly as provided.', 'Open it in a browser.']
         : ['Create a React + Tailwind project (Vite or Next.js).', 'Install the dependencies used by the source (framer-motion/lucide-react/three/etc. as imported).', 'Add the component file and paste the source exactly as provided.', 'Render the component in a page.'],
+      adaptationGuide,
       promptContract: mode === 'exact'
         ? 'EXACT MODE: Reproduce this UI HUB template/section exactly as selected by the user. Use the source verbatim. Do NOT rename components, do NOT reformat, do NOT remove comments, do NOT improve or redesign, and do NOT substitute a different template. Output the full source file.'
-        : 'ADAPT MODE: Start from the exact source below. Keep structure, layout, animation logic, and markup hierarchy intact. Only change the specific branding/copy/colors/assets the user asked to adapt. Do not swap in a different template.',
+        : mode === 'retheme'
+          ? 'RETHEME MODE: Start from the exact source below. Keep structure, layout, animation logic, and markup hierarchy intact. Only apply provided theme tokens/colors/typography and requested brand/copy changes. Do not swap in a different template.'
+          : 'ADAPT MODE: Start from the exact source below. Keep structure, layout, animation logic, and markup hierarchy intact. Only change the specific branding/copy/colors/assets the user asked to adapt. Do not swap in a different template.',
       userPromptPreview: bundle.promptPreview || null,
     };
 

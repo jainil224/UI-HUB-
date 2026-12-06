@@ -427,6 +427,11 @@ export class ComponentService {
     return map[componentId] || null;
   }
 
+  /** Public code lookup (no tier check - callers must enforce). */
+  getCodeForId(componentId: string): string | null {
+    return this.getCode(componentId);
+  }
+
   private componentNameToComponent(id: string): string {
     return id
       .split('-')

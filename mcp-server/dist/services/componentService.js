@@ -336,6 +336,10 @@ export class ComponentService {
         const map = loadSourceCode();
         return map[componentId] || null;
     }
+    /** Public code lookup (no tier check - callers must enforce). */
+    getCodeForId(componentId) {
+        return this.getCode(componentId);
+    }
     componentNameToComponent(id) {
         return id
             .split('-')

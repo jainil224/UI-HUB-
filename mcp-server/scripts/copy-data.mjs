@@ -18,6 +18,8 @@ const dataFiles = [
   'templates.json',
   'templateSourceCode.json',
   'buildWithUIHub.json',
+  'stylePresets.json',
+  'sectionPlaybook.json',
 ];
 
 mkdirSync(distDataDir, { recursive: true });
@@ -27,7 +29,7 @@ for (const file of dataFiles) {
   const src = path.join(root, 'src', 'data', file);
   if (!existsSync(src)) {
     // buildWithUIHub.json may be missing on older syncs; fail hard for required files
-    if (file === 'buildWithUIHub.json') {
+    if (file === 'buildWithUIHub.json' || file === 'stylePresets.json' || file === 'sectionPlaybook.json') {
       console.warn(`[copy-data] Missing optional ${file} - skipping (run sync:data)`);
       continue;
     }

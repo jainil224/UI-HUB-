@@ -1,0 +1,257 @@
+{
+  "vibeKeywords": {
+    "premium-aesthetic": [
+      "premium",
+      "aesthetic",
+      "elegant",
+      "clean",
+      "refined",
+      "luxury"
+    ],
+    "luxury-dark": [
+      "luxury",
+      "dark",
+      "gold",
+      "cinematic",
+      "high-end"
+    ],
+    "editorial-light": [
+      "editorial",
+      "minimal",
+      "light",
+      "magazine",
+      "clean"
+    ],
+    "modern-saas": [
+      "saas",
+      "modern",
+      "startup",
+      "product",
+      "clean",
+      "tech"
+    ],
+    "minimal-clean": [
+      "minimal",
+      "clean",
+      "simple",
+      "calm",
+      "whitespace"
+    ],
+    "futuristic-neon": [
+      "futuristic",
+      "neon",
+      "ai",
+      "web3",
+      "cyber",
+      "glow"
+    ],
+    "warm-brand": [
+      "warm",
+      "friendly",
+      "brand",
+      "human",
+      "earthy",
+      "approachable"
+    ]
+  },
+  "sectionRules": {
+    "hero": {
+      "componentCategories": [
+        "hero",
+        "background",
+        "text-animation"
+      ],
+      "templateKinds": [
+        "templates",
+        "build-with-uihub"
+      ],
+      "queries": [
+        "hero section",
+        "premium hero",
+        "landing hero"
+      ]
+    },
+    "navbar": {
+      "componentCategories": [
+        "navbar",
+        "navigation"
+      ],
+      "templateKinds": [
+        "components"
+      ],
+      "queries": [
+        "navbar",
+        "navigation bar",
+        "glass navbar"
+      ]
+    },
+    "features": {
+      "componentCategories": [
+        "card",
+        "feature",
+        "grid"
+      ],
+      "templateKinds": [
+        "components",
+        "templates"
+      ],
+      "queries": [
+        "features section",
+        "feature cards",
+        "bento grid"
+      ]
+    },
+    "pricing": {
+      "componentCategories": [
+        "pricing",
+        "card"
+      ],
+      "templateKinds": [
+        "components",
+        "templates"
+      ],
+      "queries": [
+        "pricing section",
+        "pricing cards"
+      ]
+    },
+    "testimonials": {
+      "componentCategories": [
+        "testimonial",
+        "card",
+        "carousel"
+      ],
+      "templateKinds": [
+        "components",
+        "templates"
+      ],
+      "queries": [
+        "testimonials",
+        "testimonial carousel",
+        "reviews section"
+      ]
+    },
+    "footer": {
+      "componentCategories": [
+        "footer"
+      ],
+      "templateKinds": [
+        "components",
+        "templates"
+      ],
+      "queries": [
+        "footer",
+        "premium footer"
+      ]
+    },
+    "cta": {
+      "componentCategories": [
+        "cta",
+        "button",
+        "hero"
+      ],
+      "templateKinds": [
+        "components",
+        "templates"
+      ],
+      "queries": [
+        "call to action section",
+        "cta banner"
+      ]
+    },
+    "about": {
+      "componentCategories": [
+        "about",
+        "section",
+        "card"
+      ],
+      "templateKinds": [
+        "components",
+        "templates"
+      ],
+      "queries": [
+        "about section",
+        "team section"
+      ]
+    },
+    "gallery": {
+      "componentCategories": [
+        "gallery",
+        "image",
+        "grid"
+      ],
+      "templateKinds": [
+        "components",
+        "templates"
+      ],
+      "queries": [
+        "gallery section",
+        "image gallery"
+      ]
+    },
+    "contact": {
+      "componentCategories": [
+        "contact",
+        "form"
+      ],
+      "templateKinds": [
+        "components",
+        "templates"
+      ],
+      "queries": [
+        "contact section",
+        "contact form"
+      ]
+    },
+    "background": {
+      "componentCategories": [
+        "background"
+      ],
+      "templateKinds": [
+        "components"
+      ],
+      "queries": [
+        "premium background",
+        "animated background"
+      ]
+    },
+    "cursor": {
+      "componentCategories": [
+        "cursor"
+      ],
+      "templateKinds": [
+        "components"
+      ],
+      "queries": [
+        "premium cursor effect"
+      ]
+    },
+    "loader": {
+      "componentCategories": [
+        "loader",
+        "preloader"
+      ],
+      "templateKinds": [
+        "components"
+      ],
+      "queries": [
+        "premium loader",
+        "preloader"
+      ]
+    }
+  },
+  "premiumKeywords": [
+    "premium",
+    "aesthetic",
+    "luxury",
+    "elegant",
+    "modern",
+    "clean",
+    "smooth",
+    "glass",
+    "3d",
+    "cinematic",
+    "minimal",
+    "refined"
+  ]
+}
