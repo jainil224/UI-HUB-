@@ -108,6 +108,51 @@ const LOVABLE_CONFIG = (url: string, apiKey?: string) => `{
 const CLAUDE_CLI = (url: string, apiKey?: string) =>
     `claude mcp add ui-hub --transport http ${url} --header "Authorization: Bearer ${apiKey || 'YOUR_UI_HUB_API_KEY'}"`;
 
+// OpenCode: opencode.json / opencode.jsonc (project root)
+const OPENCODE_CONFIG = (url: string, apiKey?: string) => `{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "ui-hub": {
+        "type": "remote",
+        "url": "${url}",
+        "headers": {
+          "Authorization": "Bearer ${apiKey || 'YOUR_UI_HUB_API_KEY'}"
+        },
+        "oauth": false
+      }
+    }
+  }
+}`;
+
+const OPENCODE_AUTO_PROMPT = (url: string, apiKey: string) => `Set up UI HUB MCP in OpenCode for this project (no manual steps).
+
+Do this now:
+1. Create or update \`opencode.json\` in the project root (same folder where OpenCode is running). If \`opencode.jsonc\` already exists, update that instead.
+2. Merge this config into the existing JSON (preserve all other existing settings). Do not remove unrelated keys.
+3. Use this exact MCP config:
+
+\`\`\`json
+{
+  "$schema": "https://opencode.ai/config.json",
+  "mcp": {
+    "servers": {
+      "ui-hub": {
+        "type": "remote",
+        "url": "${url}",
+        "headers": {
+          "Authorization": "Bearer ${apiKey}"
+        },
+        "oauth": false
+      }
+    }
+  }
+}
+\`\`\`
+
+4. Save the file.
+5. Confirm setup is complete and tell me to reload OpenCode if needed. After reload, UI HUB MCP tools will be available as the \`ui-hub\` MCP server.`;
+
 /* ── Tool-specific MCP configs (exact structures per tool) ── */
 const TOOLS: ToolDef[] = [
     {
@@ -117,7 +162,6 @@ const TOOLS: ToolDef[] = [
         color: '#5B5BD6',
         icon: Boxes,
         logo: '/logos/cursor.svg',
-        logoClass: 'brightness-0 invert',
         build: CURSOR_CONFIG,
     },
     {
@@ -156,6 +200,15 @@ const TOOLS: ToolDef[] = [
         icon: Sparkles,
         logo: '/logos/lovable-color.svg',
         build: LOVABLE_CONFIG,
+    },
+    {
+        id: 'opencode',
+        label: 'OpenCode',
+        hint: 'Place in opencode.json (project root)',
+        color: '#10B981',
+        icon: Terminal,
+        logo: '/logos/opencode.webp',
+        build: OPENCODE_CONFIG,
     },
 ];
 
@@ -554,31 +607,36 @@ const MCPPage: React.FC = () => {
 
             {/* ── API Keys section (Moved to Top) ── */}
             <section>
-                <div className="flex flex-wrap items-center justify-between gap-4 mb-4">
+                <div className="flex flex-wrap items-start justify-between gap-4 mb-5">
                     <div>
-                        <h2 className="text-2xl font-black uppercase tracking-tight text-white font-heading">API Keys</h2>
-                        <p className="text-xs text-neutral-400 mt-0.5">Manage keys for MCP authentication (Limit: 1 key per 24 hours)</p>
+                        <div className="flex items-center gap-2 mb-1">
+                            <div className="w-8 h-8 rounded-lg bg-white/[0.05] border border-white/10 flex items-center justify-center text-white">
+                                <KeyRound size={16} />
+                            </div>
+                            <h2 className="text-2xl font-black uppercase tracking-tight text-white font-heading">API Keys</h2>
+                        </div>
+                        <p className="text-sm text-neutral-400">Create a key, copy it once, then use it in your AI tool setup. <span className="text-neutral-500">(1 new key per 24 hours)</span></p>
                     </div>
                     {!showKey && (
                         canCreateKey ? (
                             <button
                                 onClick={() => setShowKey('__form__')}
                                 disabled={creating}
-                                className="inline-flex items-center gap-2 px-5 py-3 rounded-md bg-brand-blue text-white text-[11px] font-black uppercase tracking-widest border-2 border-black shadow-[3px_3px_0_0_#000] hover:bg-brand-blue-dark transition-colors cursor-pointer disabled:opacity-60"
+                                className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white text-black text-[12px] font-bold tracking-wide hover:bg-neutral-200 transition-colors cursor-pointer disabled:opacity-60"
                             >
-                                <Plus size={15} /> Create API Key
+                                <Plus size={15} /> Create API key
                             </button>
                         ) : (
-                            <div className="flex items-center gap-2">
-                                <span className="text-[11px] font-mono text-neutral-400 border border-neutral-700 bg-neutral-900/80 px-3 py-2 rounded-md">
-                                    ⏳ Next key in {formatCountdown(msUntilNextKey)}
+                            <div className="flex flex-wrap items-center gap-2">
+                                <span className="text-[11px] text-neutral-400 border border-white/10 bg-white/[0.03] px-3 py-2 rounded-lg">
+                                    Next key available in <span className="font-mono text-neutral-200">{formatCountdown(msUntilNextKey)}</span>
                                 </span>
                                 <button
                                     disabled
                                     title="Limit: 1 API key per 24 hours"
-                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-md bg-neutral-800 text-neutral-500 text-[11px] font-black uppercase tracking-widest border border-neutral-700 cursor-not-allowed opacity-60"
+                                    className="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-white/[0.04] text-neutral-500 text-[12px] font-semibold border border-white/10 cursor-not-allowed"
                                 >
-                                    <Plus size={14} /> 1 Key / Day
+                                    <Plus size={14} /> 1 key / 24h
                                 </button>
                             </div>
                         )
@@ -594,31 +652,40 @@ const MCPPage: React.FC = () => {
                             exit={{ opacity: 0, height: 0 }}
                             className="overflow-hidden"
                         >
-                            <div className="border-2 border-white bg-brand-surface rounded-lg p-6 mb-6">
-                                <label className="block text-xs font-black uppercase tracking-widest text-neutral-400 mb-2">Key Name (optional)</label>
+                            <div className="border border-white/12 bg-[#141416] rounded-2xl p-5 sm:p-6 mb-6">
+                                <div className="flex items-start justify-between gap-3 mb-4">
+                                    <div>
+                                        <h3 className="text-sm font-bold text-white">Create a new API key</h3>
+                                        <p className="text-[12px] text-neutral-400 mt-1">Give it a name so you remember where it's used (Cursor, VS Code, Claude, etc.).</p>
+                                    </div>
+                                    <button onClick={() => setShowKey(null)} className="text-neutral-500 hover:text-white cursor-pointer p-1 rounded-md hover:bg-white/5" aria-label="Close">
+                                        <X size={16} />
+                                    </button>
+                                </div>
                                 {!canCreateKey && (
-                                    <div className="mb-4 p-3 rounded-md border border-brand-yellow/50 bg-brand-yellow/10 text-xs text-brand-yellow font-medium">
-                                        ⏳ Daily limit reached: You can create only 1 API key every 24 hours. Next key available in <b>{formatCountdown(msUntilNextKey)}</b>.
+                                    <div className="mb-4 p-3 rounded-xl border border-amber-500/25 bg-amber-500/10 text-xs text-amber-200">
+                                        Daily limit reached. You can create 1 API key every 24 hours. Next key available in <span className="font-semibold">{formatCountdown(msUntilNextKey)}</span>.
                                     </div>
                                 )}
+                                <label className="block text-[10px] font-black uppercase tracking-widest text-neutral-500 mb-2">Key name (optional)</label>
                                 <div className="flex flex-col sm:flex-row gap-3">
                                     <input
                                         value={keyName}
                                         onChange={(e) => setKeyName(e.target.value)}
-                                        placeholder="e.g. Cursor"
+                                        placeholder="e.g. Cursor, VS Code, OpenCode"
                                         disabled={!canCreateKey}
-                                        className="flex-1 px-4 py-3 bg-black border-2 border-neutral-700 rounded-md text-sm text-white placeholder-neutral-600 outline-none focus:border-brand-blue disabled:opacity-50"
+                                        className="flex-1 px-4 py-3 bg-black/40 border border-white/15 rounded-xl text-sm text-white placeholder-neutral-500 outline-none focus:border-white/35 focus:ring-2 focus:ring-white/10 disabled:opacity-50"
                                     />
                                     <button
                                         onClick={() => handleCreate()}
                                         disabled={creating || !canCreateKey}
-                                        className="inline-flex items-center justify-center gap-2 px-6 py-3 rounded-md bg-brand-blue text-white text-[11px] font-black uppercase tracking-widest border-2 border-black shadow-[3px_3px_0_0_#000] cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
+                                        className="inline-flex items-center justify-center gap-2 px-5 py-3 rounded-xl bg-white text-black text-[12px] font-bold tracking-wide cursor-pointer hover:bg-neutral-200 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
                                     >
-                                        {creating ? 'Creating...' : 'Generate Key'}
+                                        {creating ? 'Creating...' : 'Generate key'}
                                     </button>
                                     <button
                                         onClick={() => setShowKey(null)}
-                                        className="inline-flex items-center justify-center px-4 py-3 rounded-md border-2 border-neutral-700 text-neutral-400 hover:text-white text-[11px] font-black uppercase tracking-widest cursor-pointer"
+                                        className="inline-flex items-center justify-center px-4 py-3 rounded-xl border border-white/12 text-neutral-300 hover:text-white hover:bg-white/[0.04] text-[12px] font-semibold cursor-pointer transition-colors"
                                     >
                                         Cancel
                                     </button>
@@ -631,58 +698,40 @@ const MCPPage: React.FC = () => {
                         <motion.div
                             initial={{ opacity: 0, y: -10 }}
                             animate={{ opacity: 1, y: 0 }}
-                            className="border-2 border-emerald-500/80 bg-neutral-950 rounded-xl p-6 mb-6 shadow-[0_0_35px_rgba(16,185,129,0.18)]"
+                            className="border border-white/15 bg-[#121214] rounded-2xl p-5 sm:p-6 mb-6 shadow-[0_8px_30px_rgba(0,0,0,0.35)]"
                         >
-                            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 mb-4 border-b border-emerald-500/20">
-                                <div className="flex items-center gap-2.5">
-                                    <div className="w-8 h-8 rounded-lg bg-emerald-500/20 border border-emerald-500/50 flex items-center justify-center text-emerald-400">
-                                        <ShieldCheck size={18} />
+                            <div className="flex flex-wrap items-start justify-between gap-3 pb-4 mb-5 border-b border-white/10">
+                                <div className="flex items-start gap-3">
+                                    <div className="w-10 h-10 rounded-xl bg-emerald-500/10 border border-emerald-500/25 flex items-center justify-center text-emerald-400 shrink-0">
+                                        <ShieldCheck size={20} />
                                     </div>
                                     <div>
-                                        <h3 className="text-sm font-black uppercase tracking-wider text-emerald-400 font-heading">
-                                            Key Created — Copy it now
-                                        </h3>
-                                        <p className="text-[11px] text-neutral-400 font-medium">
-                                            Shown once only • copy before dismissing
-                                        </p>
+                                        <h3 className="text-base font-bold tracking-tight text-white font-heading">API key created</h3>
+                                        <p className="text-[12px] text-neutral-400 mt-0.5">Copy it now. For security, this full key is shown only once.</p>
                                     </div>
                                 </div>
-                                <div className="flex items-center gap-2">
-                                    {canCreateKey ? (
-                                        <button
-                                            onClick={() => setShowKey('__form__')}
-                                            className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md border border-emerald-500/50 text-emerald-400 hover:bg-emerald-500/10 text-[10px] font-black uppercase tracking-widest cursor-pointer transition-colors"
-                                        >
-                                            <Plus size={12} /> Create Another
-                                        </button>
-                                    ) : (
-                                        <span className="text-[10px] font-mono text-neutral-400 border border-neutral-800 bg-neutral-900 px-2.5 py-1.5 rounded">
-                                            ⏳ Next key in {formatCountdown(msUntilNextKey)}
-                                        </span>
-                                    )}
-                                    <button
-                                        onClick={() => setShowKey(null)}
-                                        className="text-neutral-400 hover:text-white cursor-pointer p-1.5 rounded-md hover:bg-neutral-800 transition-colors"
-                                    >
-                                        <X size={18} />
-                                    </button>
-                                </div>
+                                <button
+                                    onClick={() => setShowKey(null)}
+                                    className="text-neutral-500 hover:text-white cursor-pointer p-1.5 rounded-lg hover:bg-white/5 transition-colors"
+                                    aria-label="Dismiss"
+                                >
+                                    <X size={18} />
+                                </button>
                             </div>
 
-                            <p className="text-xs text-neutral-300 mb-4 leading-relaxed">
-                                For security, the full key is shown <strong className="text-white underline decoration-emerald-500 underline-offset-2">only once</strong>. You can copy the key alone or pick your AI coding tool below to get the exact, ready-to-paste config.
-                            </p>
-
-                            {/* Raw key field with single Copy Key button */}
-                            <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 mb-6">
-                                <code className="flex-1 px-4 py-3 bg-black border-2 border-emerald-500/40 rounded-lg text-sm font-mono text-emerald-300 font-semibold break-all select-all shadow-inner">
-                                    {showKey}
-                                </code>
-                                <CopyButton emerald text={showKey} label="Copy Key" />
+                            <div className="mb-5">
+                                <label className="block text-[10px] font-black uppercase tracking-widest text-neutral-500 mb-2">Your new API key</label>
+                                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5">
+                                    <code className="flex-1 px-4 py-3 bg-black/60 border border-white/15 rounded-xl text-sm font-mono text-neutral-100 break-all select-all">
+                                        {showKey}
+                                    </code>
+                                    <CopyButton emerald text={showKey} label="Copy Key" />
+                                </div>
+                                <p className="mt-2 text-[11px] text-neutral-500">Use this key in your MCP config. After you close this panel, only a masked prefix will be shown.</p>
                             </div>
 
                             {/* Connect UI HUB to your AI (in modal) */}
-                            <div className="border border-neutral-800 bg-black/70 rounded-lg p-4">
+                            <div className="border border-white/10 bg-black/30 rounded-xl p-4 sm:p-5">
                                 <div className="flex flex-wrap items-center justify-between gap-3 mb-3 pb-3 border-b border-neutral-800">
                                     <div className="flex items-center gap-2">
                                         <Bot size={16} className="text-emerald-400" />
@@ -695,33 +744,47 @@ const MCPPage: React.FC = () => {
                                     <div className="relative">
                                         <button
                                             onClick={() => setModalToolOpen((o) => !o)}
-                                            className="inline-flex items-center gap-2.5 rounded-md border-2 border-white/60 bg-black text-white px-3.5 py-2 text-[11px] font-black uppercase tracking-widest hover:border-white transition-colors cursor-pointer"
+                                            className="inline-flex items-center gap-2.5 rounded-lg border border-white/20 bg-white/[0.04] text-white pl-1.5 pr-3 py-1.5 text-[11px] font-bold tracking-wide hover:bg-white/[0.08] transition-colors cursor-pointer"
                                         >
-                                            <ToolLogo tool={activeTool} size={16} />
-                                            <span style={{ color: activeTool.color }}>{activeTool.label}</span>
-                                            <ChevronDown size={14} className={`transition-transform ${modalToolOpen ? 'rotate-180' : ''}`} />
+                                            <span className="w-7 h-7 rounded-md bg-white flex items-center justify-center p-1 ring-1 ring-black/10">
+                                                <ToolLogo tool={activeTool} size={18} />
+                                            </span>
+                                            <span className="text-white">{activeTool.label}</span>
+                                            <ChevronDown size={14} className={`text-neutral-400 transition-transform ${modalToolOpen ? 'rotate-180' : ''}`} />
                                         </button>
 
                                         {modalToolOpen && (
                                             <>
                                                 <div className="fixed inset-0 z-40" onClick={() => setModalToolOpen(false)} />
-                                                <div className="absolute right-0 top-full mt-2 z-50 w-72 rounded-lg border-2 border-white bg-brand-surface shadow-[4px_4px_0_0_#000] overflow-hidden">
-                                                    {TOOLS.map((tool) => (
-                                                        <button
-                                                            key={tool.id}
-                                                            onClick={() => { setActiveTool(tool); setModalToolOpen(false); }}
-                                                            className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${activeTool.id === tool.id ? 'bg-neutral-900' : 'hover:bg-neutral-900/60'}`}
-                                                        >
-                                                            <span className="w-7 h-7 shrink-0 rounded-md border border-white/30 bg-black flex items-center justify-center p-1">
-                                                                <ToolLogo tool={tool} size={18} />
-                                                            </span>
-                                                            <span className="min-w-0 flex-1">
-                                                                <span className="block text-[11px] font-black uppercase tracking-widest text-white">{tool.label}</span>
-                                                                <span className="block text-[10px] text-neutral-400 truncate">{tool.hint}</span>
-                                                            </span>
-                                                            <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: tool.color }} />
-                                                        </button>
-                                                    ))}
+                                                <div
+                                                    className="absolute right-0 top-full mt-2 z-50 w-[min(22rem,calc(100vw-4rem))] max-h-[320px] overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-[#141416] shadow-[0_12px_40px_rgba(0,0,0,0.55)] [scrollbar-width:thin]"
+                                                    style={{ WebkitOverflowScrolling: 'touch' }}
+                                                    onWheel={(e) => e.stopPropagation()}
+                                                    data-lenis-prevent
+                                                    data-lenis-prevent-wheel
+                                                    data-lenis-prevent-touch
+                                                >
+                                                    <div className="px-3 py-2 border-b border-white/10 bg-[#141416] sticky top-0 z-10 rounded-t-xl">
+                                                        <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Select AI tool</p>
+                                                    </div>
+                                                    <div className="p-1.5">
+                                                        {TOOLS.map((tool) => (
+                                                            <button
+                                                                key={tool.id}
+                                                                onClick={() => { setActiveTool(tool); setModalToolOpen(false); }}
+                                                                className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${activeTool.id === tool.id ? 'bg-emerald-500/10 ring-1 ring-emerald-500/30' : 'hover:bg-white/5'}`}
+                                                            >
+                                                                <span className="w-9 h-9 shrink-0 rounded-lg bg-white flex items-center justify-center p-1.5 ring-1 ring-black/10">
+                                                                    <ToolLogo tool={tool} size={22} />
+                                                                </span>
+                                                                <span className="min-w-0 flex-1">
+                                                                    <span className="block text-[11px] font-bold tracking-wide text-white">{tool.label}</span>
+                                                                    <span className="block text-[10px] text-neutral-400 leading-snug mt-0.5">{tool.hint}</span>
+                                                                </span>
+                                                                {activeTool.id === tool.id && <Check size={15} className="text-emerald-400 shrink-0" />}
+                                                            </button>
+                                                        ))}
+                                                    </div>
                                                 </div>
                                             </>
                                         )}
@@ -737,6 +800,26 @@ const MCPPage: React.FC = () => {
                                     <JsonHighlight code={modalConfigText} isCli={activeTool.isCliCommand} />
                                 </div>
 
+                                {activeTool.id === 'opencode' && (
+                                    <div className="mb-4 border border-emerald-500/40 bg-emerald-500/5 rounded-md p-4">
+                                        <div className="flex items-start gap-2 mb-2">
+                                            <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
+                                            <div>
+                                                <p className="text-xs font-black uppercase tracking-widest text-emerald-300">Auto-setup prompt for OpenCode</p>
+                                                <p className="text-[11px] text-neutral-300 mt-1">Copy this prompt and paste it into OpenCode. OpenCode will create/update <code className="font-mono text-emerald-300">opencode.json</code> and connect UI HUB MCP automatically (no manual config steps).</p>
+                                            </div>
+                                        </div>
+                                        <div className="border border-neutral-800 rounded-md overflow-hidden mb-3">
+                                            <div className="px-3 py-1.5 bg-neutral-900/80 border-b border-neutral-800 text-[10px] font-mono text-neutral-400">Prompt (paste into OpenCode chat)</div>
+                                            <pre className="p-3 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap bg-black text-neutral-200 max-h-56">{OPENCODE_AUTO_PROMPT(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey || 'YOUR_UI_HUB_API_KEY')}</pre>
+                                        </div>
+                                        <div className="flex flex-wrap items-center gap-2.5">
+                                            <CopyButton emerald text={OPENCODE_AUTO_PROMPT(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey || 'YOUR_UI_HUB_API_KEY')} label="Copy OpenCode Auto-Setup Prompt" />
+                                            <span className="text-[10px] text-neutral-400">After paste, OpenCode does the setup for you. Reload OpenCode if prompted.</span>
+                                        </div>
+                                    </div>
+                                )}
+
                                 {/* Smart copy buttons */}
                                 <div className="flex flex-wrap items-center justify-end gap-2.5">
                                     <CopyButton emerald text={modalConfigText} label={`Copy ${activeTool.label} Config`} />
@@ -749,93 +832,55 @@ const MCPPage: React.FC = () => {
 
                 {/* Key list */}
                 {keys.length === 0 ? (
-                    <div className="border-2 border-white/20 bg-brand-surface rounded-lg p-10 text-center">
-                        <KeyRound size={32} className="mx-auto mb-4 text-neutral-500" />
-                        <p className="text-neutral-400 font-medium">No API keys yet. Create your first key to connect your AI assistant.</p>
+                    <div className="border border-white/10 bg-[#141416] rounded-2xl p-10 text-center">
+                        <div className="w-12 h-12 mx-auto mb-4 rounded-xl bg-white/[0.04] border border-white/10 flex items-center justify-center text-neutral-400">
+                            <KeyRound size={22} />
+                        </div>
+                        <p className="text-white font-semibold">No API keys yet</p>
+                        <p className="text-sm text-neutral-400 mt-1 max-w-md mx-auto">Create your first key to connect UI HUB MCP to Cursor, Claude, OpenCode, and other tools.</p>
                     </div>
                 ) : (
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-3">
                         {keys.map((key) => {
                             const isActive = key.status === 'active';
                             return (
-                                <div key={key.id} className="border-2 border-white bg-brand-surface rounded-lg p-5 flex flex-col sm:flex-row sm:items-center gap-4">
+                                <div key={key.id} className={`border rounded-xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center gap-4 transition-colors ${isActive ? 'border-white/12 bg-[#141416] hover:bg-[#171719]' : 'border-white/8 bg-[#111113] opacity-80'}`}>
                                     <div className="flex-1 min-w-0">
-                                        <div className="flex items-center gap-2 mb-1">
-                                            <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded border border-neutral-700 text-[9px] font-black uppercase tracking-wider text-neutral-400">
-                                                <StatusDot active={isActive} /> {isActive ? 'Active' : key.status}
+                                        <div className="flex flex-wrap items-center gap-2 mb-1.5">
+                                            <span className="text-sm font-semibold text-white truncate">{key.name}</span>
+                                            <span className={`inline-flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] font-semibold ${isActive ? 'text-emerald-300 bg-emerald-500/10 border border-emerald-500/20' : 'text-neutral-400 bg-white/[0.04] border border-white/10'}`}>
+                                                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-emerald-400' : 'bg-neutral-500'}`} />
+                                                {isActive ? 'Active' : 'Revoked'}
                                             </span>
-                                            <span className="text-sm font-bold text-white truncate">{key.name}</span>
                                         </div>
-                                        <code className="text-xs font-mono text-neutral-400">{maskKey(key.key_prefix)}</code>
+                                        <p className="text-xs font-mono text-neutral-400 truncate">{maskKey(key.key_prefix)}</p>
+                                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 mt-2 text-[11px] text-neutral-500">
+                                            <span>Created {formatDate(key.created_at)}</span>
+                                            <span className="text-neutral-700">•</span>
+                                            <span>Last used {formatDate(key.last_used_at)}</span>
+                                        </div>
                                     </div>
-                                    <div className="flex flex-col gap-1 text-right text-[11px] text-neutral-500">
-                                        <span>Created: <span className="text-neutral-300 font-medium">{formatDate(key.expires_at ? key.created_at : key.created_at)}</span></span>
-                                        <span>Last used: <span className="text-neutral-300 font-medium">{formatDate(key.last_used_at ?? undefined)}</span></span>
-                                        <div className="mt-2 flex items-center justify-end gap-2">
-                                            {isActive && (
-                                                <button
-                                                    onClick={() => handleRevoke(key.id)}
-                                                    disabled={revokingId === key.id}
-                                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md border-2 border-brand-yellow/60 text-brand-yellow hover:bg-brand-yellow/10 disabled:opacity-50 disabled:cursor-not-allowed text-[10px] font-black uppercase tracking-widest cursor-pointer"
-                                                >
-                                                    {revokingId === key.id ? (
-                                                        <>
-                                                            <RefreshCw size={12} className="animate-spin" /> Revoking…
-                                                        </>
-                                                    ) : (
-                                                        <>
-                                                            <Ban size={12} /> Revoke
-                                                        </>
-                                                    )}
-                                                </button>
-                                            )}
-
-                                            {deleteConfirmId === key.id ? (
-                                                <div className="flex items-center gap-1">
-                                                    <button
-                                                        onClick={() => handleDelete(key.id)}
-                                                        disabled={deletingId === key.id}
-                                                        className="inline-flex items-center px-2.5 py-1.5 rounded-md border border-brand-red bg-brand-red text-white text-[9px] font-black uppercase tracking-widest hover:brightness-110 cursor-pointer"
-                                                    >
-                                                        {deletingId === key.id ? 'Deleting…' : 'Confirm'}
-                                                    </button>
-                                                    <button
-                                                        onClick={() => setDeleteConfirmId(null)}
-                                                        className="inline-flex items-center px-2 py-1.5 rounded-md border border-neutral-700 text-neutral-400 hover:text-white text-[9px] font-black uppercase tracking-widest cursor-pointer"
-                                                    >
-                                                        Cancel
-                                                    </button>
-                                                </div>
-                                            ) : (
-                                                <button
-                                                    onClick={() => setDeleteConfirmId(key.id)}
-                                                    disabled={deletingId === key.id}
-                                                    title="Permanently delete this key"
-                                                    className="inline-flex items-center justify-center gap-1.5 px-3 py-1.5 rounded-md border border-brand-red/60 text-brand-red hover:bg-brand-red/10 text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-50"
-                                                >
-                                                    <Trash2 size={12} /> Delete
-                                                </button>
-                                            )}
-                                        </div>
+                                    <div className="flex items-center gap-2 shrink-0">
+                                        {isActive && (
+                                            <button
+                                                onClick={() => void handleRevoke(key.id)}
+                                                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-white/12 text-neutral-300 text-[11px] font-semibold hover:bg-white/[0.05] hover:text-white transition-colors cursor-pointer"
+                                                title="Revoke key"
+                                            >
+                                                <Ban size={13} /> Revoke
+                                            </button>
+                                        )}
+                                        <button
+                                            onClick={() => void handleDelete(key.id)}
+                                            className="inline-flex items-center gap-1.5 px-3 py-2 rounded-lg border border-red-500/20 text-red-300/90 text-[11px] font-semibold hover:bg-red-500/10 hover:border-red-500/35 transition-colors cursor-pointer"
+                                            title="Delete key"
+                                        >
+                                            <Trash2 size={13} /> Delete
+                                        </button>
                                     </div>
                                 </div>
                             );
                         })}
-                    </div>
-                )}
-
-                <div className="mt-3 flex items-center justify-between text-[11px] text-neutral-500">
-                    <span>Note: Deleting a key does not reset the 24-hour daily key creation limit.</span>
-                </div>
-
-                {/* Premium note */}
-                {tier === 'FREE' && (
-                    <div className="mt-4 flex items-start gap-3 border-2 border-brand-yellow/40 bg-brand-yellow/5 rounded-lg p-4">
-                        <Link2 size={18} className="text-brand-yellow shrink-0 mt-0.5" />
-                        <p className="text-xs text-neutral-300 leading-relaxed">
-                            Free accounts can search UI HUB components via MCP. To access <strong className="text-white">premium source code</strong>,
-                            templates, and higher usage limits, <a href="/pricing" className="text-brand-blue font-bold underline">upgrade to Pro</a>.
-                        </p>
                     </div>
                 )}
             </section>
@@ -849,38 +894,52 @@ const MCPPage: React.FC = () => {
                     </div>
                 </div>
 
-                <div className="border-2 border-white bg-brand-surface rounded-lg overflow-hidden mb-6">
-                    <div className="border-b-2 border-white bg-brand-bg px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+                <div className="border-2 border-white bg-brand-surface rounded-lg overflow-visible mb-6">
+                    <div className="border-b-2 border-white bg-brand-bg px-5 py-3 flex flex-wrap items-center justify-between gap-3 rounded-t-[6px]">
                         <div className="relative">
                             <button
                                 onClick={() => setToolOpen((o) => !o)}
-                                className="inline-flex items-center gap-2.5 rounded-md border-2 border-white bg-black text-white px-4 py-2.5 text-[11px] font-black uppercase tracking-widest hover:bg-neutral-900 transition-colors cursor-pointer"
+                                className="inline-flex items-center gap-3 rounded-lg border border-white/20 bg-white/[0.04] text-white pl-2 pr-3.5 py-2 text-[11px] font-bold tracking-wide hover:bg-white/[0.08] transition-colors cursor-pointer"
                             >
-                                <ToolLogo tool={activeTool} size={18} />
-                                <span style={{ color: activeTool.color }}>{activeTool.label}</span>
-                                <ChevronDown size={14} className={`transition-transform ${toolOpen ? 'rotate-180' : ''}`} />
+                                <span className="w-8 h-8 rounded-md bg-white flex items-center justify-center p-1.5 ring-1 ring-black/10">
+                                    <ToolLogo tool={activeTool} size={20} />
+                                </span>
+                                <span className="text-white">{activeTool.label}</span>
+                                <ChevronDown size={14} className={`text-neutral-400 transition-transform ${toolOpen ? 'rotate-180' : ''}`} />
                             </button>
 
                             {toolOpen && (
                                 <>
                                     <div className="fixed inset-0 z-40" onClick={() => setToolOpen(false)} />
-                                    <div className="absolute top-full left-0 mt-2 z-50 w-72 rounded-lg border-2 border-white bg-brand-surface shadow-[4px_4px_0_0_#000] overflow-hidden">
-                                        {TOOLS.map((tool) => (
-                                            <button
-                                                key={tool.id}
-                                                onClick={() => { setActiveTool(tool); setToolOpen(false); }}
-                                                className={`w-full flex items-center gap-3 px-4 py-3 text-left transition-colors cursor-pointer ${activeTool.id === tool.id ? 'bg-neutral-900' : 'hover:bg-neutral-900/60'}`}
-                                            >
-                                                <span className="w-7 h-7 shrink-0 rounded-md border border-white/30 bg-black flex items-center justify-center p-1">
-                                                    <ToolLogo tool={tool} size={18} />
-                                                </span>
-                                                <span className="min-w-0 flex-1">
-                                                    <span className="block text-[11px] font-black uppercase tracking-widest text-white">{tool.label}</span>
-                                                    <span className="block text-[10px] text-neutral-400 truncate">{tool.hint}</span>
-                                                </span>
-                                                <span className="w-2.5 h-2.5 rounded-full shrink-0" style={{ backgroundColor: tool.color }} />
-                                            </button>
-                                        ))}
+                                    <div
+                                        className="absolute top-full left-0 mt-2 z-50 w-[min(22rem,calc(100vw-3rem))] max-h-[320px] overflow-y-auto overscroll-contain rounded-xl border border-white/20 bg-[#141416] shadow-[0_12px_40px_rgba(0,0,0,0.55)] [scrollbar-width:thin]"
+                                        style={{ WebkitOverflowScrolling: 'touch' }}
+                                        onWheel={(e) => e.stopPropagation()}
+                                        data-lenis-prevent
+                                        data-lenis-prevent-wheel
+                                        data-lenis-prevent-touch
+                                    >
+                                        <div className="px-3 py-2 border-b border-white/10 bg-[#141416] sticky top-0 z-10 rounded-t-xl">
+                                            <p className="text-[10px] font-black uppercase tracking-widest text-neutral-400">Select AI tool</p>
+                                        </div>
+                                        <div className="p-1.5">
+                                            {TOOLS.map((tool) => (
+                                                <button
+                                                    key={tool.id}
+                                                    onClick={() => { setActiveTool(tool); setToolOpen(false); }}
+                                                    className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-left transition-colors cursor-pointer ${activeTool.id === tool.id ? 'bg-emerald-500/10 ring-1 ring-emerald-500/30' : 'hover:bg-white/5'}`}
+                                                >
+                                                    <span className="w-9 h-9 shrink-0 rounded-lg bg-white flex items-center justify-center p-1.5 ring-1 ring-black/10">
+                                                        <ToolLogo tool={tool} size={22} />
+                                                    </span>
+                                                    <span className="min-w-0 flex-1">
+                                                        <span className="block text-[11px] font-bold tracking-wide text-white">{tool.label}</span>
+                                                        <span className="block text-[10px] text-neutral-400 leading-snug mt-0.5">{tool.hint}</span>
+                                                    </span>
+                                                    {activeTool.id === tool.id && <Check size={15} className="text-emerald-400 shrink-0" />}
+                                                </button>
+                                            ))}
+                                        </div>
                                     </div>
                                 </>
                             )}
@@ -897,8 +956,21 @@ const MCPPage: React.FC = () => {
                             <span className="text-neutral-600">· {activeTool.hint}</span>
                         </div>
                     </div>
-                    <JsonHighlight code={guideConfigText} isCli={activeTool.isCliCommand} />
+                    <div className="overflow-hidden rounded-b-[6px]">
+                        <JsonHighlight code={guideConfigText} isCli={activeTool.isCliCommand} />
+                    </div>
                 </div>
+
+                {activeTool.id === 'opencode' && (
+                    <div className="mb-4 border border-emerald-500/40 bg-emerald-500/5 rounded-md p-4 flex flex-wrap items-start justify-between gap-3">
+                        <div>
+                            <p className="text-xs font-black uppercase tracking-widest text-emerald-300 flex items-center gap-2"><Sparkles size={14} /> OpenCode auto-setup prompt</p>
+                            <p className="text-[11px] text-neutral-300 mt-1">Copy and paste into OpenCode chat. It will auto-create/update <code className="font-mono text-emerald-300">opencode.json</code> and connect UI HUB MCP.</p>
+                            {!embeddedKey && <p className="mt-1 text-[10px] text-brand-yellow">Create/copy a key first so the prompt includes your real API key.</p>}
+                        </div>
+                        <CopyButton emerald text={OPENCODE_AUTO_PROMPT(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey || 'YOUR_UI_HUB_API_KEY')} label="Copy OpenCode Auto-Setup Prompt" warnsIfPlaceholder={!embeddedKey} />
+                    </div>
+                )}
 
                 {guideNeedsReplacement ? (
                     <div className="flex items-start gap-2.5 border-2 border-brand-red/60 bg-brand-red/10 rounded-md px-4 py-3 text-[12px] font-medium text-neutral-300 mb-3">
