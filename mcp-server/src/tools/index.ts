@@ -1,4 +1,4 @@
-import type { McpTool } from '../types/index.js';
+﻿import type { McpTool } from '../types/index.js';
 import { search_components } from './searchComponents.js';
 import { get_component } from './getComponent.js';
 import { get_component_code } from './getComponentCode.js';
@@ -14,6 +14,9 @@ import { get_ai_prompts } from './getAiPrompts.js';
 import { get_codex_prompt } from './getCodexPrompt.js';
 import { get_template_source } from './getTemplateSource.js';
 import { list_all_components } from './listAllComponents.js';
+import { browse_template_options } from './browseTemplateOptions.js';
+import { get_template_bundle } from './getTemplateBundle.js';
+import { verify_template_output } from './verifyTemplateOutput.js';
 
 export const TOOLS: McpTool[] = [
   search_components,
@@ -31,6 +34,9 @@ export const TOOLS: McpTool[] = [
   get_codex_prompt,
   get_template_source,
   list_all_components,
+  browse_template_options,
+  get_template_bundle,
+  verify_template_output,
 ];
 
 export const TOOL_NAMES: string[] = TOOLS.map((t) => t.name);

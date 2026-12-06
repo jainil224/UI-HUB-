@@ -1,4 +1,4 @@
-import { Request } from 'express';
+﻿import { Request } from 'express';
 
 export type PlanTier = 'FREE' | 'PRO' | 'ELITE' | 'ADMIN';
 
@@ -133,13 +133,46 @@ export interface TemplateCatalogItem {
   animation: string;
   isPro: boolean;
   previewImage?: string;
+  /** Animated video preview (public path, e.g. /assets/template-previews/x.webm). */
+  previewVideo?: string;
+  /** Generated static poster used for MCP image previews (public path). */
+  posterImage?: string;
   liveDemoUrl?: string;
   githubUrl?: string;
+  codeUrl?: string;
   previewGradient: string;
   accentColor: string;
   stats: { pages: number; rating: number; downloads: string };
   features: string[];
   promptPreview: string;
+}
+
+export interface BuildWithUIHubSection {
+  slug: string;
+  templateId: string;
+  componentIds: string[];
+}
+
+export interface BuildSectionCatalogItem {
+  id: string;           // build section slug (public selection id)
+  slug: string;
+  templateId: string;
+  title: string;
+  description: string;
+  category: string;
+  componentIds: string[];
+  framework: string;
+  styling: string;
+  animation: string;
+  isPro: boolean;
+  previewImage?: string;
+  previewVideo?: string;
+  posterImage?: string;
+  liveDemoUrl?: string;
+  previewGradient: string;
+  accentColor: string;
+  promptPreview: string;
+  sourceAvailable: boolean;
 }
 
 export interface McpRequestContext {
@@ -162,8 +195,13 @@ export interface MCPError {
   details?: unknown;
 }
 
+export type McpContentBlock =
+  | { type: 'text'; text: string }
+  | { type: 'image'; data: string; mimeType: string }
+  | { type: 'resource_link'; uri: string; name: string; description?: string; mimeType?: string };
+
 export type McpToolResult = {
-  content: Array<{ type: 'text'; text: string }>;
+  content: McpContentBlock[];
   isError?: boolean;
 };
 

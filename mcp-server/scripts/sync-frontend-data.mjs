@@ -444,6 +444,38 @@ console.log('sourceCode.json written with', Object.keys(sourceCode).length, 'ent
 console.log('templateSourceCode.json written with', Object.keys(templateSource).length, 'entries');
 
 // ---------------------------------------------------------------------------
+// 4b. Build with UI HUB sections (src/data/buildWithUIHub.json)
+// ---------------------------------------------------------------------------
+const buildSections = evalTs('frontend/src/data/buildWithUIHubSlugs.ts').BUILD_WITH_UI_HUB_SECTIONS || [];
+const templateById = new Map(templates.map((t) => [t.id, t]));
+const buildWithUIHub = buildSections.map((s) => {
+  const t = templateById.get(s.templateId) || {};
+  const source = templateSource[s.templateId] || null;
+  return {
+    id: s.slug,
+    slug: s.slug,
+    templateId: s.templateId,
+    title: t.title || s.slug,
+    description: t.description || '',
+    category: t.category || 'Build with UI HUB',
+    componentIds: Array.isArray(s.componentIds) ? s.componentIds : [],
+    framework: t.framework || 'React',
+    styling: t.styling || 'Tailwind CSS',
+    animation: t.animation || '',
+    isPro: !!t.isPro,
+    previewImage: t.previewImage || null,
+    previewVideo: t.previewVideo || null,
+    liveDemoUrl: t.liveDemoUrl || null,
+    previewGradient: t.previewGradient || 'from-[#0a0a0a] to-[#111111]',
+    accentColor: t.accentColor || '#3D5CFF',
+    promptPreview: t.promptPreview || '',
+    sourceAvailable: typeof source === 'string' && source.length > 0,
+  };
+});
+fs.writeFileSync(path.join(OUT, 'buildWithUIHub.json'), JSON.stringify(buildWithUIHub, null, 2), 'utf8');
+console.log('buildWithUIHub.json written with', buildWithUIHub.length, 'sections');
+
+// ---------------------------------------------------------------------------
 // 5b. Codex build contracts (src/data/codexPrompts.json)
 // ---------------------------------------------------------------------------
 // Generated with the canonical frontend builder so the MCP tool returns the

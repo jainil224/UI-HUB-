@@ -1,4 +1,4 @@
-import { copyFileSync, mkdirSync, existsSync } from 'node:fs';
+﻿import { copyFileSync, mkdirSync, existsSync, cpSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -6,6 +6,7 @@ const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const root = path.join(__dirname, '..');
 
 const distDataDir = path.join(root, 'dist', 'data');
+const distAssetsDir = path.join(root, 'dist', 'assets', 'template-thumbs');
 
 const dataFiles = [
   'sourceCode.json',
@@ -16,16 +17,36 @@ const dataFiles = [
   'componentVibePrompts.json',
   'templates.json',
   'templateSourceCode.json',
+  'buildWithUIHub.json',
 ];
 
 mkdirSync(distDataDir, { recursive: true });
+mkdirSync(distAssetsDir, { recursive: true });
 
 for (const file of dataFiles) {
   const src = path.join(root, 'src', 'data', file);
   if (!existsSync(src)) {
+    // buildWithUIHub.json may be missing on older syncs; fail hard for required files
+    if (file === 'buildWithUIHub.json') {
+      console.warn(`[copy-data] Missing optional ${file} - skipping (run sync:data)`);
+      continue;
+    }
     console.error(`[copy-data] Missing src/data/${file}`);
     process.exit(1);
   }
   copyFileSync(src, path.join(distDataDir, file));
   console.log(`[copy-data] Copied ${file} to dist/data/`);
+}
+
+// Copy generated template thumbnails (prefer frontend public mirror; fallback to local assets for standalone MCP repo)
+const thumbCandidates = [
+  path.join(root, '..', 'frontend', 'public', 'assets', 'template-previews', 'thumbs'),
+  path.join(root, 'assets', 'template-thumbs'),
+];
+const thumbSrc = thumbCandidates.find((p) => existsSync(p));
+if (thumbSrc) {
+  cpSync(thumbSrc, distAssetsDir, { recursive: true, force: true });
+  console.log('[copy-data] Copied template thumbs to dist/assets/template-thumbs/ from', thumbSrc);
+} else {
+  console.warn('[copy-data] No template thumbs directory found at', thumbCandidates.join(' | '));
 }

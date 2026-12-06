@@ -1,4 +1,4 @@
-import { getCollection as mongoCollection } from './mongo.js';
+﻿import { getCollection as mongoCollection } from './mongo.js';
 
 export type McpEventType =
   | 'mcp_request'
@@ -6,6 +6,7 @@ export type McpEventType =
   | 'component_fetch'
   | 'code_fetch'
   | 'template_fetch'
+  | 'template_browse'
   | 'animation_fetch'
   | 'auth_failure'
   | 'rate_limit'
@@ -29,6 +30,7 @@ export interface McpEvent {
   errorCode?: string;
   statusCode?: number;
   responseTimeMs?: number;
+  metadata?: Record<string, unknown>;
 }
 
 /**
@@ -523,3 +525,5 @@ export function aggregateEvents(events: McpEvent[]): McpStats {
 }
 
 export const analyticsService = AnalyticsService.getInstance();
+
+

@@ -651,3 +651,17 @@ same ids, and the request without any key must get `-32001`.
 UI HUB is the official developer gateway into the UI HUB catalog — both for humans via the
 [dashboard](https://ui-hub-design.vercel.app/dashboard/mcp) and for agents via MCP. Start by creating a key, connect
 your editor, and let your AI assistant pull production-grade UI right into your project.
+
+## Template Visual Browse + Exact Bundle (NEW)
+
+Use this flow when a user asks for a template/hero/footer/landing section from UI HUB:
+
+1. `browse_template_options` - returns 4 visual options (thumbnail image + video/page links) for `templates`, `build-with-uihub`, or `all`. **Free users see free options only (premium hidden).** Returns `selectionToken`.
+2. Show options to the user and ask them to pick one. Do not auto-select.
+3. `get_template_bundle` - returns the exact source bundle for the selected option (`verbatim` source + SHA-256 + install steps). Requires `selectionToken`.
+4. Reproduce the source exactly (verbatim) unless user asked to adapt.
+5. `verify_template_output` - confirms generated code matches the selected source exactly.
+
+Notes:
+- Premium items are never exposed to free-tier users in browse results and cannot be fetched by free-tier users (`PREMIUM_ACCESS_REQUIRED`).
+- Templates/sections without source return `SOURCE_NOT_AVAILABLE` (no hallucinated code).

@@ -13,6 +13,9 @@ import { get_ai_prompts } from './getAiPrompts.js';
 import { get_codex_prompt } from './getCodexPrompt.js';
 import { get_template_source } from './getTemplateSource.js';
 import { list_all_components } from './listAllComponents.js';
+import { browse_template_options } from './browseTemplateOptions.js';
+import { get_template_bundle } from './getTemplateBundle.js';
+import { verify_template_output } from './verifyTemplateOutput.js';
 export const TOOLS = [
     search_components,
     get_component,
@@ -29,6 +32,9 @@ export const TOOLS = [
     get_codex_prompt,
     get_template_source,
     list_all_components,
+    browse_template_options,
+    get_template_bundle,
+    verify_template_output,
 ];
 export const TOOL_NAMES = TOOLS.map((t) => t.name);
 //# sourceMappingURL=index.js.map

@@ -20,7 +20,7 @@ export function extractFilters(args) {
     if (!args || typeof args !== 'object')
         return undefined;
     const filters = {};
-    for (const key of ['category', 'isPremium', 'tags', 'author', 'behavior', 'type', 'limit']) {
+    for (const key of ['category', 'isPremium', 'tags', 'author', 'behavior', 'type', 'limit', 'section', 'freeOnly']) {
         if (args[key] !== undefined)
             filters[key] = args[key];
     }
@@ -34,12 +34,14 @@ export function parseToolResult(result) {
     out.isError = result.isError === true;
     let parsed;
     try {
-        const text = result?.content?.[0]?.text;
+        const blocks = Array.isArray(result?.content) ? result.content : [];
+        const textBlock = blocks.find((b) => b && b.type === 'text' && typeof b.text === 'string');
+        const text = textBlock?.text ?? result?.content?.[0]?.text;
         if (typeof text === 'string')
             parsed = JSON.parse(text);
     }
     catch {
-        /* not JSON — leave parsed undefined */
+        /* not JSON - leave parsed undefined */
     }
     if (!parsed || typeof parsed !== 'object')
         return out;
@@ -57,11 +59,13 @@ export function parseToolResult(result) {
         out.resultCount = parsed.animations.length;
     else if (Array.isArray(parsed.results))
         out.resultCount = parsed.results.length;
+    else if (Array.isArray(parsed.options))
+        out.resultCount = parsed.options.length;
     const ids = [];
     const collect = (arr) => {
         if (Array.isArray(arr)) {
             for (const item of arr.slice(0, 20)) {
-                const v = item?.id ?? item?.componentId;
+                const v = item?.id ?? item?.componentId ?? item?.templateId ?? item?.slug;
                 if (typeof v === 'string' && v)
                     ids.push(v);
             }
@@ -71,8 +75,9 @@ export function parseToolResult(result) {
     collect(parsed.templates);
     collect(parsed.animations);
     collect(parsed.results);
+    collect(parsed.options);
     if (ids.length === 0) {
-        const single = parsed.id ?? parsed.componentId;
+        const single = parsed.id ?? parsed.componentId ?? parsed.templateId;
         if (typeof single === 'string' && single)
             ids.push(single);
     }

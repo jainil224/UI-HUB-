@@ -1,4 +1,4 @@
-import { sanitizeText } from './redaction.js';
+﻿import { sanitizeText } from './redaction.js';
 import { classifyFailure, type FailureCategory } from './failureClassifier.js';
 
 /**
@@ -37,7 +37,7 @@ export function extractResourceId(toolName: string | undefined, args: any): stri
 export function extractFilters(args: any): Record<string, unknown> | undefined {
   if (!args || typeof args !== 'object') return undefined;
   const filters: Record<string, unknown> = {};
-  for (const key of ['category', 'isPremium', 'tags', 'author', 'behavior', 'type', 'limit']) {
+  for (const key of ['category', 'isPremium', 'tags', 'author', 'behavior', 'type', 'limit', 'section', 'freeOnly']) {
     if (args[key] !== undefined) filters[key] = args[key];
   }
   return Object.keys(filters).length > 0 ? filters : undefined;
@@ -52,10 +52,12 @@ export function parseToolResult(result: any): ParsedToolResult {
 
   let parsed: any;
   try {
-    const text = result?.content?.[0]?.text;
+    const blocks = Array.isArray(result?.content) ? result.content : [];
+    const textBlock = blocks.find((b: any) => b && b.type === 'text' && typeof b.text === 'string');
+    const text = textBlock?.text ?? result?.content?.[0]?.text;
     if (typeof text === 'string') parsed = JSON.parse(text);
   } catch {
-    /* not JSON — leave parsed undefined */
+    /* not JSON - leave parsed undefined */
   }
   if (!parsed || typeof parsed !== 'object') return out;
 
@@ -67,12 +69,13 @@ export function parseToolResult(result: any): ParsedToolResult {
   else if (Array.isArray(parsed.templates)) out.resultCount = parsed.templates.length;
   else if (Array.isArray(parsed.animations)) out.resultCount = parsed.animations.length;
   else if (Array.isArray(parsed.results)) out.resultCount = parsed.results.length;
+  else if (Array.isArray(parsed.options)) out.resultCount = parsed.options.length;
 
   const ids: string[] = [];
   const collect = (arr: any) => {
     if (Array.isArray(arr)) {
       for (const item of arr.slice(0, 20)) {
-        const v = item?.id ?? item?.componentId;
+        const v = item?.id ?? item?.componentId ?? item?.templateId ?? item?.slug;
         if (typeof v === 'string' && v) ids.push(v);
       }
     }
@@ -81,8 +84,9 @@ export function parseToolResult(result: any): ParsedToolResult {
   collect(parsed.templates);
   collect(parsed.animations);
   collect(parsed.results);
+  collect(parsed.options);
   if (ids.length === 0) {
-    const single = parsed.id ?? parsed.componentId;
+    const single = parsed.id ?? parsed.componentId ?? parsed.templateId;
     if (typeof single === 'string' && single) ids.push(single);
   }
   if (ids.length > 0) out.returnedIds = ids;

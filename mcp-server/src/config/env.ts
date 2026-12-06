@@ -1,4 +1,4 @@
-import dotenv from 'dotenv';
+﻿import dotenv from 'dotenv';
 
 dotenv.config();
 
@@ -6,6 +6,8 @@ export interface AppConfig {
   port: number;
   nodeEnv: string;
   mcpServerUrl: string;
+  publicAssetBaseUrl: string;
+  templateSelectionSecret: string;
   apiKeyPrefix: string;
   rateLimitFree: number;
   rateLimitPro: number;
@@ -48,6 +50,8 @@ const config: AppConfig = {
   port: parseInt(process.env.PORT || process.env.MCP_PORT || '3001', 10),
   nodeEnv: process.env.NODE_ENV || 'development',
   mcpServerUrl: process.env.MCP_SERVER_URL || 'https://ui-hub-mcp.onrender.com',
+  publicAssetBaseUrl: (process.env.PUBLIC_ASSET_BASE_URL || process.env.SITE_URL || 'https://www.uihub.codes').replace(/\/$/, ''),
+  templateSelectionSecret: process.env.TEMPLATE_SELECTION_SECRET || process.env.MCP_TEMPLATE_SELECTION_SECRET || 'uihub-template-selection-v1',
   apiKeyPrefix: process.env.MCP_API_KEY_PREFIX || 'uh_live_',
   rateLimitFree: parseInt(process.env.MCP_RATE_LIMIT_FREE || '150', 10),
   rateLimitPro: parseInt(process.env.MCP_RATE_LIMIT_PRO || '10000', 10),

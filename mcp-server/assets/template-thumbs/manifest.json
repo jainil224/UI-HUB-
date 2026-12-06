@@ -1,0 +1,110 @@
+﻿{
+  "brandly-preloader-hero": {
+    "posterImage": "/assets/template-previews/thumbs/brandly-preloader-hero.webp",
+    "source": "ffmpeg"
+  },
+  "magusd": {
+    "posterImage": "/assets/template-previews/thumbs/magusd.webp",
+    "source": "ffmpeg"
+  },
+  "plasmaone": {
+    "posterImage": "/assets/template-previews/thumbs/plasmaone.webp",
+    "source": "ffmpeg"
+  },
+  "2586-labs": {
+    "posterImage": "/assets/template-previews/thumbs/2586-labs.webp",
+    "source": "ffmpeg"
+  },
+  "mood-hero": {
+    "posterImage": "/assets/template-previews/thumbs/mood-hero.webp",
+    "source": "ffmpeg"
+  },
+  "portfolio-closing": {
+    "posterImage": "/assets/template-previews/thumbs/portfolio-closing.webp",
+    "source": "ffmpeg"
+  },
+  "tars-protocol": {
+    "posterImage": "/assets/template-previews/thumbs/tars-protocol.webp",
+    "source": "ffmpeg"
+  },
+  "split-fuzzy-orb": {
+    "posterImage": "/assets/template-previews/thumbs/split-fuzzy-orb.webp",
+    "source": "ffmpeg"
+  },
+  "segmint-2026": {
+    "posterImage": "/assets/template-previews/thumbs/segmint-2026.webp",
+    "source": "ffmpeg"
+  },
+  "haos-tech-solutions": {
+    "posterImage": "/assets/template-previews/thumbs/haos-tech-solutions.webp",
+    "source": "ffmpeg"
+  },
+  "mentality": {
+    "posterImage": "/assets/template-previews/thumbs/mentality.webp",
+    "source": "ffmpeg"
+  },
+  "interior-design": {
+    "posterImage": "/assets/template-previews/thumbs/interior-design.webp",
+    "source": "ffmpeg"
+  },
+  "lumos": {
+    "posterImage": "/assets/template-previews/thumbs/lumos.webp",
+    "source": "ffmpeg"
+  },
+  "loveapp-hero": {
+    "posterImage": "/assets/template-previews/thumbs/loveapp-hero.webp",
+    "source": "ffmpeg"
+  },
+  "heyo-agency-cta": {
+    "posterImage": "/assets/template-previews/thumbs/heyo-agency-cta.webp",
+    "source": "ffmpeg"
+  },
+  "me-019-au-cabaret": {
+    "posterImage": "/assets/template-previews/thumbs/me-019-au-cabaret.webp",
+    "source": "ffmpeg"
+  },
+  "dont-be-greedy": {
+    "posterImage": "/assets/template-previews/thumbs/dont-be-greedy.webp",
+    "source": "ffmpeg"
+  },
+  "paipai-kuaishou": {
+    "posterImage": "/assets/template-previews/thumbs/paipai-kuaishou.webp",
+    "source": "ffmpeg"
+  },
+  "logo-here": {
+    "posterImage": "/assets/template-previews/logo-here.png",
+    "source": "previewImage"
+  },
+  "sui-overflow": {
+    "posterImage": "/assets/template-previews/thumbs/sui-overflow.webp",
+    "source": "ffmpeg"
+  },
+  "originkit-hero-24": {
+    "posterImage": "/assets/template-previews/thumbs/originkit-hero-24.webp",
+    "source": "ffmpeg"
+  },
+  "visionary-orb-hero": {
+    "posterImage": "/assets/template-previews/thumbs/visionary-orb-hero.webp",
+    "source": "ffmpeg"
+  },
+  "neural-kinetics-hero": {
+    "posterImage": "/assets/template-previews/thumbs/neural-kinetics-hero.webp",
+    "source": "ffmpeg"
+  },
+  "redline-mars-hero": {
+    "posterImage": "/assets/template-previews/thumbs/redline-mars-hero.webp",
+    "source": "ffmpeg"
+  },
+  "distill-comparison-hero": {
+    "posterImage": "/assets/template-previews/thumbs/distill-comparison-hero.webp",
+    "source": "ffmpeg"
+  },
+  "seaRing": {
+    "posterImage": "/assets/template-previews/thumbs/seaRing.webp",
+    "source": "ffmpeg"
+  },
+  "halo-arch-hero": {
+    "posterImage": "/assets/template-previews/thumbs/halo-arch-hero.webp",
+    "source": "ffmpeg"
+  }
+}

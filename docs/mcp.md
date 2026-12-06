@@ -212,6 +212,36 @@ source. **Requires a Pro key** (`PREMIUM_ACCESS_REQUIRED` on Free).
 The contract follows `Goal -> Context -> Reference implementation -> Deliverables -> Boundaries -> Verification -> Report`
 and asks for a real file plus `npm run lint` and `npm run build` output instead of a chat code block.
 
+### `browse_template_options`
+
+Browse **Templates** or **Build with UI HUB** sections and return visual options (thumbnail images + video/page links) so the user can pick one. **Free users see free options only (premium hidden).**
+
+**Parameters:**
+- `section` (`templates` | `build-with-uihub` | `all`, default `all`)
+- `query` (string, optional) e.g. `"hero section"`, `"footer"`, `"agency landing"`
+- `category` (string, optional)
+- `freeOnly` (boolean, default `true`; free tier is always forced to free-only)
+- `maxResults` (1-6, default `4`)
+- `media` (`images` | `links` | `none`, default `images`)
+
+**Response (content blocks):** JSON (first block) with `selectionToken`, `options[]` (`id`, `section`, `kind`, `templateId`, `slug`, `title`, `thumbnailUrl`, `videoUrl`, `pageUrl`, `sourceAvailable`, `componentIds`, `isPro`), plus image blocks (thumbnails) and video resource links. The model must show options to the user and **must not pick for them**.
+
+### `get_template_bundle`
+
+Return the **exact source bundle** for the option the user selected. Requires `selectionToken` from `browse_template_options` (binds the choice to shown options).
+
+**Parameters:** `selectionToken` (string), `id` (string), `section` (`templates` | `build-with-uihub`), `mode` (`exact` | `adapt`, default `exact`)
+
+**Response:** JSON contract (`sourceSha256`, `sourceBytes`, `sourceLines`, `sourceKind`, `files`, `componentIds`, `installSteps`, `promptContract`, `verbatim`) + the **raw source verbatim**. Free users cannot fetch premium bundles (`PREMIUM_ACCESS_REQUIRED`). Unavailable source returns `SOURCE_NOT_AVAILABLE`.
+
+### `verify_template_output`
+
+Verify generated code matches the selected template/build-section source exactly (after line-ending normalization).
+
+**Parameters:** `id`, `section` (`templates` | `build-with-uihub`), `code`
+
+**Response:** `{ match, fidelityPercent, expectedSha256, actualSha256, firstDiff }`.
+
 ---
 
 ## Example MCP Request
