@@ -2,6 +2,7 @@
   {
     "id": "brandly-preloader-hero",
     "title": "Brandly Preloader Hero",
+    "previewImage": "/assets/template-previews/brandly-preloader-hero.png",
     "previewVideo": "/assets/template-previews/Brandly Preloader Hero.webm",
     "description": "Brandly Preloader Hero - single-file premium designer portfolio hero with a glowing orange Brandly curtain loader, eased percentage counter, animated logo draw, staggered white nav and serif-sans headline reveal, circuit frame pulses and an ember-gradient bottom glow.",
     "category": "Agency & Portfolio",
@@ -32,6 +33,7 @@
   {
     "id": "magusd",
     "title": "MagUSD",
+    "previewImage": "/assets/template-previews/magusd.png",
     "previewVideo": "/assets/template-previews/MagUSD.webm",
     "description": "MagUSD - Beyond Stablecoin: production-grade developer landing page with a full-viewport animated cobalt atmospheric background, centered glass navigation, announcement pill, SDK terminal with staged typing animation, hover-only replay/copy controls, and a monochrome partner logo strip. Live Demo Reference: https://ai.studio/apps/3ccdb49b-8cd6-460a-81ea-07ae324058eb",
     "category": "Web3 & FinTech",
@@ -62,6 +64,7 @@
   {
     "id": "plasmaone",
     "title": "PlasmaOne",
+    "previewImage": "/assets/template-previews/plasmaone.png",
     "previewVideo": "/assets/template-previews/PlasmaOne.webm",
     "description": "PlasmaOne - The One app for your money: minimalist Web3 fintech landing page with a matte black interactive payment card, Cloudinary rocky coastal image backdrop, dual validated waitlist forms, card edition switcher, and subtle editorial motion.",
     "category": "Web3 & FinTech",
@@ -724,6 +727,7 @@
   },
   {
     "id": "originkit-hero-24",
+    "previewImage": "/assets/template-previews/originkit-hero-24.png",
     "previewVideo": "/assets/template-previews/11.webm",
     "title": "Hirefy Glass Globe",
     "description": "Cinematic global-hiring hero with a draggable dot-matrix Three.js globe, two photo-mask hand cutouts sliding in from the edges, floating glass statistic cards, and a staggered glass-morphism nav bar.",
@@ -760,6 +764,7 @@
   },
   {
     "id": "visionary-orb-hero",
+    "previewImage": "/assets/template-previews/visionary-orb-hero.png",
     "previewVideo": "/assets/template-previews/build withe UI HUB 2.webm",
     "title": "Visionary",
     "description": "Cinematic wellness hero on a deep obsidian stage: a dusty-rose particle orb cradled in a photographic hand under a single top-center horizon filament, with editorial serif typography, a floating glass nav and a static frosted recommendation card.",
@@ -806,6 +811,7 @@
     "styling": "Scoped Pure CSS",
     "animation": "Three.js Procedural Feather Shader + Drag/Wheel/Double-Click Inertia + Motion Entrance Choreography",
     "isPro": false,
+    "previewImage": "/assets/template-previews/neural-kinetics-hero.png",
     "previewVideo": "/assets/template-previews/Neural Kinetics.webm",
     "liveDemoUrl": "https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8",
     "githubUrl": "https://github.com/ui-hub/neural-kinetics-hero",
@@ -830,6 +836,7 @@
   {
     "id": "redline-mars-hero",
     "title": "Redline",
+    "previewImage": "/assets/template-previews/redline-mars-hero.png",
     "previewVideo": "/assets/template-previews/Redline.webm",
     "description": "Three-step Mars travel hero: a 3D Redline planet swells in front of a giant white MARS word, swings aside to light up the Tharsis territory with four landing sites and a cropped photo card, then dives into the planet, whites out in a dust cloud and lands on a canyon with a working booking bar.",
     "category": "Agency & Portfolio",
@@ -860,6 +867,7 @@
   {
     "id": "distill-comparison-hero",
     "title": "Distill",
+    "previewImage": "/assets/template-previews/distill-comparison-hero.png",
     "previewVideo": "/assets/template-previews/Distill.webm",
     "description": "Distill - full-viewport AI-readability comparison hero: a drifting conveyor of six Kessler mini-site cards turns into HTML at a glowing orange scanner while a 2D canvas pixel dissolve and a live token-reduction counter explain what agents receive.",
     "category": "SaaS & AI",
@@ -897,6 +905,7 @@
   {
     "id": "seaRing",
     "title": "seaRing",
+    "previewImage": "/assets/template-previews/seaRing.png",
     "previewVideo": "/assets/template-previews/seaRing.webm",
     "description": "seaRing - single-file Noa Ellsworth portfolio with Home and Build views, a 3D cylindrical ring of 16 video cards over a sunlit turquoise sea, pointer parallax, floating petals and mist, sentence-hover preview cards, and an interactive project brief builder.",
     "category": "Agency & Portfolio",
@@ -934,6 +943,7 @@
   {
     "id": "halo-arch-hero",
     "title": "Halo Arch Hero",
+    "previewImage": "/assets/template-previews/halo-arch-hero.png",
     "previewVideo": "/assets/template-previews/Halo Arch Hero.webm",
     "description": "Halo Arch Hero - a full-viewport React and Three.js portfolio intro where 40 cards fly into a half-tunnel arch, a sunset sky is revealed, the arch opens into a wide drifting arc, and the headline, nav and stat counters frame themselves around it.",
     "category": "Agency & Portfolio",
