@@ -320,6 +320,11 @@ export const PixelDrift = (props: PixelDriftProps) => {
         const onLeave = () => {
             pointerRef.current.x = -99999; pointerRef.current.y = -99999; pointerRef.current.active = false;
             prevMx = -99999; prevMy = -99999;
+            mouseSpeed = 0;
+            smoothX = -99999;
+            smoothY = -99999;
+            repX.fill(0);
+            repY.fill(0);
         };
         canvas.addEventListener('pointermove', onMove);
         canvas.addEventListener('pointerleave', onLeave);
