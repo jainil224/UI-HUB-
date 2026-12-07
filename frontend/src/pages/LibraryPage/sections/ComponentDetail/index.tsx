@@ -2335,8 +2335,8 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                             {(() => {
                                 const isSelfScrolling = item.category === 'text-scroll' || item.isFullBleed;
                                 const isCanvasLike = ['interactive-background', 'particles-background', 'background', '3d', 'space', 'cursor'].includes(item.category);
-                                const isEdgeToEdge = isSelfScrolling || isCanvasLike || ['navbar', 'section', 'hero'].includes(item.category);
-                                const needsPadding = !isEdgeToEdge && !item.isFullBleed && ['button', 'text', 'effect', 'image-interaction', 'loader', 'form'].includes(item.category);
+                                const isEdgeToEdge = isSelfScrolling || isCanvasLike || ['button', 'text', 'effect', 'image-interaction', 'loader', 'navbar', 'section', 'hero'].includes(item.category);
+                                const needsPadding = !isEdgeToEdge && !item.isFullBleed && item.category === 'form';
                                 return (
                                     <div
                                         className={

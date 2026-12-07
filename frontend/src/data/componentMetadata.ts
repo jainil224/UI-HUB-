@@ -1415,6 +1415,22 @@ export const COMPONENT_CONFIG: Record<string, ComponentConfig> = {
             requirements: ["WebGL1 fragment shader (SDF metaballs)", "Canvas 2D overlay", "requestAnimationFrame loop", "Verlet strand simulation with relaxation", "ResizeObserver", "pointer and keyboard event handling", "prefers-reduced-motion support", "devicePixelRatio cap of 2", "adaptive GL buffer downscale on slow frames", "WebGL failure fallback pill"]
         }
     },
+    "realism-button": {
+        props: [
+            { name: "label", type: "string", default: '"Realism"', description: "Text displayed inside the button." },
+            { name: "className", type: "string", default: '""', description: "Additional classes for the root button." },
+            { name: "type", type: '"button" | "submit" | "reset"', default: '"button"', description: "Native button type." },
+            { name: "...buttonProps", type: "React.ButtonHTMLAttributes<HTMLButtonElement>", default: "-", description: "All standard button props/events are forwarded." }
+        ],
+        vibeMeta: {
+            behavior: "A tactile dark-glass button with radial highlight, cyan blob glow, and layered inner panel.",
+            states: { from: "Idle", to: "Hover/active via native button states" },
+            cssProperties: ["radial-gradient", "box-shadow", "border-radius", "pseudo-elements"],
+            description: "Premium realism-style button using scoped CSS classes and layered gradients for depth.",
+            libraries: ["react"],
+            requirements: ["Include RealismButton.css alongside the component"]
+        }
+    },
     "spider-button": {
         props: [
             { name: "background", type: "string", default: '"#000000"', description: "Stage background behind the pill; also decides whether the GL drop-shadow is drawn." },

@@ -100,6 +100,7 @@ const OceanSwell = React.lazy(() => import('../components/ui/OceanSwell'));
 const FrostGlassMelt = React.lazy(() => import('../components/ui/FrostGlassMelt'));
 const StarBurst = React.lazy(() => import('../components/ui/StarBurst'));
 const VenomButton = React.lazy(() => import('../components/ui/VenomButton'));
+const RealismButton = React.lazy(() => import('../components/ui/RealismButton'));
 const SpiderButton = React.lazy(() => import('../components/ui/SpiderButton'));
 const Earth = React.lazy(() => import('../components/ui/Earth'));
 const SvgParticle = React.lazy(() => import('../components/ui/SvgParticle'));
@@ -2755,6 +2756,7 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     '3d-scroll-animation': Scroll3DAnimation,
     '3d-slider': ThreeDSlider,
     '3d-rubiks-cube': RubiksCube,
+    'realism-button': RealismButton,
     'heart-cursor': HeartCursor,
     'lizard-cursor': LizardCursor,
     'venom-cursor': VenomCursor,
@@ -15795,6 +15797,32 @@ Live Link: https://ai.studio/apps/e15c9ca4-119e-4483-a2a9-14b15669f991`,
         ),
         code: `import SpiderButton from '@/components/ui/SpiderButton';\n\nexport default function Demo() {\n  return (\n    <div className="w-full h-[520px] flex items-center justify-center bg-black rounded-3xl">\n      <SpiderButton label="let’s collaborate" autoplay />\n    </div>\n  );\n}`,
         vibePrompt: "Create a 'Spider Button' component in React + TypeScript (no animation libraries) that renders a pill <button> on a WebGL1 canvas plus a Canvas 2D overlay, both driven by one rAF loop with all live state in refs. The WebGL layer is a single fragment shader evaluating a signed-distance field for the rounded pill, converting it to a height field (z = sqrt(max(1e-3, s * (2B - s)))) so normals come from finite differences, then shading it as lacquered suit material: a procedural environment map (rim band, top sheen, two side reflections) scaled by fresnel, two sharp specular glints and an offset soft drop shadow that is suppressed on dark backgrounds. Up to 7 main strands are 12-point Verlet chains rooted on the pill perimeter and tip-pinned to eight grip points on a drawn glove (or an arrow, or the OS cursor), solved with 14 distance-relaxation iterations plus 2 smoothing passes, cycling idle -> seek -> grow -> hold -> snap with gravity 65 and separate damping/snapDamping. A Canvas 2D layer paints the pill's cobweb border (two inset thread rings plus four procedural cobwebs, one draped), radiating sense lines that flicker toward the pointer, the strand web with cross-links, a per-grip webbing splat that creeps over the caught hand, and the hand itself with its cuff and seam lines. When autoplay is on and the pointer is away, a Catmull-Rom ghost hand tours the stage. Props: background, suitColor, webColor, cobwebs, textColor, font, label, size, strands, reach, cursor, autoplay, onClick, advanced (28 nested tuning keys), style. Respects prefers-reduced-motion, caps devicePixelRatio at 2, and falls back to a red gradient pill when WebGL is unavailable.",
+    },
+
+    // ---- Realism Button ------------------------------------------------
+    {
+        id: "realism-button",
+        title: "Realism Button",
+        category: "button",
+        addedAt: "2026-10-12",
+        newBadgeDays: 120,
+        isPremium: false,
+        description: "A tactile dark-glass button with soft radial highlights, a cyan inner blob glow, and a premium realism depth effect.",
+        preview: () => (
+            <div className="w-full h-full flex items-center justify-center overflow-hidden bg-[#0b0d10]">
+                <RealismButton label="Realism" />
+            </div>
+        ),
+        code: `import RealismButton from '@/components/ui/RealismButton';
+
+export default function Demo() {
+  return (
+    <div className="w-full h-[240px] flex items-center justify-center bg-[#0b0d10] rounded-3xl">
+      <RealismButton label="Realism" />
+    </div>
+  );
+}`,
+        vibePrompt: "Create a Realism Button with a dark radial-glass surface, subtle top-right highlight, cyan bottom-left blob glow, and layered inner panel. Keep the exact visual style and hover-ready structure; use scoped class names to avoid collisions.",
     },
 
     // ---- Earth ---------------------------------------------------------
