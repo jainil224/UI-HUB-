@@ -2738,6 +2738,424 @@ private fun TabGlyph(index: Int, tint: Color) {
 }
 `;
 
+export const EVERYDAY_DOCK_RN = `/**
+ * Everyday Dock - Expo React Native port.
+ *
+ * A five-slot graphite dock: one white hairline slides under the selected
+ * slot while a soft white bloom lifts above each icon and dims with distance
+ * from the selection. The web component is the visual contract; this port
+ * keeps the same geometry (48pt targets, 16pt gap, 8pt side padding, 2pt
+ * hairline, 96pt bloom) and the same 400ms slide.
+ *
+ * Icons are drawn with react-native-svg so the bar has no icon-font or
+ * vector-icons dependency. Reduce-motion snaps the hairline and the blooms.
+ */
+import React, { useEffect, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  Easing,
+  Pressable,
+  StyleProp,
+  StyleSheet,
+  View,
+  ViewStyle,
+} from 'react-native';
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg';
+
+export interface EverydayItem {
+  label: string;
+  glyph: 'home' | 'bookmark' | 'add' | 'user' | 'settings';
+}
+
+export const EVERYDAY_ITEMS: EverydayItem[] = [
+  { label: 'Home', glyph: 'home' },
+  { label: 'Saved', glyph: 'bookmark' },
+  { label: 'Create', glyph: 'add' },
+  { label: 'You', glyph: 'user' },
+  { label: 'Settings', glyph: 'settings' },
+];
+
+const GLYPHS: Record<EverydayItem['glyph'], string> = {
+  home: 'M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z',
+  bookmark: 'M6 3h12a1 1 0 0 1 1 1v17l-7-4.5L5 21V4a1 1 0 0 1 1-1z',
+  add: 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 8v8M8 12h8',
+  user: 'M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21c0-4 3.6-6 8-6s8 2 8 6',
+  settings:
+    'M12 15.5a3.5 3.5 0 1 0 0-7 3.5 3.5 0 0 0 0 7zM12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1',
+};
+
+interface GlyphProps {
+  glyph: EverydayItem['glyph'];
+  color: string;
+  weight: number;
+  size: number;
+}
+
+const Glyph = ({ glyph, color, weight, size }: GlyphProps) => (
+  <Svg width={size} height={size} viewBox="0 0 24 24" fill="none">
+    <Path
+      d={GLYPHS[glyph]}
+      stroke={color}
+      strokeWidth={weight}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+    />
+  </Svg>
+);
+
+export interface EverydayDockProps {
+  items?: EverydayItem[];
+  value?: number;
+  defaultValue?: number;
+  onChange?: (index: number) => void;
+  itemSize?: number;
+  gap?: number;
+  style?: StyleProp<ViewStyle>;
+}
+
+export default function EverydayDock({
+  items = EVERYDAY_ITEMS,
+  value,
+  defaultValue = 0,
+  onChange,
+  itemSize = 48,
+  gap = 16,
+  style,
+}: EverydayDockProps) {
+  const [internal, setInternal] = useState(defaultValue);
+  const selected = value ?? internal;
+  const last = Math.max(0, items.length - 1);
+  const index = Math.max(0, Math.min(selected, last));
+
+  const slide = useRef(new Animated.Value(index)).current;
+  const blooms = useRef(items.map(() => new Animated.Value(0))).current;
+  const [reduceMotion, setReduceMotion] = useState(false);
+
+  useEffect(() => {
+    let mounted = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((enabled) => {
+      if (mounted) setReduceMotion(enabled);
+    });
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', setReduceMotion);
+    return () => {
+      mounted = false;
+      sub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    const pitch = itemSize + gap;
+    const animations = [
+      Animated.timing(slide, {
+        toValue: index * pitch + gap,
+        duration: reduceMotion ? 0 : 400,
+        easing: Easing.bezier(0.4, 0, 0.2, 1),
+        useNativeDriver: false,
+      }),
+      ...blooms.map((bloom, slot) =>
+        Animated.timing(bloom, {
+          toValue: slot === index ? 1 : Math.max(0, 1 - Math.abs(index - slot) * 0.6),
+          duration: reduceMotion ? 0 : 400,
+          delay: slot === index && !reduceMotion ? 100 : 0,
+          easing: Easing.bezier(0.4, 0, 0.2, 1),
+          useNativeDriver: true,
+        })
+      ),
+    ];
+    Animated.parallel(animations).start();
+  }, [index, itemSize, gap, reduceMotion, slide, blooms]);
+
+  const select = (next: number) => {
+    if (value === undefined) setInternal(next);
+    onChange?.(next);
+  };
+
+  return (
+    <View style={[styles.plate, style]}>
+      <Animated.View
+        pointerEvents="none"
+        style={[styles.indicator, { width: itemSize, left: slide }]}
+      />
+      <View style={styles.row} accessibilityRole="tablist">
+        {items.map((item, slot) => {
+          const active = slot === index;
+          return (
+            <Pressable
+              key={item.label}
+              accessibilityRole="tab"
+              accessibilityLabel={item.label}
+              accessibilityState={{ selected: active }}
+              onPress={() => select(slot)}
+              style={{
+                width: itemSize,
+                height: itemSize,
+                marginHorizontal: gap / 2,
+                alignItems: 'center',
+                justifyContent: 'center',
+              }}
+            >
+              <Animated.View
+                pointerEvents="none"
+                style={[
+                  styles.bloom,
+                  {
+                    width: itemSize,
+                    height: itemSize * 2,
+                    marginTop: -itemSize,
+                    marginLeft: -itemSize / 2,
+                    opacity: blooms[slot],
+                  },
+                ]}
+              >
+                <Svg width="100%" height="100%">
+                  <Defs>
+                    <LinearGradient id={'bloom-' + slot} x1="0" y1="0" x2="0" y2="1">
+                      <Stop offset="0" stopColor="#FFFFFF" stopOpacity="0.4" />
+                      <Stop offset="1" stopColor="#FFFFFF" stopOpacity="0" />
+                    </LinearGradient>
+                  </Defs>
+                  <Rect
+                    x="0"
+                    y="0"
+                    width="100%"
+                    height="100%"
+                    rx={itemSize / 2}
+                    fill={'url(#bloom-' + slot + ')'}
+                  />
+                </Svg>
+              </Animated.View>
+              <Glyph
+                glyph={item.glyph}
+                size={24}
+                weight={active ? 2.5 : 2}
+                color={active ? '#FFFFFF' : '#6B7280'}
+              />
+            </Pressable>
+          );
+        })}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  plate: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    alignSelf: 'center',
+    paddingHorizontal: 8,
+    paddingVertical: 12,
+    borderRadius: 6,
+    borderWidth: 1,
+    borderColor: 'rgba(255,255,255,0.1)',
+    backgroundColor: 'rgba(0,0,0,0.9)',
+    shadowColor: '#000',
+    shadowOpacity: 0.35,
+    shadowRadius: 12,
+    shadowOffset: { width: 0, height: 6 },
+    elevation: 8,
+    overflow: 'visible',
+  },
+  row: { flexDirection: 'row', alignItems: 'center' },
+  indicator: {
+    position: 'absolute',
+    top: -1,
+    height: 2,
+    backgroundColor: '#FFFFFF',
+  },
+  bloom: {
+    position: 'absolute',
+    top: 0,
+    left: '50%',
+  },
+});
+`;
+
+export const EVERYDAY_DOCK_KT = `package com.uihub.mobile
+
+import android.provider.Settings
+
+/**
+ * Everyday Dock - Jetpack Compose port.
+ *
+ * Same contract as the web component: five 48.dp targets with a 16.dp gap,
+ * a 2.dp white hairline that slides under the selected slot, and a soft white
+ * bloom above each icon whose alpha falls by 40% per slot of distance from the
+ * selection. The hairline and the blooms animate with one 400ms tween, and
+ * reduce-motion (ANIMATOR_DURATION_SCALE = 0) snaps them.
+ */
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.tween
+import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.AddCircle
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+data class EverydayItem(val label: String, val icon: ImageVector)
+
+val EverydayItems = listOf(
+    EverydayItem("Home", Icons.Filled.Home),
+    EverydayItem("Saved", Icons.Filled.Bookmark),
+    EverydayItem("Create", Icons.Filled.AddCircle),
+    EverydayItem("You", Icons.Filled.Person),
+    EverydayItem("Settings", Icons.Filled.Settings),
+)
+
+@Composable
+fun EverydayDock(
+    items: List<EverydayItem> = EverydayItems,
+    value: Int? = null,
+    defaultValue: Int = 0,
+    onChange: ((Int) -> Unit)? = null,
+    itemSize: Dp = 48.dp,
+    gap: Dp = 16.dp,
+    modifier: Modifier = Modifier,
+) {
+    var internal by remember { mutableIntStateOf(defaultValue) }
+    val selected = value ?: internal
+    val index = selected.coerceIn(0, (items.size - 1).coerceAtLeast(0))
+    val context = LocalContext.current
+    val reduceMotion = remember {
+        Settings.Global.getFloat(
+            context.contentResolver,
+            Settings.Global.ANIMATOR_DURATION_SCALE,
+            1f,
+        ) == 0f
+    }
+
+    val pitch = itemSize + gap
+    val indicatorLeft by animateDpAsState(
+        targetValue = pitch * index + gap,
+        animationSpec = tween(durationMillis = if (reduceMotion) 0 else 400),
+        label = "indicator",
+    )
+
+    Box(
+        modifier = modifier
+            .clip(RoundedCornerShape(6.dp))
+            .background(Color(0xE6000000))
+            .border(1.dp, Color(0x1AFFFFFF), RoundedCornerShape(6.dp))
+            .padding(horizontal = 8.dp, vertical = 12.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .offset(x = indicatorLeft, y = (-1).dp)
+                .width(itemSize)
+                .height(2.dp)
+                .background(Color.White)
+        )
+
+        Row(
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically,
+            modifier = Modifier.semantics { role = Role.Tab }
+        ) {
+            items.forEachIndexed { slot, item ->
+                val active = slot == index
+                val distance = kotlin.math.abs(index - slot)
+                val bloomTarget = if (active) 1f else (1f - distance * 0.6f).coerceAtLeast(0f)
+                val bloom by animateFloatAsState(
+                    targetValue = bloomTarget,
+                    animationSpec = tween(durationMillis = if (reduceMotion) 0 else 400),
+                    label = "bloom",
+                )
+
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .padding(horizontal = gap / 2)
+                        .size(itemSize)
+                        .clickable(
+                            interactionSource = remember { MutableInteractionSource() },
+                            indication = null,
+                            onClick = {
+                                if (value == null) internal = slot
+                                onChange?.invoke(slot)
+                            }
+                        )
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .offset(y = (-itemSize).div(2))
+                            .size(itemSize, itemSize * 2)
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    listOf(Color(0x66FFFFFF), Color.Transparent)
+                                ),
+                                shape = RoundedCornerShape(percent = 50)
+                            )
+                            .then(Modifier)
+                    ) {}
+                    Icon(
+                        imageVector = item.icon,
+                        contentDescription = item.label,
+                        tint = if (active) Color.White else Color(0xFF6B7280),
+                        modifier = Modifier.size(24.dp)
+                    )
+                }
+            }
+        }
+    }
+}
+`;
+
+export const EVERYDAY_DOCK_USAGE = `import React, { useState } from 'react';
+import { SafeAreaView } from 'react-native';
+import EverydayDock, { EVERYDAY_ITEMS } from './EverydayDock';
+
+export default function App() {
+  const [tab, setTab] = useState(0);
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#0B0B0C', justifyContent: 'flex-end' }}>
+      <EverydayDock
+        items={EVERYDAY_ITEMS}
+        value={tab}
+        onChange={setTab}
+        itemSize={48}
+        gap={16}
+        style={{ marginHorizontal: 12, marginBottom: 16 }}
+      />
+    </SafeAreaView>
+  );
+}
+`;
+
 export const APPLE_LIQUID_GLASS_TAB_BAR_USAGE = `import React, { useState } from 'react';
 import { SafeAreaView } from 'react-native';
 import AppleLiquidGlassTabBar, { GLASS_TABS } from './AppleLiquidGlassTabBar';

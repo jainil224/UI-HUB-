@@ -2,6 +2,7 @@ import React from 'react';
 import { MoneaOnboardingPreview } from '../components/mobile/MoneaOnboardingPreview';
 import { MeniscusTabBarMobilePreview } from '../components/mobile/MeniscusTabBarMobilePreview';
 import { AppleLiquidGlassTabBarMobilePreview } from '../components/mobile/AppleLiquidGlassTabBarMobilePreview';
+import { EverydayDockMobilePreview } from '../components/mobile/EverydayDockMobilePreview';
 import {
     APPLE_LIQUID_GLASS_TAB_BAR_KT,
     APPLE_LIQUID_GLASS_TAB_BAR_RN,
@@ -9,6 +10,9 @@ import {
     MENISCUS_TAB_BAR_KT,
     MENISCUS_TAB_BAR_RN,
     MENISCUS_TAB_BAR_USAGE,
+    EVERYDAY_DOCK_KT,
+    EVERYDAY_DOCK_RN,
+    EVERYDAY_DOCK_USAGE,
     MONEA_ONBOARDING_KT,
     MONEA_ONBOARDING_RN,
     MONEA_ONBOARDING_USAGE,
@@ -66,6 +70,12 @@ export interface MobileComponentItem {
     title: string;
     category: MobileCategory;
     description: string;
+    /**
+     * Product name the AI prompts write into the generated app. Each entry owns
+     * its own; the manifest falls back to a neutral 'App', never to another
+     * component's brand.
+     */
+    brand?: string;
     fileName: string;
     dependencies?: string[];
     /** Production sources. Every entry is rendered in the source panel tabs. */
@@ -178,6 +188,7 @@ export const mobileComponentList: MobileComponentItem[] = [
         category: 'Login Pages',
         description:
             'A fintech onboarding-to-login screen with drifting gradient fields, a two-step flow (intro then final CTA), a sheen-swept primary button, and a deep-black scrim that keeps the headline readable. Ships as an Expo React Native screen and a Jetpack Compose parity file.',
+        brand: 'Monea',
         fileName: 'MoneaOnboarding.tsx',
         dependencies: [
             'expo-linear-gradient',
@@ -295,6 +306,7 @@ export const mobileComponentList: MobileComponentItem[] = [
         category: 'Navigation',
         description:
             'A liquid bottom tab bar: the selected tab is a bead and the bar\'s top edge dips beneath it through one parametric socket cut into a single SVG path. The surface leans into the direction of travel, stretches with speed, and settles on one critically damped spring. Tapping, swiping, or dragging the bead all drive the same liquid surface.',
+        brand: 'Meniscus',
         fileName: 'MeniscusTabBar.tsx',
         dependencies: ['expo-linear-gradient', 'react-native-svg'],
         codeVariants: [
@@ -412,6 +424,7 @@ export const mobileComponentList: MobileComponentItem[] = [
         category: 'Navigation',
         description:
             'An Apple-style liquid glass navigation: three icons sit on a black pill and one glass lens springs between them, refracting the grey wash behind it while the tab row re-balances so the lens always lands under its own label. The lens spans 0.39 of the plate and stands 0.4 plate-heights proud, with fresnel slivers on the trailing and leading edges.',
+        brand: 'App',
         fileName: 'AppleLiquidGlassTabBar.tsx',
         dependencies: ['expo-linear-gradient', 'react-native-svg'],
         codeVariants: [
@@ -521,5 +534,119 @@ export const mobileComponentList: MobileComponentItem[] = [
         },
         preview: () => React.createElement(AppleLiquidGlassTabBarMobilePreview),
         playPreview: () => React.createElement(AppleLiquidGlassTabBarMobilePreview, { showHomeIndicator: false }),
+    },
+    {
+        id: 'everyday-dock',
+        title: 'Everyday Dock',
+        category: 'Navigation',
+        description:
+            'The dock for a day-in-the-life app: Today, Saved, Create, You, Settings. One white hairline slides under the selected slot while a soft spotlight lifts above each icon and dims by 40% per slot of distance - 48px targets, a 16px gap and a 400ms slide, with the bloom arriving a beat late so the eye follows the hairline first.',
+        brand: 'Everyday',
+        fileName: 'EverydayDock.tsx',
+        dependencies: ['react-native-svg'],
+        codeVariants: [
+            {
+                language: 'react-native',
+                label: 'React Native (TSX)',
+                fileName: 'EverydayDock.tsx',
+                code: EVERYDAY_DOCK_RN,
+            },
+            {
+                language: 'kotlin',
+                label: 'Kotlin (Compose)',
+                fileName: 'EverydayDock.kt',
+                code: EVERYDAY_DOCK_KT,
+            },
+        ],
+        usageCode: EVERYDAY_DOCK_USAGE,
+        previewMode: 'full',
+        promptMeta: {
+            designTokens: [
+                { label: 'Plate', value: '#0A0A0A at 90% alpha, radius 6, 1px rgba(255,255,255,0.10) border' },
+                { label: 'Plate padding', value: '12 vertical / 8 horizontal' },
+                { label: 'Slot pitch', value: '64 (48px target + 16px gap, 8px of gap on each side)' },
+                { label: 'Hairline', value: '2px #FFFFFF, radius 0, sits 1px above the plate edge' },
+                { label: 'Hairline offset', value: 'left = index x 64 + 16' },
+                { label: 'Bloom', value: '48 x 96, linear white 40% -> transparent, blur 16, centred on the slot top edge' },
+                { label: 'Bloom falloff', value: 'opacity = 1 on the active slot, otherwise max(0, 1 - distance x 0.6)' },
+                { label: 'Icon', value: '24px, stroke 2.5 active / 2 idle' },
+                { label: 'Icon colours', value: 'active #FFFFFF, idle #6B7280, hover #D1D5DB' },
+                { label: 'Motion', value: 'hairline 400ms cubic-bezier(0.4, 0, 0.2, 1); bloom 400ms with a 100ms delay on arrival' },
+            ],
+            behaviors: [
+                'Pressing a slot slides the hairline from its current position to that slot in 400ms and marks the slot selected.',
+                'The active slot shows a white spotlight bloom at full opacity; neighbours fade by 40% per slot of distance and reach zero two slots away.',
+                'The bloom on the slot that just became active is delayed 100ms, so the hairline lands first and the light follows.',
+                'The active icon switches to #FFFFFF at stroke 2.5 while idle icons stay #6B7280 at stroke 2 and lighten to #D1D5DB on hover.',
+                'Every slot is a 48px square target with an 8px margin on each side, so the touch area never drops below the 44px minimum.',
+                'The plate is a translucent graphite bar: it reads as a floating surface over the screen content without any colour accent.',
+                'Reduce-motion removes the slide and the bloom transition, so the hairline and the light snap to the new slot.',
+            ],
+            props: [
+                { name: 'items', type: 'EverydayItem[]', defaultValue: 'the five reference slots', description: 'Slots left to right, each an icon component plus an accessible label.' },
+                { name: 'value', type: 'number', defaultValue: 'undefined', description: 'Controlled selected index. Leave it out to let the dock own the selection.' },
+                { name: 'defaultValue', type: 'number', defaultValue: '0', description: 'Initial index when uncontrolled.' },
+                { name: 'onChange', type: '(index: number) => void', defaultValue: 'undefined', description: 'Fired with the new index after a press.' },
+                { name: 'itemSize', type: 'number', defaultValue: '48', description: 'Square target in points; the pitch is itemSize + gap.' },
+                { name: 'gap', type: 'number', defaultValue: '16', description: 'Space between two targets, split as 8 on each side.' },
+                { name: 'ariaLabel', type: 'string', defaultValue: '"Sections"', description: 'Accessible label on the navigation and its tab list.' },
+            ],
+            knownGotchas: [
+                'The hairline offset is index x (itemSize + gap) + gap, not index x pitch: the 8px of the leading gap is part of the plate padding, and dropping it shifts every slot 8px left.',
+                'The bloom is a blurred gradient, not a glow filter: keep the 16px blur and the 48 x 96 box, or it reads as a hard white box above the icon.',
+                'Do not clip the plate: the bloom starts 48px above the bar, so the container needs a top gutter (the phone preview reserves 40px).',
+                'Keep the 48px target even when the bar is scaled down; scale the whole plate with a transform instead of shrinking the targets, or taps fall under the 44px minimum.',
+                'Only the active slot gets the 100ms bloom delay; delaying the neighbours makes the falloff read as a stutter.',
+                'The dock is monochrome by design. Adding an accent colour per tab breaks the single-hairline read that makes the spotlight legible.',
+            ],
+            stateMachine: [
+                'Selection is one index across five slots. Passing value makes the dock controlled; leaving value out seeds internal state from defaultValue (0).',
+                'The index is clamped to 0 .. items.length - 1 on every render, so a stale controlled value can never point past the last slot.',
+                'Pressing a slot sets the index, reports it through onChange, slides the hairline and re-weights every bloom around the new index.',
+                'Pressing the already-selected slot keeps the index, fires onChange again and leaves the hairline where it is.',
+                'Reduce-motion sets the hairline to the target with no interpolation and shows the new bloom immediately.',
+            ],
+            accessibility: [
+                'The plate is a navigation landmark labelled by ariaLabel, and the slot row is a tablist with the same label.',
+                'Each slot is a tab with aria-selected reflecting the current index, so screen readers announce the active section.',
+                'Every slot keeps a 48px square target and a 2px focus-visible ring at 70% white for keyboard users.',
+                'Icons are decorative; the accessible name comes from the item label, never from the glyph.',
+                'Selection also changes icon weight and the hairline position, so the state is not conveyed by colour alone.',
+            ],
+            webRecreation: [
+                'Render a single black/90 plate with backdrop blur, a 1px white/10 border, radius 6 and 12/8 padding.',
+                'Draw one absolutely positioned 2px white hairline at the top edge and move its left offset with a 400ms cubic-bezier(0.4, 0, 0.2, 1) transition.',
+                'Give every slot a blurred white gradient bloom above the icon and drive its opacity from the distance to the selected index.',
+                'Keep the dock monochrome: white icons for the active slot, gray-500 for idle, gray-300 on hover, with stroke 2.5 versus 2.',
+                'Add a focus-visible ring per slot and remove both transitions under prefers-reduced-motion.',
+            ],
+            webBuild: [
+                'Create a EverydayDock component that takes items, value, defaultValue, onChange, itemSize and gap.',
+                'Derive the hairline offset from index x (itemSize + gap) + gap so padding changes cannot skew the indicator.',
+                'Render the bloom inside each slot, behind the icon, and compute opacity as max(0, 1 - distance x 0.6) off the selected index.',
+                'Wire keyboard focus to the slot buttons and expose the tablist and tab roles with aria-selected.',
+            ],
+            webNotes: [
+                'Keep the geometry in props rather than in the markup: the reference hardcoded 64px in an inline style, which breaks the moment the target size changes.',
+                'Use the plate as the positioning context for the hairline, and keep the hairline outside the slot row so transitions never fight layout.',
+                'The bloom must sit above the plate edge; reserve a top gutter in the surrounding layout instead of clipping with overflow-hidden.',
+                'Remove the demo global html/body reset from the original file: a library component must never style the document.',
+                'Inline transitions cannot be reached by a media query: give the hairline, the bloom and the icon one data attribute and carry a single scoped stylesheet that zeroes their transition under prefers-reduced-motion.',
+            ],
+            webAcceptance: [
+                'At 390 x 844 the plate, the hairline and the icons match the reference within a few pixels.',
+                'Pressing each of the five slots slides the hairline under it and the spotlight follows with the 40% falloff.',
+                'No console errors, no horizontal overflow, and reduced motion snaps instead of sliding.',
+            ],
+            acceptanceCriteria: [
+                'Pressing each slot moves the hairline to index x 64 + 16 and fires onChange with that index.',
+                'The active slot shows a full-opacity bloom, its neighbours 40% and 20%, and the two end slots 0 at distance 2.',
+                'The active icon is white at stroke 2.5 and idle icons are gray at stroke 2.',
+                'Reduce-motion lands the hairline on the new slot in the same frame as the press.',
+            ],
+            hostCallbacks: ['items', 'value', 'defaultValue', 'onChange'],
+        },
+        preview: () => React.createElement(EverydayDockMobilePreview),
+        playPreview: () => React.createElement(EverydayDockMobilePreview, { showHomeIndicator: false }),
     },
 ];

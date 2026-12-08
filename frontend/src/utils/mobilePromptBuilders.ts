@@ -122,7 +122,8 @@ export function toMobilePromptManifest(component: MobilePromptSource): MobilePro
         title: component.title,
         category: component.category,
         description: component.description,
-        brand: component.brand ?? 'Monea',
+        // Never inherit another component's brand: an entry without one reads as a generic app.
+        brand: component.brand ?? 'App',
         reactNativeFileName: reactNative.fileName,
         reactNativeCode: reactNative.code,
         kotlinFileName: kotlin.fileName,
@@ -155,7 +156,7 @@ export interface MobileAiToolMeta {
 
 /** Display order for the AI prompt menu. Advance is the universal fallback. */
 export const MOBILE_AI_TOOLS: MobileAiToolMeta[] = [
-    { key: 'advance', name: 'Advance', sublabel: 'UNIVERSAL', tagline: 'One prompt that works in any agent' },
+    { key: 'advance', name: 'Advance', sublabel: 'UNIVERSAL', tagline: 'One prompt that works in any agent', logo: '/logo.svg' },
     { key: 'antigravity', name: 'Antigravity', sublabel: 'VIBE ENGINE', tagline: 'Plan-first agentic IDE', logo: '/logos/antigravity-color.svg' },
     { key: 'claude', name: 'Claude Code', sublabel: 'INTELLIGENT MODEL', tagline: 'Structured deconstruction', logo: '/logos/claude-color.svg' },
     { key: 'cursor', name: 'Cursor', sublabel: 'SMART IDE', tagline: 'Context-aware Composer', logo: '/logos/cursor.svg' },
