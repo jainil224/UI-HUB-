@@ -2407,6 +2407,9 @@ style={item.category === 'footer' || isFullscreen || isEdgeToEdge ? undefined : 
                             </Reveal>
                         )}
                         </SectionParallax>
+
+                        {/* Related components sit below the preview, never inside the prompt view */}
+                        <RelatedComponents item={item} />
                     </motion.div>
                 ) : tab === 'code' && codeTabLocked ? (
                     <motion.div
@@ -2546,8 +2549,6 @@ style={item.category === 'footer' || isFullscreen || isEdgeToEdge ? undefined : 
                     </motion.div>
                 ) : (
                     <>
-                        {/* Related components first (below preview), then prompts */}
-                        <RelatedComponents item={item} />
                         <VibeSystemSection
                             item={item}
                             user={user}
