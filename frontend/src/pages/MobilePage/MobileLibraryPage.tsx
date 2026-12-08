@@ -100,7 +100,7 @@ const MobileLibraryPage = () => {
     const SidebarContent = () => (
         <div className="space-y-6">
             <div>
-                <p className="px-3 text-[11px] font-semibold tracking-wide text-neutral-500">
+                <p className="px-3 text-[10px] font-black uppercase tracking-wider text-brand-yellow">
                     Get Started
                 </p>
                 <ul className="mt-2 space-y-0.5">
@@ -111,10 +111,10 @@ const MobileLibraryPage = () => {
                                 <button
                                     type="button"
                                     onClick={() => selectItem(sec.id)}
-                                    className={`w-full rounded-lg px-3 py-1.5 text-left text-[13px] font-medium transition-colors cursor-pointer ${
+                                    className={`w-full rounded-md border-2 px-2.5 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${
                                         isActive
-                                            ? 'bg-white/[0.08] font-semibold text-white'
-                                            : 'text-neutral-400 hover:bg-white/[0.04] hover:text-neutral-200'
+                                            ? 'border-white bg-brand-blue text-white shadow-[3px_3px_0px_0px_#000000] translate-x-1'
+                                            : 'border-transparent text-neutral-400 hover:translate-x-1 hover:bg-neutral-800/70 hover:text-white'
                                     }`}
                                 >
                                     {sec.title}
@@ -126,7 +126,7 @@ const MobileLibraryPage = () => {
             </div>            {groupedComponents.length > 0 ? (
                 groupedComponents.map((group) => (
                     <div key={group.category}>
-                        <p className="px-3 text-[11px] font-semibold tracking-wide text-neutral-500">
+                        <p className="px-3 text-[10px] font-black uppercase tracking-wider text-brand-yellow">
                             {group.category}
                         </p>
                         <ul className="mt-2 space-y-0.5">
@@ -137,10 +137,10 @@ const MobileLibraryPage = () => {
                                         <button
                                             type="button"
                                             onClick={() => selectItem(item.id)}
-                                            className={`w-full rounded-lg px-3 py-1.5 text-left text-[13px] font-medium transition-colors cursor-pointer ${
+                                            className={`w-full rounded-md border-2 px-2.5 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${
                                                 isActive
-                                                    ? 'bg-white/[0.08] font-semibold text-white'
-                                                    : 'text-neutral-400 hover:bg-white/[0.04] hover:text-neutral-200'
+                                                    ? 'border-white bg-brand-blue text-white shadow-[3px_3px_0px_0px_#000000] translate-x-1'
+                                                    : 'border-transparent text-neutral-400 hover:translate-x-1 hover:bg-neutral-800/70 hover:text-white'
                                             }`}
                                         >
                                             {item.title}
@@ -153,12 +153,12 @@ const MobileLibraryPage = () => {
                 ))
             ) : (
                 <div>
-                    <p className="px-3 text-[11px] font-semibold tracking-wide text-neutral-500">
+                    <p className="px-3 text-[10px] font-black uppercase tracking-wider text-brand-yellow">
                         Components
                     </p>
-                    <div className="mt-2 rounded-lg border border-dashed border-white/10 bg-white/[0.02] px-3 py-3 text-[12px] leading-relaxed text-neutral-500">
+                    <div className="mt-2 rounded-lg border border-dashed border-neutral-800 bg-brand-surface px-3 py-3 font-mono text-[11px] leading-relaxed text-neutral-500">
                         No mobile components added yet. Components added to{' '}
-                        <code className="text-neutral-300">mobileComponentsData.ts</code> will appear here.
+                        <code className="text-brand-blue">mobileComponentsData.ts</code> will appear here.
                     </div>
                 </div>
             )}
@@ -166,17 +166,17 @@ const MobileLibraryPage = () => {
     );
 
     return (
-        <div className="min-h-screen bg-[#08090D] text-white pt-[58px]">
+        <div className="min-h-screen bg-brand-bg text-white pt-[58px]">
             {/* Mobile/Tablet Drawer Bar */}
-            <div className="flex items-center justify-between border-b border-white/[0.07] bg-[#0A0B10] px-4 py-2.5 lg:hidden">
-                <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-neutral-300">
-                    <Smartphone size={14} className="text-[#3D5CFF]" />
+            <div className="flex items-center justify-between border-b-2 border-white/[0.08] bg-black px-4 py-2.5 lg:hidden">
+                <div className="flex items-center gap-2 font-mono text-[10px] font-black uppercase tracking-widest text-neutral-300">
+                    <Smartphone size={14} className="text-brand-blue" />
                     <span>{activeComponent ? activeComponent.title : activeDoc.title}</span>
                 </div>
                 <button
                     type="button"
                     onClick={() => setSidebarOpen((v) => !v)}
-                    className="inline-flex items-center gap-1.5 rounded-lg border border-white/10 bg-white/[0.05] px-3 py-1.5 text-xs font-semibold text-white cursor-pointer"
+                    className="inline-flex items-center gap-1.5 rounded-md border-2 border-white/15 bg-brand-surface px-3 py-1.5 text-[10px] font-black uppercase tracking-wider text-white transition-colors hover:border-brand-blue cursor-pointer"
                 >
                     {sidebarOpen ? <X size={14} /> : <Menu size={14} />}
                     <span>Menu</span>
@@ -184,14 +184,14 @@ const MobileLibraryPage = () => {
             </div>
 
             {sidebarOpen && (
-                <div className="border-b border-white/10 bg-[#0B0C11] p-4 lg:hidden">
+                <div className="border-b-2 border-white/10 bg-black p-4 lg:hidden">
                     <SidebarContent />
                 </div>
             )}
 
             <div className="mx-auto flex max-w-screen-2xl flex-col lg:flex-row">
                 {/* LEFT SIDEBAR: Component & Docs List */}
-                <aside className="hidden lg:block w-64 shrink-0 border-r border-white/[0.07] px-4 py-8">
+                <aside className="hidden lg:block w-64 shrink-0 border-r-2 border-white/[0.06] px-4 py-8">
                     <div className="sticky top-[82px] max-h-[calc(100vh-100px)] overflow-y-auto pr-1">
                         <SidebarContent />
                     </div>
@@ -201,43 +201,36 @@ const MobileLibraryPage = () => {
                 <main className="min-w-0 flex-1 px-6 py-8 sm:px-10 lg:py-10">
                     {activeComponent ? (
                         <div className="mx-auto max-w-2xl">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3D5CFF]/40 bg-[#3D5CFF]/15 px-3 py-1 font-mono text-[10px] font-black uppercase tracking-widest text-[#7A9DFF]">
+                            <span className="inline-flex items-center gap-1.5 rounded-sm border border-black bg-brand-blue px-2.5 py-1 font-mono text-[9px] font-black uppercase tracking-widest text-white shadow-[2px_2px_0px_0px_#000000]">
                                 {activeComponent.category}
                             </span>
-                            <h1 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                            <h1
+                                className={
+                                    ['Meniscus Tab Bar', 'Apple Liquid Glass Tab Bar', 'Everyday Dock', 'Monea Onboarding'].includes(activeComponent.title)
+                                        ? 'mt-4 text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl'
+                                        : 'mt-4 font-heading text-3xl font-black uppercase tracking-tight text-white sm:text-4xl'
+                                }
+                                style={
+                                    ['Meniscus Tab Bar', 'Apple Liquid Glass Tab Bar', 'Everyday Dock', 'Monea Onboarding'].includes(activeComponent.title)
+                                        ? { fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }
+                                        : undefined
+                                }
+                            >
                                 {activeComponent.title}
                             </h1>
-                            <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+                            <p className="mt-3 text-sm font-medium leading-relaxed text-neutral-400">
                                 {activeComponent.description}
                             </p>
 
                             <div className="mt-10 space-y-10">
-                                {activeComponent.dependencies && activeComponent.dependencies.length > 0 && (
-                                    <div className="relative pl-10">
-                                        <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#12141C] font-mono text-xs font-bold text-white">
-                                            1
-                                        </span>
-                                        <h2 className="text-lg font-bold text-white">Install dependencies</h2>
-                                        <p className="mt-1.5 text-sm text-neutral-400">
-                                            Install the required Expo / React Native packages.
-                                        </p>
-                                        <div className="mt-4">
-                                            <MobileCodeBox
-                                                fileName="terminal"
-                                                code={`npx expo install ${activeComponent.dependencies.join(' ')}`}
-                                            />
-                                        </div>
-                                    </div>
-                                )}
-
                                 <div className="relative pl-10">
-                                    <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#12141C] font-mono text-xs font-bold text-white">
-                                        {activeComponent.dependencies && activeComponent.dependencies.length > 0 ? 2 : 1}
+                                    <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-md border-2 border-white bg-brand-blue font-mono text-[11px] font-black text-white shadow-[2px_2px_0px_0px_#000000]">
+                                        1
                                     </span>
-                                    <h2 className="text-lg font-bold text-white">Source &amp; AI prompt</h2>
+                                    <h2 className="font-heading text-lg font-black uppercase tracking-tight text-white">Source &amp; AI prompt</h2>
                                     <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
                                         Switch between React Native and Kotlin, or pick a tool under{' '}
-                                        <code className="rounded bg-white/[0.08] px-1.5 py-0.5 font-mono text-xs text-neutral-200">
+                                        <code className="rounded border border-white/10 bg-black px-1.5 py-0.5 font-mono text-[11px] text-brand-blue">
                                             AI Prompt
                                         </code>{' '}
                                         to copy an advanced, tool-specific prompt with the exact source embedded.
@@ -248,10 +241,10 @@ const MobileLibraryPage = () => {
                                 </div>
 
                                 <div className="relative pl-10">
-                                    <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#12141C] font-mono text-xs font-bold text-white">
-                                        {activeComponent.dependencies && activeComponent.dependencies.length > 0 ? 3 : 2}
+                                    <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-md border-2 border-white bg-brand-blue font-mono text-[11px] font-black text-white shadow-[2px_2px_0px_0px_#000000]">
+                                        2
                                     </span>
-                                    <h2 className="text-lg font-bold text-white">Use it</h2>
+                                    <h2 className="font-heading text-lg font-black uppercase tracking-tight text-white">Use it</h2>
                                     <div className="mt-4">
                                         <MobileCodeBox
                                             fileName="App.tsx"
@@ -262,23 +255,34 @@ const MobileLibraryPage = () => {
                             </div>
                         </div>
                     ) : (                        <div className="mx-auto max-w-2xl">
-                            <span className="inline-flex items-center gap-1.5 rounded-full border border-[#3D5CFF]/40 bg-[#3D5CFF]/15 px-3 py-1 font-mono text-[10px] font-black uppercase tracking-widest text-[#7A9DFF]">
+                            <span className="inline-flex items-center gap-1.5 rounded-sm border border-black bg-brand-blue px-2.5 py-1 font-mono text-[9px] font-black uppercase tracking-widest text-white shadow-[2px_2px_0px_0px_#000000]">
                                 {activeDoc.subtitle}
                             </span>
-                            <h1 className="mt-4 text-3xl font-black tracking-tight text-white sm:text-4xl">
+                            <h1
+                                className={
+                                    activeDoc.id === 'introduction'
+                                        ? 'mt-4 text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl'
+                                        : 'mt-4 font-heading text-3xl font-black uppercase tracking-tight text-white sm:text-4xl'
+                                }
+                                style={
+                                    activeDoc.id === 'introduction'
+                                        ? { fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }
+                                        : undefined
+                                }
+                            >
                                 {activeDoc.title}
                             </h1>
-                            <p className="mt-3 text-sm leading-relaxed text-neutral-400">
+                            <p className="mt-3 text-sm font-medium leading-relaxed text-neutral-400">
                                 {activeDoc.description}
                             </p>
 
                             <div className="mt-10 space-y-10">
                                 {activeDoc.steps.map((step) => (
                                     <div key={step.number} className="relative pl-10">
-                                        <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-full border border-white/15 bg-[#12141C] font-mono text-xs font-bold text-white">
+                                        <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-md border-2 border-white bg-brand-blue font-mono text-[11px] font-black text-white shadow-[2px_2px_0px_0px_#000000]">
                                             {step.number}
                                         </span>
-                                        <h2 className="text-lg font-bold text-white">{step.heading}</h2>
+                                        <h2 className="font-heading text-lg font-black uppercase tracking-tight text-white">{step.heading}</h2>
                                         <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
                                             {step.description}
                                         </p>

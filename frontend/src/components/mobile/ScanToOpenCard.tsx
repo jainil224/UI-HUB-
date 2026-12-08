@@ -196,8 +196,8 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
 
     const header = (
         <div className="flex items-center gap-2">
-            <QrCode size={14} className="text-[#7A9DFF]" />
-            <p className="text-[11px] font-semibold uppercase tracking-wider text-neutral-400">
+            <QrCode size={14} className="text-brand-blue" />
+            <p className="font-mono text-[9px] font-black uppercase tracking-widest text-neutral-400">
                 Open on your phone
             </p>
         </div>
@@ -205,7 +205,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
 
     if (isMobile) {
         return (
-            <div className="rounded-2xl border border-white/10 bg-[#0E1017] p-4">
+            <div className="rounded-lg border-2 border-white bg-brand-surface p-4 shadow-[4px_4px_0px_0px_#000000]">
                 {header}
                 <p className="mt-2 text-[12px] leading-relaxed text-neutral-400">
                     You are already on a phone, so there is nothing to scan. Open the component
@@ -213,7 +213,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
                 </p>
                 <a
                     href={'/mobile/' + slug + '/play'}
-                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-[#3D5CFF] px-3 text-[13px] font-bold text-white transition-colors hover:bg-[#4D6BFF]"
+                    className="mt-3 inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-md bg-brand-blue px-3 font-mono text-[11px] font-black uppercase tracking-wider text-white shadow-[2px_2px_0px_0px_#000000] transition-colors hover:bg-brand-blue-dark"
                 >
                     <ExternalLink size={14} />
                     Open full screen
@@ -223,12 +223,12 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
     }
 
     return (
-        <div className="rounded-2xl border border-white/10 bg-[#0E1017] p-4">
+        <div className="rounded-lg border-2 border-white bg-brand-surface p-4 shadow-[4px_4px_0px_0px_#000000]">
             {header}
 
             {state.status === 'checking' && (
                 <div className="mt-3 space-y-2">
-                    <div className="h-[220px] w-full animate-pulse rounded-xl bg-white/[0.04]" />
+                    <div className="h-[220px] w-full animate-pulse rounded-md bg-black/60" />
                     <p className="text-center text-[11px] text-neutral-500">
                         Checking for a phone-reachable address...
                     </p>
@@ -237,7 +237,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
 
             {state.status === 'ready' && (
                 <div className="mt-3">
-                    <div className="flex justify-center rounded-xl bg-white p-3">
+                    <div className="flex justify-center rounded-md bg-white p-3">
                         {qr ? (
                             <img
                                 src={qr}
@@ -257,7 +257,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
                         Scan with your phone camera
                     </p>
 
-                    <code className="mt-2 block select-all break-all rounded-lg border border-white/10 bg-black/40 px-2.5 py-2 font-mono text-[10.5px] leading-relaxed text-neutral-300">
+                    <code className="mt-2 block select-all break-all rounded-sm border border-neutral-800 bg-black px-2.5 py-2 font-mono text-[10.5px] leading-relaxed text-neutral-300">
                         {state.url}
                     </code>
 
@@ -269,7 +269,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
                         <button
                             type="button"
                             onClick={() => void copyLink()}
-                            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 text-[12px] font-semibold text-neutral-200 transition-colors hover:border-white/30 hover:text-white cursor-pointer"
+                            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md border-2 border-white/20 bg-black px-3 font-mono text-[10px] font-black uppercase tracking-wider text-neutral-200 transition-colors hover:border-brand-blue hover:text-white cursor-pointer"
                         >
                             {copied ? <Check size={13} className="text-emerald-400" /> : <Copy size={13} />}
                             {copied ? 'Copied' : 'Copy link'}
@@ -278,7 +278,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
                             href={state.url}
                             target="_blank"
                             rel="noreferrer"
-                            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-lg border border-white/12 bg-white/[0.04] px-3 text-[12px] font-semibold text-neutral-200 transition-colors hover:border-white/30 hover:text-white"
+                            className="inline-flex min-h-11 flex-1 items-center justify-center gap-1.5 rounded-md border-2 border-white/20 bg-black px-3 font-mono text-[10px] font-black uppercase tracking-wider text-neutral-200 transition-colors hover:border-brand-blue hover:text-white"
                         >
                             <ArrowUpRight size={13} />
                             Open
@@ -288,7 +288,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
                     <button
                         type="button"
                         onClick={startOver}
-                        className="mt-2 w-full text-center text-[10.5px] font-medium text-neutral-500 transition-colors hover:text-neutral-300 cursor-pointer"
+                        className="mt-2 w-full text-center font-mono text-[10px] uppercase tracking-wider text-neutral-500 transition-colors hover:text-neutral-300 cursor-pointer"
                     >
                         Use a different address
                     </button>
@@ -296,7 +296,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
             )}
 
             {state.status === 'needs-origin' && (
-                <div className="mt-3 rounded-xl border border-amber-500/30 bg-amber-500/[0.07] p-3">
+                <div className="mt-3 rounded-md border border-amber-500/30 bg-amber-500/[0.07] p-3">
                     <p className="text-[12px] font-bold text-amber-300">Your phone cannot reach localhost</p>
                     <p className="mt-1 text-[11px] leading-relaxed text-amber-200/70">{state.reason}</p>
 
@@ -320,12 +320,12 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
                             placeholder="192.168.1.5:3000"
                             autoComplete="off"
                             spellCheck={false}
-                            className="min-h-11 min-w-0 flex-1 rounded-lg border border-white/15 bg-black/40 px-2.5 font-mono text-[12px] text-white outline-none placeholder:text-neutral-600 focus:border-[#3D5CFF]"
+                            className="min-h-11 min-w-0 flex-1 rounded-md border-2 border-white/15 bg-black px-2.5 font-mono text-[12px] text-white outline-none placeholder:text-neutral-600 focus:border-brand-blue"
                         />
                         <button
                             type="button"
                             onClick={saveManualOrigin}
-                            className="min-h-11 rounded-lg bg-[#3D5CFF] px-3 text-[12px] font-bold text-white transition-colors hover:bg-[#4D6BFF] cursor-pointer"
+                            className="min-h-11 rounded-md bg-brand-blue px-3 font-mono text-[11px] font-black uppercase tracking-wider text-white transition-colors hover:bg-brand-blue-dark cursor-pointer"
                         >
                             Save
                         </button>

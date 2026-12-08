@@ -35,15 +35,15 @@ export const MobileCodeBox = ({
     };
 
     return (
-        <div className="relative overflow-hidden rounded-xl border border-white/10 bg-[#0B0C10] shadow-[0_12px_36px_rgba(0,0,0,0.45)]">
-            <div className="flex items-center justify-between gap-3 border-b border-white/[0.08] bg-[#101218] px-4 py-2.5">
-                <span className="truncate font-mono text-[11px] font-medium text-neutral-400">
+        <div className="relative overflow-hidden rounded-lg border-2 border-white bg-brand-surface shadow-[4px_4px_0px_0px_#000000]">
+            <div className="flex items-center justify-between gap-3 border-b-2 border-white bg-black px-4 py-2.5">
+                <span className="truncate font-mono text-[11px] font-bold text-white">
                     {fileName ?? 'code.tsx'}
                 </span>
                 <button
                     type="button"
                     onClick={() => void handleCopy()}
-                    className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-white/10 bg-white/[0.04] px-2.5 py-1 font-mono text-[10px] font-bold text-neutral-300 transition-colors hover:border-white/25 hover:text-white cursor-pointer"
+                    className="inline-flex shrink-0 items-center gap-1.5 rounded-sm border-2 border-white/20 bg-brand-bg px-2 py-1 font-mono text-[10px] font-black uppercase tracking-wider text-neutral-300 transition-colors hover:border-brand-blue hover:text-white cursor-pointer"
                 >
                     {copied ? <Check size={12} className="text-emerald-400" /> : <Copy size={12} />}
                     {copied ? 'Copied' : 'Copy'}
@@ -63,16 +63,16 @@ export const MobileCodeBox = ({
                 </table>
 
                 {shouldCollapse && !expanded && (
-                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-[#0B0C10] via-[#0B0C10]/80 to-transparent" />
+                    <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-brand-surface via-brand-surface/80 to-transparent" />
                 )}
             </div>
 
             {shouldCollapse && (
-                <div className="flex justify-center border-t border-white/[0.06] bg-[#0B0C10] py-2.5">
+                <div className="flex justify-center border-t-2 border-white/10 bg-black py-2.5">
                     <button
                         type="button"
                         onClick={() => setExpanded((v) => !v)}
-                        className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#161822] px-3.5 py-1.5 font-mono text-[11px] font-bold text-neutral-200 transition-colors hover:border-white/30 hover:text-white cursor-pointer"
+                        className="inline-flex items-center gap-1.5 rounded-sm border-2 border-white/20 bg-brand-surface px-3 py-1.5 font-mono text-[10px] font-black uppercase tracking-wider text-neutral-200 transition-colors hover:border-brand-blue hover:text-white cursor-pointer"
                     >
                         {expanded ? (
                             <>
