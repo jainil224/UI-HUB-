@@ -30,6 +30,7 @@ import AuthRequiredModal from '../../../../components/ui/AuthRequiredModal';
 import { COMPONENT_CONFIG, PropDefinition } from '../../../../data/componentMetadata';
 import { COMPONENT_VARIANTS, getDefaultVariant, getComponentVariant } from '../../../../data/componentVariants';
 import Toast, { useToastController } from '../../../../components/ui/Toast';
+import CopyPromptPillButton from '../../../../components/ui/CopyPromptPillButton';
 import type { CopyNotification } from '../../../../components/ui/Toast';
 import { PreviewSkeleton } from '../../../../components/ui/Skeleton';
 import { prefetchComponentChunk } from '../../../../utils/prefetchUtils';
@@ -2212,20 +2213,14 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                 </div>
                                 <div className="flex items-center gap-2">
                                     <div className="relative" ref={promptMenuRef}>
-                                        <button
+                                        <CopyPromptPillButton
+                                            label={promptCopied ? 'Prompt Copied' : 'Copy Prompt'}
+                                            copied={Boolean(promptCopied)}
+                                            menuOpen={promptMenuOpen}
+                                            ariaHaspopup="true"
+                                            ariaExpanded={promptMenuOpen}
                                             onClick={() => setPromptMenuOpen(o => !o)}
-                                            className={`px-2.5 py-1.5 rounded bg-brand-red border-2 border-brand-red text-white hover:brightness-110 transition-all flex items-center gap-1.5 cursor-pointer ${
-                                                promptMenuOpen ? 'brightness-110' : ''
-                                            }`}
-                                            title="Copy Prompt"
-                                            aria-label="Copy Prompt"
-                                            aria-haspopup="true"
-                                            aria-expanded={promptMenuOpen}
-                                        >
-                                            <Copy size={14} strokeWidth={2.5} />
-                                            <span className="text-[10px] font-black uppercase tracking-wider whitespace-nowrap">Copy Prompt</span>
-                                            <ChevronDown size={13} className={`shrink-0 transition-transform ${promptMenuOpen ? 'rotate-180' : ''}`} />
-                                        </button>
+                                        />
                                         {promptMenuOpen && (
                                             <div className="absolute right-0 top-full mt-1.5 z-[60] w-64 rounded-lg border border-neutral-700 bg-[#0A0A0E] shadow-[3px_3px_0px_0px_#000000] overflow-hidden">
                                                 <div className="px-3 pt-2.5 pb-2 border-b border-neutral-800 text-[9px] uppercase tracking-widest font-black text-neutral-400">
