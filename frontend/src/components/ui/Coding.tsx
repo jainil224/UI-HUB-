@@ -6,7 +6,7 @@
  * page. No extra npm dependency.
  */
 
-import { useEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode, type RefObject } from "react";
 
 export type Step = {
   /** The card's face. It's drawn twice, plain and filled with the light while it rises, so colour it with
@@ -150,6 +150,17 @@ export function StepStack({ steps, marquee = "How It Works", length = 5, aspect 
   useEffect(() => {
     settings.current = { aspect, curl, bounce };
   });
+
+  // Place the deck at its intended resting frame BEFORE the browser paints, so the
+  // preview never performs a visible scroll jump on mount. After this single layout
+  // pass the deck stays inert until a real wheel/touch gesture moves it.
+  useLayoutEffect(() => {
+    if (!contained || initialProgress <= 0) return;
+    const scroller = scrollerRef?.current ?? section.current?.parentElement ?? null;
+    if (!scroller) return;
+    const max = scroller.scrollHeight - scroller.clientHeight;
+    if (max > 0) scroller.scrollTop = max * clamp(initialProgress);
+  }, [contained, scrollerRef, initialProgress]);
 
   useEffect(() => {
     const sec = section.current!;
@@ -322,11 +333,6 @@ export function StepStack({ steps, marquee = "How It Works", length = 5, aspect 
     );
     io.observe(sec);
 
-    // Open the deck where the preview wants it before the first frame, so priming sees a real progress value.
-    if (contained && scroller && initialProgress > 0) {
-      const max = scroller.scrollHeight - scroller.clientHeight;
-      if (max > 0) scroller.scrollTop = max * clamp(initialProgress);
-    }
     const scrollTarget: HTMLElement | Window = scroller ?? window;
     const onScroll = () => {
       settleUntil = performance.now() + 600;

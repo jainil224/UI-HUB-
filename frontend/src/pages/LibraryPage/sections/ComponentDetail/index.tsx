@@ -2347,14 +2347,21 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                 componentId={item.id}
                                                 onReset={() => setResetKey(k => k + 1)}
                                             >
-                                                <div className={`w-full ${isEdgeToEdge ? 'h-full' : 'flex-1 flex flex-col'} ${needsPadding ? 'p-6 md:p-10' : ''}`}>
+                                                <div className={`w-full min-h-0 ${isEdgeToEdge ? 'h-full' : 'flex-1 flex flex-col'} ${needsPadding ? 'p-6 md:p-10' : ''}`}>
                                                     <React.Suspense fallback={<PreviewSkeleton />}>
+                                                        {/* min-height:0 keeps a scroll-driven preview from inflating
+                                                            its own measurement box: a flex child defaults to
+                                                            min-height:auto, so a component that derives its runway
+                                                            from its container would feed its own growth back into
+                                                            it. Applied inline so it can never collide with the
+                                                            min-h-full footer branch. */}
                                                         <motion.div
                                                             key={`preview-${item.id}-${resetKey}`}
                                                             initial={{ opacity: 0 }}
                                                             animate={{ opacity: 1 }}
                                                             transition={{ duration: 0.2, ease: "easeOut" }}
                                                             className={`w-full ${isEdgeToEdge ? 'h-full flex items-center justify-center overflow-hidden' : `flex-1 flex flex-col ${item.category === 'footer' || isFullscreen ? 'min-h-full' : 'justify-center'}`}`}
+style={item.category === 'footer' || isFullscreen || isEdgeToEdge ? undefined : { minHeight: 0 }}
                                                         >
                                                             <PreviewInteractionProvider
                                                                 className={`w-full ${isEdgeToEdge ? 'h-full' : 'flex-1 flex flex-col'}`}

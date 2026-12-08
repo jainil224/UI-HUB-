@@ -12,7 +12,6 @@ const AUTO_CLASS = 'uihub-preview-auto'
 const DEMO_SLOWDOWN = 1.8
 const CYCLE_MS = Math.round(900 * DEMO_SLOWDOWN)
 const DRIFT_MS = Math.round(120 * DEMO_SLOWDOWN)
-const SCROLL_CYCLE_MS = Math.round(9000 * DEMO_SLOWDOWN)
 const MAX_RULES = 4000
 
 /** Original playback rates of animations slowed inside an idle preview. */
@@ -125,27 +124,6 @@ function pulse(element: HTMLElement, enter: boolean) {
 }
 
 /**
- * Drives genuine inner scroll tracks so scroll-scrub previews animate by
- * themselves while idle. Setting scrollTop programmatically fires the same
- * scroll event a user wheel would, so components react with no per-component API.
- *
- * ONLY `auto`/`scroll` elements are valid tracks. `overflow:hidden` wrappers are
- * letter masks and clipping boxes in text previews; scrolling those shifts the
- * visible content up and down, so they must never be driven here.
- */
-function driveInnerScroll(root: HTMLElement) {
-  const scrollables = Array.from(root.querySelectorAll<HTMLElement>('*')).filter((el) => {
-    const overflow = getComputedStyle(el).overflowY
-    return el.scrollHeight - el.clientHeight > 8 && (overflow === 'auto' || overflow === 'scroll')
-  }).slice(0, 4)
-  for (const el of scrollables) {
-    const max = el.scrollHeight - el.clientHeight
-    const phase = (Date.now() % SCROLL_CYCLE_MS) / SCROLL_CYCLE_MS
-    el.scrollTop = phase < 0.5 ? phase * 2 * max : (1 - (phase - 0.5) * 2) * max
-  }
-}
-
-/**
  * Drives a catalog preview without user input.
  *
  * Scroll-scrub previews use the default mode: hover state blinks on/off so the
@@ -166,12 +144,14 @@ export function startPreviewAutoDemo(root: HTMLElement | null, persistent = fals
   // so the idle scrub can hand control back the moment the pointer enters.
   const interactionRoot = root.closest<HTMLElement>('[data-preview-root]') ?? root
 
-  // Auto-scroll every preview while idle, regardless of category. The instant
-  // the pointer enters, `previewInteracting` flips to true and manual control
-  // takes over, so the idle scrub never fights the user.
+  // Idle previews must never move a scroll track on their own: a preview that
+  // scrolls behind the user's back reads as broken (the composition jumps to a
+  // random frame while they are still reading frame 0). Scroll-linked previews
+  // therefore stay on their first frame until a real wheel/touch gesture, and
+  // the preview shell owns that gesture. Only animation playback rates are
+  // slowed here, which is purely visual and never shifts layout.
   const scrollTimer = window.setInterval(() => {
     if (interactionRoot.dataset.previewInteracting !== 'true') {
-      driveInnerScroll(root)
       slowDomAnimations(root)
     }
   }, 120)
