@@ -148,7 +148,6 @@ const LightBeamType = React.lazy(() => import('../components/ui/LightBeamType'))
 const FluidType = React.lazy(() => import('../components/ui/FluidType'));
 const Coding = React.lazy(() => import('../components/ui/Coding'));
 const TunnelScroll = React.lazy(() => import('../components/ui/TunnelScroll'));
-const MeniscusLiquidTabBar = React.lazy(() => import('../components/ui/MeniscusLiquidTabBar'));
 const NeonRain = React.lazy(() => import('../components/ui/NeonRain'));
 const VioletCascade = React.lazy(() => import('../components/ui/VioletCascade'));
 const PulseLattice = React.lazy(() => import('../components/ui/PulseLattice'));
@@ -2689,7 +2688,7 @@ const AwwwardsNavPreview: React.FC = () => {
 export type ComponentItem = {
     id: string;
     title: string;
-    category: "text" | "text-scroll" | "effect" | "background" | "button" | "cursor" | "3d" | "custom" | "scroll" | "image-interaction" | "interactive-background" | "particles-background" | "loader" | "navbar" | "footer" | "form" | "space" | "navigation";
+    category: "text" | "text-scroll" | "effect" | "background" | "button" | "cursor" | "3d" | "custom" | "scroll" | "image-interaction" | "interactive-background" | "particles-background" | "loader" | "navbar" | "footer" | "form" | "space";
     preview: (props?: any) => React.ReactNode;
     code: string;
     vibePrompt: string;
@@ -2902,7 +2901,6 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'earth': Earth,
     'svg-particle': SvgParticle,
     'jupiter-animation': JupiterAnimation,
-    'meniscus-liquid-tab-bar': MeniscusLiquidTabBar,
 };
 
 // Lazy component resolver - returns a factory function to avoid eager initialization
@@ -5069,42 +5067,6 @@ const CrossfadeTypewriterPreview: React.FC = () => {
                         ]}
                     />
                 </Suspense>
-            </div>
-        </div>
-    );
-};
-
-// ---- Meniscus Tab Bar scoped preview -------------------------------
-// The liquid bottom bar is authored as a self-contained stage so the library
-// card, hover popover and detail page all show it on the same light room.
-const MeniscusTabBarPreview: React.FC = () => {
-    const labels = ['Home', 'Profile', 'Messages', 'Camera', 'Settings'];
-    const accents = ['#c9f24a', '#ffd23f', '#ffa02e', '#ff6a45', '#ff4d7d'];
-    const [index, setIndex] = React.useState(0);
-    const accent = accents[index] ?? accents[0];
-    return (
-        <div
-            className="relative flex h-full w-full min-h-[240px] flex-col items-center justify-center gap-7 overflow-hidden px-4 py-8"
-            style={{
-                background: 'radial-gradient(88% 52% at 50% 4%, #ffffff, transparent 76%), linear-gradient(180deg, #f3eef8, #e2daec)',
-                color: '#1a1420',
-            }}
-        >
-            <span
-                aria-hidden
-                className="pointer-events-none absolute inset-0 transition-[background] duration-500"
-                style={{ background: 'radial-gradient(38% 27% at 50% 68%, ' + accent + '40, transparent 74%)' }}
-            />
-            <div className="relative grid w-full max-w-md text-center" aria-live="polite">
-                <h2 className="m-0 text-[clamp(34px,9vw,68px)] font-bold leading-[.92] tracking-[-0.035em]">
-                    {labels[index]}
-                </h2>
-                <p className="mt-2 text-[12px] font-medium" style={{ color: '#5d5470' }}>
-                    Tap a tab, or drag the bead along the bar.
-                </p>
-            </div>
-            <div className="relative w-full max-w-[460px] px-1">
-                <MeniscusLiquidTabBar value={index} onChange={setIndex} theme="light" height={78} />
             </div>
         </div>
     );
@@ -16183,20 +16145,6 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
                 <TunnelScroll compact />
             </div>
         ),
-        code: "",
-        vibePrompt: "",
-    },
-    // ---- Meniscus Tab Bar (liquid bottom navigation) --------------------
-    {
-        id: "meniscus-liquid-tab-bar",
-        title: "Meniscus Tab Bar",
-        category: "navigation",
-        addedAt: "2026-12-07",
-        newBadgeDays: 120,
-        isPremium: false,
-        isFullBleed: true,
-        description: "A liquid bottom navigation bar whose top edge dips into a parametric socket around the selected tab: one critically damped spring drives the bead, the surface leans and stretches with speed, and you can drag the bead along the bar.",
-        preview: () => (<MeniscusTabBarPreview />),
         code: "",
         vibePrompt: "",
     },

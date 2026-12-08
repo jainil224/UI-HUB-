@@ -34,7 +34,6 @@ const CATEGORY_META: Record<string, { icon: string; color: string; bg: string; b
     "Scroll Animation": { icon: "↕", color: "text-brand-blue", bg: "bg-brand-surface", border: "border-brand-blue" },
     "Loaders": { icon: "⏳", color: "text-brand-blue", bg: "bg-brand-surface", border: "border-brand-blue" },
     "Navbars": { icon: "➤", color: "text-brand-blue", bg: "bg-brand-surface", border: "border-brand-blue" },
-    "Navigation": { icon: "☰", color: "text-brand-blue", bg: "bg-brand-surface", border: "border-brand-blue" },
     "Footers": { icon: "⌂", color: "text-brand-blue", bg: "bg-brand-surface", border: "border-brand-blue" },
 };
 
@@ -135,7 +134,6 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
         { name: "Scroll Animation", items: allComponents.filter(item => item.category === 'scroll') },
         { name: "Loaders", items: allComponents.filter(item => item.category === 'loader') },
         { name: "Navbars", items: allComponents.filter(item => item.category === 'navbar') },
-        { name: "Navigation", items: allComponents.filter(item => item.category === 'navigation') },
         { name: "Footers", items: allComponents.filter(item => item.category === 'footer') },
         { name: "Forms & Inputs", items: allComponents.filter(item => item.category === 'form') },
     ], [allComponents]);

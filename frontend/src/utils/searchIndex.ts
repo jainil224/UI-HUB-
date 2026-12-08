@@ -18,7 +18,6 @@ export const COMPONENT_CATEGORY_COLORS: Record<string, string> = {
     loader: '#A3E635',
     navbar: '#60A5FA',
     footer: '#F59E0B',
-    navigation: '#818CF8',
 };
 
 interface SearchData {

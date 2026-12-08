@@ -2335,7 +2335,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                             {(() => {
                                 const isSelfScrolling = item.category === 'text-scroll' || item.isFullBleed;
                                 const isCanvasLike = ['interactive-background', 'particles-background', 'background', '3d', 'space', 'cursor'].includes(item.category);
-                                const isEdgeToEdge = isSelfScrolling || isCanvasLike || ['button', 'text', 'effect', 'image-interaction', 'loader', 'navbar', 'navigation', 'section', 'hero'].includes(item.category);
+                                const isEdgeToEdge = isSelfScrolling || isCanvasLike || ['button', 'text', 'effect', 'image-interaction', 'loader', 'navbar', 'section', 'hero'].includes(item.category);
                                 const needsPadding = !isEdgeToEdge && !item.isFullBleed && item.category === 'form';
                                 return (
                                     <div
@@ -2364,11 +2364,11 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                             <PreviewInteractionProvider
                                                                 className={`w-full ${isEdgeToEdge ? 'h-full' : 'flex-1 flex flex-col'}`}
                                                                 centerContent={!item.isFullBleed && !isCanvasLike}
-                                                                persistAutoDemo={['button', 'text', 'text-scroll', 'image-interaction', 'particles-background', 'interactive-background', 'background', 'loader', '3d', 'space', 'scroll', 'effect', 'navbar', 'navigation', 'footer', 'form', 'cursor'].includes(item.category)}
+                                                                persistAutoDemo={['button', 'text', 'text-scroll', 'image-interaction', 'particles-background', 'interactive-background', 'background', 'loader', '3d', 'space', 'scroll', 'effect', 'navbar', 'footer', 'form', 'cursor'].includes(item.category)}
                                                                 replayAutoDemo={item.category === 'button'}
                                                                 autoClickAutoDemo={['image-interaction', 'loader'].includes(item.category) || item.id === 'cards-beam' || item.id === '3d-slider'}
-                                                                autoDemo={['button','text','text-scroll','image-interaction','particles-background','interactive-background','background','loader','3d','space','scroll','effect','navbar','navigation','footer','form','cursor'].includes(item.category)}
-                                                                allowIdlePointerEvents={item.category === 'text-scroll' || item.category === 'navigation'}
+                                                                autoDemo={['button','text','text-scroll','image-interaction','particles-background','interactive-background','background','loader','3d','space','scroll','effect','navbar','footer','form','cursor'].includes(item.category)}
+                                                                allowIdlePointerEvents={item.category === 'text-scroll'}
                                                             >
                                                                 {item.preview({ showDemoButton: true, variant, onCustomize: handleCustomize })}
                                                             </PreviewInteractionProvider>

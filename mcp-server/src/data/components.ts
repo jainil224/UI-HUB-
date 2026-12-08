@@ -275,8 +275,7 @@ const CATEGORY_MAP: Record<string, string> = {
   "acoding": "scroll",
   "fluid-type": "text",
   "coding": "scroll",
-  "tunnel-scroll": "image-interaction",
-  "meniscus-liquid-tab-bar": "navigation"
+  "tunnel-scroll": "image-interaction"
 };
 
 // id -> common dependencies
@@ -467,7 +466,6 @@ const DEPENDENCIES_MAP: Record<string, string[]> = {
   'fluid-type': ["react","framer-motion"],
   'coding': ["react","framer-motion"],
   'tunnel-scroll': ["react","framer-motion"],
-  'meniscus-liquid-tab-bar': ["react"],
 };
 
 function humanizeId(id: string): string {
