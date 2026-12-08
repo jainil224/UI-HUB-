@@ -1,8 +1,60 @@
 import tailwindcss from '@tailwindcss/vite';
 import react from '@vitejs/plugin-react';
 import path from 'path';
+import os from 'os';
 import {defineConfig, loadEnv} from 'vite';
 import obfuscator from 'vite-plugin-javascript-obfuscator';
+
+const PRIVATE_IPV4 = /^(10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/;
+
+function findLanAddress() {
+  const candidates = [];
+  for (const entries of Object.values(os.networkInterfaces())) {
+    for (const entry of entries || []) {
+      if (entry.family !== 'IPv4') continue;
+      if (entry.internal) continue;
+      if (entry.address.startsWith('169.254.')) continue;
+      candidates.push({
+        address: entry.address,
+        preferred: PRIVATE_IPV4.test(entry.address),
+      });
+    }
+  }
+  candidates.sort((a, b) => Number(b.preferred) - Number(a.preferred));
+  return candidates.length > 0 ? candidates[0].address : null;
+}
+
+function sendLanOrigin(res, httpServer) {
+  const address = httpServer ? httpServer.address() : null;
+  const port = address && typeof address === 'object' ? address.port : null;
+  const host = findLanAddress();
+
+  res.setHeader('content-type', 'application/json; charset=utf-8');
+  res.setHeader('cache-control', 'no-store');
+
+  if (!host || !port) {
+    res.statusCode = 503;
+    res.end(JSON.stringify({ error: 'No LAN address is available on this machine.' }));
+    return;
+  }
+
+  res.statusCode = 200;
+  res.end(JSON.stringify({ origin: 'http://' + host + ':' + port }));
+}
+
+function lanOriginPlugin() {
+  const mount = (server) => {
+    server.middlewares.use('/__uihub/lan-origin', (req, res) =>
+      sendLanOrigin(res, server.httpServer || null),
+    );
+  };
+
+  return {
+    name: 'uihub-lan-origin',
+    configureServer: mount,
+    configurePreviewServer: mount,
+  };
+}
 
 
 export default defineConfig(({mode}) => {
@@ -14,6 +66,7 @@ export default defineConfig(({mode}) => {
     plugins: [
       react(), 
       tailwindcss(),
+      lanOriginPlugin(),
       /* mode === 'production' && obfuscator({
         options: {
           compact: true,
@@ -50,8 +103,11 @@ export default defineConfig(({mode}) => {
     server: {
       host: true, // Bind to 0.0.0.0 so phones/laptops on the same network can access
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modify—file watching is disabled to prevent flickering during agent edits.
+      // Do not modify-file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',
+    },
+    preview: {
+      host: true,
     },
     build: {
       sourcemap: false, // Prevents hackers from seeing original source code in production

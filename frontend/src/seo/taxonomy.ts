@@ -280,6 +280,22 @@ export const CATEGORY_SEO: CategorySeo[] = [
             'Celestial components that render real planets, moons and orbital scenes in the browser: procedurally textured spheres, rotating bodies and interactive space backdrops. Each one is built as a self-contained React component with documented props, so you can drop a rotating moon or planet straight into a hero, a section or a full-page intro. Preview it live, then copy the exact source.',
         minItemsForIndex: 3,
     },
+    {
+        slug: 'navigation',
+        label: 'Navigation',
+        singular: 'Navigation',
+        primaryKeyword: 'bottom navigation bar react',
+        secondaryKeywords: [
+            'bottom tab bar react',
+            'liquid navigation bar',
+            'mobile tab bar component',
+            'animated bottom nav tailwind',
+            'tab bar ui component',
+        ],
+        intro:
+            'Navigation components for moving between sections: bottom tab bars, liquid docks, floating capsules and app-style nav rails. Each one is a self-contained React component with documented props, keyboard support and touch-friendly targets, so it can drop into a mobile shell or a desktop app layout. Preview it live, then copy the exact source.',
+        minItemsForIndex: 3,
+    },
 ];
 
 export const CATEGORY_BY_SLUG: Record<string, CategorySeo> = Object.fromEntries(

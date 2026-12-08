@@ -1,4 +1,4 @@
-﻿import {
+import {
     ComponentSeoInput,
     TemplateSeoInput,
     componentDescription,
@@ -560,6 +560,7 @@ export const NOINDEX_PATHS: { path: string; reason: string }[] = [
     { path: '/dashboard/collections', reason: 'private' },
     { path: '/admin/mcp', reason: 'private' },
     { path: '/preview-capture', reason: 'internal tooling' },
+    { path: '/mobile', reason: 'mobile library docs index; not prerendered' },
 ];
 
 export const NOINDEX_PREFIXES: { prefix: string; reason: string }[] = [
@@ -567,6 +568,7 @@ export const NOINDEX_PREFIXES: { prefix: string; reason: string }[] = [
     { prefix: '/admin/', reason: 'private' },
     { prefix: '/dashboard/', reason: 'private' },
     { prefix: '/profile/', reason: 'private user profile subroutes; auth-gated' },
+    { prefix: '/mobile/', reason: 'mobile library docs view and full-screen play surfaces; no unique indexable content' },
 ];
 
 // The ONLY routes robots.txt may disallow. A Disallow stops Google from

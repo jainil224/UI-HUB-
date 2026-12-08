@@ -1,0 +1,405 @@
+import React from 'react';
+import { MoneaOnboardingPreview } from '../components/mobile/MoneaOnboardingPreview';
+import { MeniscusTabBarMobilePreview } from '../components/mobile/MeniscusTabBarMobilePreview';
+import {
+    MENISCUS_TAB_BAR_KT,
+    MENISCUS_TAB_BAR_RN,
+    MENISCUS_TAB_BAR_USAGE,
+    MONEA_ONBOARDING_KT,
+    MONEA_ONBOARDING_RN,
+    MONEA_ONBOARDING_USAGE,
+} from './mobileSourceCode';
+
+export type MobileCategory =
+    | 'Buttons'
+    | 'Cards'
+    | 'Navigation'
+    | 'Inputs'
+    | 'Feedback'
+    | 'Overlays'
+    | 'Login Pages';
+
+export type MobileCodeLanguage = 'react-native' | 'kotlin';
+
+export interface MobileCodeVariant {
+    language: MobileCodeLanguage;
+    /** Tab label shown in the source panel. */
+    label: string;
+    /** File name used in the code box header and in the AI prompts. */
+    fileName: string;
+    /** Byte-exact source imported from mobileSourceCode.ts. */
+    code: string;
+}
+
+export interface MobilePromptMeta {
+    designTokens: Array<{ label: string; value: string }>;
+    behaviors: string[];
+    props: Array<{ name: string; type: string; defaultValue: string; description: string }>;
+    knownGotchas: string[];
+    /**
+     * Screen states and transitions. Omit when the component has no page or
+     * selection state, so the prompt never invents one.
+     */
+    stateMachine?: string[];
+    /** Accessibility contract for this component only. */
+    accessibility?: string[];
+    /** Web-only recreation spec, consumed by tools that cannot emit native code. */
+    webRecreation?: string[];
+    /** Web-only build steps, same scope as webRecreation. */
+    webBuild?: string[];
+    /** Web-only implementation notes. */
+    webNotes?: string[];
+    /** Web-only acceptance checks. */
+    webAcceptance?: string[];
+    /** Component-specific acceptance checks appended to the generic ones. */
+    acceptanceCriteria?: string[];
+    /** Props the host App.tsx must wire into the screen. */
+    hostCallbacks?: string[];
+}
+
+export interface MobileComponentItem {
+    id: string;
+    title: string;
+    category: MobileCategory;
+    description: string;
+    fileName: string;
+    dependencies?: string[];
+    /** Production sources. Every entry is rendered in the source panel tabs. */
+    codeVariants: MobileCodeVariant[];
+    usageCode: string;
+    isPro?: boolean;
+    /**
+     * `full` renders the preview edge to edge (the component owns its own
+     * safe-area padding). `inset` keeps the default 40px status-bar gutter.
+     */
+    previewMode?: 'inset' | 'full';
+    /** Metadata consumed by the mobile AI prompt builders. */
+    promptMeta: MobilePromptMeta;
+    preview: () => React.ReactNode;
+    /**
+     * Optional device-true render used by `/mobile/:id/play`. Defaults to
+     * `preview()` when a component needs no browser-chrome adjustments.
+     */
+    playPreview?: () => React.ReactNode;
+}
+
+export interface MobileDocSection {
+    id: 'introduction' | 'installation';
+    title: string;
+    subtitle: string;
+    description: string;
+    steps: Array<{
+        number: number;
+        heading: string;
+        description: string;
+        fileName?: string;
+        code?: string;
+    }>;
+}
+
+export const MOBILE_CATEGORIES: MobileCategory[] = [
+    'Buttons',
+    'Cards',
+    'Navigation',
+    'Inputs',
+    'Feedback',
+    'Overlays',
+    'Login Pages',
+];
+
+export const MOBILE_GET_STARTED_SECTIONS: MobileDocSection[] = [
+    {
+        id: 'introduction',
+        title: 'Introduction',
+        subtitle: 'UI HUB Mobile',
+        description:
+            'Copy-paste React Native & Expo UI components with smooth 60fps Reanimated motion, TypeScript support, and live iPhone device previews.',
+        steps: [
+            {
+                number: 1,
+                heading: 'Pick a component from the sidebar',
+                description:
+                    'Browse mobile-first components on the left, inspect the live interactive iPhone preview on the right, and copy the source code straight into your Expo or React Native project.',
+            },
+            {
+                number: 2,
+                heading: 'Scan or open full screen on your phone',
+                description:
+                    'Every component page shows a QR code under the iPhone frame. Scan it with your phone camera to open the component edge to edge at real size, with no docs chrome, then tap and swipe it with a real finger. On a phone already, use the Open full screen button instead.',
+            },
+            {
+                number: 3,
+                heading: 'Zero lock-in, full ownership',
+                description:
+                    'Every component is self-contained TypeScript. No black-box npm UI library - customize styles, haptics, spring configs, and props directly in your codebase.',
+            },
+        ],
+    },
+    {
+        id: 'installation',
+        title: 'Installation',
+        subtitle: 'Expo & React Native Setup',
+        description:
+            'Install the core animation and styling primitives used across UI HUB Mobile components.',
+        steps: [
+            {
+                number: 1,
+                heading: 'Install core dependencies',
+                description:
+                    'Run this inside your Expo project to install Reanimated, Linear Gradient, and Blur support.',
+                fileName: 'terminal',
+                code: `npx expo install react-native-reanimated expo-linear-gradient expo-blur`,
+            },
+            {
+                number: 2,
+                heading: 'Enable Reanimated Babel plugin',
+                description:
+                    'Add react-native-reanimated/plugin as the last item in your babel.config.js plugins array.',
+                fileName: 'babel.config.js',
+                code: `module.exports = function (api) {\n  api.cache(true);\n  return {\n    presets: ['babel-preset-expo'],\n    plugins: ['react-native-reanimated/plugin'],\n  };\n};`,
+            },
+        ],
+    },
+];
+
+/**
+ * Mobile component registry.
+ * Each entry automatically appears in the left sidebar, the center source
+ * viewer with language tabs + AI prompts, and the right iPhone preview frame.
+ */
+export const mobileComponentList: MobileComponentItem[] = [
+    {
+        id: 'monea-onboarding',
+        title: 'Monea Onboarding',
+        category: 'Login Pages',
+        description:
+            'A fintech onboarding-to-login screen with drifting gradient fields, a two-step flow (intro then final CTA), a sheen-swept primary button, and a deep-black scrim that keeps the headline readable. Ships as an Expo React Native screen and a Jetpack Compose parity file.',
+        fileName: 'MoneaOnboarding.tsx',
+        dependencies: [
+            'expo-linear-gradient',
+            'react-native-svg',
+            'react-native-safe-area-context',
+        ],
+        codeVariants: [
+            {
+                language: 'react-native',
+                label: 'React Native (TSX)',
+                fileName: 'MoneaOnboarding.tsx',
+                code: MONEA_ONBOARDING_RN,
+            },
+            {
+                language: 'kotlin',
+                label: 'Kotlin (Compose)',
+                fileName: 'MoneaOnboarding.kt',
+                code: MONEA_ONBOARDING_KT,
+            },
+        ],
+        usageCode: MONEA_ONBOARDING_USAGE,
+        previewMode: 'full',
+        promptMeta: {
+            designTokens: [
+                { label: 'Stage background', value: '#02070D' },
+                { label: 'Blue accent', value: '#2F86FF' },
+                { label: 'Blue primary', value: '#1F7BFF' },
+                { label: 'Blue glow field', value: '#DBE6FF / #1D57FF / #0B2FC4' },
+                { label: 'Orange accent', value: '#FF4A2C' },
+                { label: 'Orange primary', value: '#FF4A2F' },
+                { label: 'Orange glow field', value: '#FFA21F / #FF4326 / #FF8A00' },
+                { label: 'Muted body copy', value: 'rgba(255,255,255,0.62)' },
+                { label: 'Headline size', value: '31px / line-height 1.18 / letter-spacing -0.03em' },
+                { label: 'Button', value: '48px height, 18px radius, 15px label' },
+            ],
+            behaviors: [
+                'Three radial blobs per theme drift on a 11s / 14s / 17s loop with 0s / 0.7s / 1.4s stagger.',
+                'Pointer or swipe adjusts the glow field by up to 16px, then springs back on release.',
+                'Swipe left advances to the orange screen; swipe right returns to the blue screen.',
+                'Primary button sweeps a radial sheen every 5 seconds.',
+                'Step 1 shows a 4-bar progress indicator; step 2 removes it (final screen).',
+                'Reduce-motion disables every loop and freezes the glow field.',
+            ],
+            props: [
+                { name: 'brand', type: 'string', defaultValue: "'Monea'", description: 'Brand wordmark rendered above the headline.' },
+                { name: 'initialPage', type: '0 | 1', defaultValue: '0', description: 'Page shown on mount: 0 blue intro, 1 orange final.' },
+                { name: 'animate', type: 'boolean', defaultValue: 'true', description: 'Disable the drifting field; reduce-motion is always respected.' },
+                { name: 'onNext', type: '() => void', defaultValue: 'undefined', description: 'Fired when step 1 advances to step 2.' },
+                { name: 'onSkip', type: '() => void', defaultValue: 'undefined', description: 'Fired when Skip is pressed.' },
+                { name: 'onLogin', type: '() => void', defaultValue: 'undefined', description: 'Fired when Log in is pressed on the final screen.' },
+                { name: 'onStart', type: '() => void', defaultValue: 'undefined', description: 'Fired when Start Planning is pressed.' },
+            ],
+            knownGotchas: [
+                'Wrap the app in SafeAreaProvider; the screen reads insets for its bottom padding.',
+                'Never mock the status bar inside the component - iOS/Android own that chrome. Use StatusBar / WindowInsets instead.',
+                'react-native-svg is required for the radial blob gradients and the brand mark.',
+                'Blob ids must stay unique per instance if you render two screens on one surface.',
+                'Do not add a fourth blob: the scrim is tuned for three overlapping layers.',
+            ],
+            stateMachine: [
+                'page: 0 = blue intro screen, 1 = orange final screen. Default 0.',
+                'Primary action on page 0 advances to page 1 and fires onNext.',
+                'Primary action on page 1 fires onStart and stays on page 1.',
+                'Skip renders only on page 0. It fires onSkip, then advances to page 1.',
+                'Log in renders only on page 1 and fires onLogin.',
+                'Horizontal drag past 48 px (JS) or 120 px (Compose) switches pages in that direction.',
+                'A pointer or swipe offset of up to 16 px nudges the glow field, then springs back.',
+            ],
+            accessibility: [
+                'Headline text uses the header accessibility role.',
+                'Every button exposes an accessibilityLabel equal to its visible label.',
+                'The step indicator announces "Step 1 of 2" and is removed on page 1.',
+                'Respect reduce-motion: freeze every animation loop and the parallax offset.',
+                'Keep every tap target at least 44 x 44 px.',
+            ],
+            webRecreation: [
+                'Stage: single full-viewport surface, 390 x 844 content column centred, dark stage #02070D with a soft teal radial glow.',
+                'Screen surface: 330 px wide, 9:19 aspect ratio, 46 px outer radius, 6 px bezel, 40 px inner radius, pure black interior.',
+                'Layer order: glow blobs, then a bottom-up black scrim, then content anchored to the bottom edge.',
+                'Content stack, bottom up: brand row, 31 px headline with an accent-coloured second line, 13.5 px muted subtitle, step dots (page 1 only), 48 px primary button, footer link.',
+                'Typography: Inter, weights 400-700, tight negative tracking on the headline.',
+                'Motion: three blurred radial blobs drifting on 11 s / 14 s / 17 s loops with 0 s / 0.7 s / 1.4 s stagger, plus a 5 s sheen sweep across the primary button.',
+                'Mock authentication locally with component state only. No network calls, no keys, no storage.',
+                'Document the target viewport inside the page so the recreation can be reviewed at Monea scale.',
+            ],
+            webBuild: [
+                'One route at /, full-height dark stage, no navbar, no footer, no extra sections.',
+                'Mobile-first layout locked to a 390 x 844 stage, centred, letterboxed on larger screens.',
+                'Two adjacent screens are not required: implement page 0 as the default state and page 1 as the state after the primary action.',
+                'All text, spacing, radii, and colours come from the tokens below.',
+            ],
+            webNotes: [
+                'Use React function components with TypeScript and Tailwind utility classes.',
+                'Use component state for the page index and for the paused/running animation flag.',
+                'Use CSS keyframes for the blob drift and the button sheen. Respect prefers-reduced-motion.',
+                'Authentication is mocked: the primary button only changes local state.',
+            ],
+            webAcceptance: [
+                'At 390 x 844 the recreation matches the reference screenshots within a few pixels.',
+                'The primary action transitions between the blue and orange states.',
+                'No console errors, no layout overflow, motion respects reduce-motion.',
+            ],
+            acceptanceCriteria: [
+                'Page 1 to page 2 navigation, Skip, and Log in all fire the matching callback.',
+                'Reduce-motion freezes every loop.',
+            ],
+            hostCallbacks: ['onNext', 'onSkip', 'onLogin', 'onStart'],
+        },
+        preview: () => React.createElement(MoneaOnboardingPreview),
+        playPreview: () => React.createElement(MoneaOnboardingPreview, { showHomeIndicator: false }),
+    },
+    {
+        id: 'meniscus-tab-bar',
+        title: 'Meniscus Tab Bar',
+        category: 'Navigation',
+        description:
+            'A liquid bottom tab bar: the selected tab is a bead and the bar\'s top edge dips beneath it through one parametric socket cut into a single SVG path. The surface leans into the direction of travel, stretches with speed, and settles on one critically damped spring. Tapping, swiping, or dragging the bead all drive the same liquid surface.',
+        fileName: 'MeniscusTabBar.tsx',
+        dependencies: ['expo-linear-gradient', 'react-native-svg'],
+        codeVariants: [
+            {
+                language: 'react-native',
+                label: 'React Native (TSX)',
+                fileName: 'MeniscusTabBar.tsx',
+                code: MENISCUS_TAB_BAR_RN,
+            },
+            {
+                language: 'kotlin',
+                label: 'Kotlin (Compose)',
+                fileName: 'MeniscusTabBar.kt',
+                code: MENISCUS_TAB_BAR_KT,
+            },
+        ],
+        usageCode: MENISCUS_TAB_BAR_USAGE,
+        previewMode: 'full',
+        promptMeta: {
+            designTokens: [
+                { label: 'Stage background', value: '#0B0713' },
+                { label: 'Plate gradient (dark)', value: '#1B1529 to #0C0814' },
+                { label: 'Plate gradient (light)', value: '#FFFFFF to #F1EDF6' },
+                { label: 'Rim stroke', value: 'white at 60% to 6% (dark) / 100% to 40% (light)' },
+                { label: 'Bead diameter', value: '0.68 x bar height, clamped to the slot span' },
+                { label: 'Bead rise', value: 'half the bar height above the top edge' },
+                { label: 'Bar radius', value: '0.2 x height, clamped 13-20px' },
+                { label: 'Tab label', value: '11px / 600 / 0.66px tracking' },
+                { label: 'Icon', value: '24px box, stroke 1.8, round caps and joins' },
+                { label: 'Default accents', value: '#C9F24A / #FFD23F / #FFA02E / #FF6A45 / #FF4D7D' },
+            ],
+            behaviors: [
+                'Tapping a tab moves the bead to that slot on a critically damped spring (zeta = 1): no overshoot, no wobble.',
+                'The socket is one SVG path of three tangent arcs: a convex shoulder, a concave bowl that wraps the bead, and a second shoulder.',
+                'The two shoulder radii diverge with signed speed, so the surface smears behind the bead and tightens ahead of it.',
+                'A horizontal drag scrubs the bead across the slot range 1:1 and snaps to the nearest tab on release; taps still belong to the tab buttons.',
+                'The bead squashes along travel by up to 6% and the socket stretches with it, while each icon rises half the bar height into the bead.',
+                'Icons cross-fade from the off colour to the on colour as the bead passes; the bead gradient blends the accents of the two nearest tabs.',
+                'Reduce-motion snaps the bead instead of springing and freezes the shoulder smear.',
+            ],
+            props: [
+                { name: 'items', type: 'MeniscusItem[]', defaultValue: 'DEFAULT_ITEMS', description: 'Five tabs of label, accent colour, and a 24x24 stroke icon.' },
+                { name: 'value', type: 'number', defaultValue: 'undefined', description: 'Controlled selected index. Leave out to let the bar manage it.' },
+                { name: 'defaultValue', type: 'number', defaultValue: '0', description: 'Initial index when uncontrolled.' },
+                { name: 'onChange', type: '(index: number) => void', defaultValue: 'undefined', description: 'Fired on tap, keyboard, or drag release.' },
+                { name: 'theme', type: "'dark' | 'light'", defaultValue: "'light'", description: 'Plate, rim, and icon palette.' },
+                { name: 'stiffness', type: 'number', defaultValue: '140', description: 'Spring stiffness for a tap. Lower is slower.' },
+                { name: 'liquid', type: 'number', defaultValue: '1', description: 'How much the surface leans and stretches with speed, 0-1.5.' },
+                { name: 'height', type: 'number', defaultValue: '78', description: 'Bar height in points. Every other dimension derives from it.' },
+                { name: 'accessibilityLabel', type: 'string', defaultValue: "'Sections'", description: 'Screen-reader name for the tab list.' },
+                { name: 'style', type: 'StyleProp<ViewStyle>', defaultValue: 'undefined', description: 'Style override for the bar container.' },
+            ],
+            knownGotchas: [
+                'Keep the bar above the bottom safe-area inset and leave at least half the bar height of room above it, or the bead and socket clip.',
+                'react-native-svg implements setNativeProps on every Shape, so the plate path animates without a React render. Do not replace it with a state-driven d or the bar re-renders every frame.',
+                'Do not enable the native driver for the bead: the plate path and the colour blend read the animated value in JS on every frame.',
+                'Icons must be 24x24 path primitives. A nested Svg or a fixed width/height icon will not inherit the stroke and will not rise with the tab.',
+                'Keep one set of gradient ids per mounted bar. Two bars on one screen need unique mnPlate and mnRim ids.',
+                'Compose spring stiffness is a different unit from the web value: 1400f is the parity default for a web stiffness of 140.',
+            ],
+            stateMachine: [
+                'Selection is one index across five tabs. Passing value makes it controlled; leaving value out seeds internal state from defaultValue (0).',
+                'The current index is clamped to 0 .. items.length - 1 on every render.',
+                'Tapping a tab moves the bead to that slot on a critically damped spring and fires onChange(index).',
+                'A horizontal drag past 7 px starts a scrub; the bead then tracks the finger 1:1 from the grab point.',
+                'Releasing the drag snaps the bead to the nearest slot and selects it, with a 60 ms tap-suppression window so the release never double-fires.',
+                'Reduce-motion snaps the bead to the target instead of animating it, while a live drag still paints.',
+            ],
+            accessibility: [
+                'The bar is a single tablist: accessibilityRole="tablist" with accessibilityLabel, default "Sections".',
+                'Each tab is accessibilityRole="tab" with accessibilityState selected and a label equal to the tab label.',
+                'Keep every tab tap target at least 44 x 44 px; the bar height alone must not be the only hit area.',
+                'Reduce-motion snaps the bead and freezes the shoulder smear instead of removing the control feedback.',
+            ],
+            webRecreation: [
+                'Stage: full-viewport dark stage #0B0713, no page chrome, no navbar, no footer, no extra sections.',
+                'The bar sits centred at the bottom edge: 251 px wide, 62 px tall, 20 px radius, one SVG plate path.',
+                'The plate path is three tangent arcs: a convex left shoulder, a concave bowl that wraps the bead, and a convex right shoulder.',
+                'The bead is 31 px, half-risen above the plate top edge, filled with a gradient blending the two nearest tab accent colours.',
+                'Five tabs: 24 x 24 stroke icons (stroke 1.8, round caps and joins) above 11 px / 600 labels with 0.66 px tracking.',
+                'Motion: one critically damped spring drives bead position; the socket shoulders diverge with signed speed and settle back.',
+                'Theme light is the default plate #FFFFFF to #F1EDF6; theme dark uses #1B1529 to #0C0814.',
+            ],
+            webBuild: [
+                'One route at /, full-viewport stage, no navbar, no footer, no extra sections.',
+                'Mobile-first layout locked to a 390 x 844 stage, centred, letterboxed on larger screens.',
+                'One screen only: the bar, its five tabs, and the bead. No onboarding, no page navigation, no authentication.',
+                'All text, spacing, radii, and colours come from the tokens below.',
+            ],
+            webNotes: [
+                'Use React function components with TypeScript and Tailwind utility classes.',
+                'Use component state for the selected index only; the bead is a single animated element, not one per tab.',
+                'Drive the bead with one requestAnimationFrame spring, and keep the plate path imperative so it never re-renders per frame.',
+                'Copy, icons, labels, and accent colours must match the reference exactly.',
+            ],
+            webAcceptance: [
+                'At 390 x 844 the bar matches the reference within a few pixels: bead size, socket depth, icon weight, label size.',
+                'Tapping a tab moves the bead to that slot and the socket follows with no overshoot.',
+                'No console errors, no layout overflow, motion respects reduce-motion.',
+            ],
+            acceptanceCriteria: [
+                'Tapping each of the five tabs moves the bead to that slot and fires onChange with the matching index.',
+                'A horizontal drag scrubs the bead, and release selects the nearest tab.',
+                'The selected tab is exposed with accessibilityState selected and the bar keeps a tablist label.',
+                'Reduce-motion snaps the bead instead of springing it.',
+            ],
+            hostCallbacks: ['value', 'defaultValue', 'onChange'],
+        },
+        preview: () => React.createElement(MeniscusTabBarMobilePreview),
+        playPreview: () => React.createElement(MeniscusTabBarMobilePreview, { showHomeIndicator: false }),
+    },
+];

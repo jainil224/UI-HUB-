@@ -657,7 +657,7 @@ const VibeSystemSection = React.memo(({
     // Locked tools give visible feedback instead of a silent no-op
     const handleToolSelect = React.useCallback((tool: AISystem, locked?: boolean) => {
         if (locked) {
-            onToastStatus('PRO TOOL — UPGRADE TO UNLOCK');
+            onToastStatus('PRO TOOL â€” UPGRADE TO UNLOCK');
             return;
         }
         setAiSystem(tool);
@@ -703,7 +703,7 @@ const VibeSystemSection = React.memo(({
             setFetchedPrompt(result.prompt || getFallbackVibePrompt(item.id, aiSystem, item, variant, customizedSource));
 
             if (result.ok) {
-                // Premium trial consumed on the server — reflect remaining count + expiry.
+                // Premium trial consumed on the server â€” reflect remaining count + expiry.
                 // Entitled users (Pro OR component bought) never consume trials.
                 if (!isProUser && !isEntitled && PRO_ONLY_TOOLS.includes(aiSystem)) {
                     if (typeof result.trialsRemaining === 'number' && result.trialsRemaining >= 0) {
@@ -726,7 +726,7 @@ const VibeSystemSection = React.memo(({
                 setTrialBlocked({ blocked: false });
                 setShowAuthModal(true);
             } else {
-                // Network/server error on premium tool — don't bypass; show terminal fallback but
+                // Network/server error on premium tool â€” don't bypass; show terminal fallback but
                 // keep last known trial state.
                 setTrialBlocked({ blocked: false });
             }
@@ -766,7 +766,7 @@ const VibeSystemSection = React.memo(({
         [vibeExpanded, vibeCanExpand, deferredVibePrompt, vibeLines, vibePreviewLineCount]
     );
 
-    // Terminal overlay states — when locked, render the full native lock screen (no collapse footer).
+    // Terminal overlay states â€” when locked, render the full native lock screen (no collapse footer).
     const showAuthOverlay = (!user || user.isAnonymous) && !FREE_PROMPT_TOOLS.includes(aiSystem);
     const showProOverlay = item.isPremium
         ? !isEntitled
@@ -842,12 +842,12 @@ const VibeSystemSection = React.memo(({
                         }`}>
                             <Zap size={11} />
                             {promptCopiesRemaining !== 0
-                                ? `${promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining} Cop${promptCopiesRemaining === 1 ? 'y' : 'ies'} Left Today • Lovable + Cursor`
-                                : 'Daily Limit Reached — Upgrade Or Buy Credits'}
+                                ? `${promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining} Cop${promptCopiesRemaining === 1 ? 'y' : 'ies'} Left Today â€¢ Lovable + Cursor`
+                                : 'Daily Limit Reached â€” Upgrade Or Buy Credits'}
                         </span>
                     )}
                 </div>
-                {/* Mobile: wrap chips — every tool visible, one-tap select */}
+                {/* Mobile: wrap chips â€” every tool visible, one-tap select */}
                 <div className="flex flex-wrap gap-2 px-2 sm:hidden">
                     {PROMPT_OPTIONS.map(({ system: tool }) => {
                         const locked = isToolLocked(tool);
@@ -998,7 +998,7 @@ const VibeSystemSection = React.memo(({
                                                     onClick={onBuyComponent}
                                                     className="brutal-btn-primary bg-brand-yellow! border-brand-yellow! hover:bg-brand-yellow! text-black px-8 py-3 text-xs font-black uppercase tracking-widest"
                                                 >
-                                                    <Zap size={13} /> Buy This Component {buyLabel ? `· ${buyLabel}` : ''}
+                                                    <Zap size={13} /> Buy This Component {buyLabel ? `Â· ${buyLabel}` : ''}
                                                 </button>
                                             )}
                                             <Link to="/pricing">
@@ -1045,7 +1045,7 @@ const VibeSystemSection = React.memo(({
                             showVibeCollapsed ? (
                                 <div className="flex flex-col items-center gap-3 px-4 py-4 sm:py-5 bg-brand-surface border-t-2 border-neutral-800">
                                     <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 text-center leading-relaxed">
-                                        Previewing {vibePreviewLineCount} of {vibeLineCount} lines — click to reveal the full AI blueprint
+                                        Previewing {vibePreviewLineCount} of {vibeLineCount} lines â€” click to reveal the full AI blueprint
                                     </p>
                                     <button
                                         onClick={() => setVibeExpanded(true)}
@@ -1063,7 +1063,7 @@ const VibeSystemSection = React.memo(({
                                 >
                                     <ChevronUp size={14} strokeWidth={2.5} className="group-hover:-translate-y-0.5 transition-transform" />
                                     <span>Collapse Blueprint</span>
-                                    <span className="hidden sm:inline text-[10px] font-mono tracking-widest text-neutral-500 normal-case">— hide the full blueprint</span>
+                                    <span className="hidden sm:inline text-[10px] font-mono tracking-widest text-neutral-500 normal-case">â€” hide the full blueprint</span>
                                 </button>
                             )
                         )}
@@ -1121,7 +1121,7 @@ class PreviewErrorBoundary extends React.Component<
                         }}
                         className="px-5 py-2 rounded-xl bg-brand-blue hover:bg-brand-blue/90 text-white font-mono text-xs font-bold uppercase tracking-wider border border-white/20 transition-all shadow-[3px_3px_0px_0px_#000000] cursor-pointer hover:scale-105 active:scale-95"
                     >
-                        ↻ Reload Component
+                        â†» Reload Component
                     </button>
                 </div>
             );
@@ -1206,7 +1206,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
         });
     }, [item.id]);
 
-    // Wheel passthrough — only when the preview actually nests its own scroller.
+    // Wheel passthrough â€” only when the preview actually nests its own scroller.
     //
     // The library scrolls its own main column, and a preview can nest an
     // `overflow-hidden` stage around an inner scroller, which kills native scroll
@@ -1336,14 +1336,14 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
         }
         checkout.startCheckout({
             user,
-            description: `${item.title} — Single Component`,
+            description: `${item.title} â€” Single Component`,
             amount: currency === 'INR' ? COMPONENT_PRICE.inr : COMPONENT_PRICE.usd,
             currency,
             orderExtra: { purchaseType: 'component', componentId: item.id, planId: 'bundle' },
             verifyExtra: { purchaseType: 'component', componentId: item.id, planId: 'bundle', tier: 'bundle' },
             onSuccess: async () => {
                 await refreshProStatus();
-                showToastStatus('COMPONENT UNLOCKED ✓');
+                showToastStatus('COMPONENT UNLOCKED âœ“');
             },
         });
     };
@@ -1363,7 +1363,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
         // free users before anything is fetched or written to the clipboard.
         if (item.isPremium && !canAccessComponent) {
             setPromptMenuOpen(false);
-            showToastStatus(`LOCKED — BUY FOR ${buyPriceLabel} OR UPGRADE TO PRO`);
+            showToastStatus(`LOCKED â€” BUY FOR ${buyPriceLabel} OR UPGRADE TO PRO`);
             return;
         }
 
@@ -1378,11 +1378,11 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
             // Mirror the VIBE terminal exactly: server prompt first, local fallback otherwise.
             const token = user && !user.isAnonymous ? await user.getIdToken() : undefined;
             const result = await fetchVibePrompt(item.id, system, token, item, variant, customizedSource);
-            // Server refused — premium component without an entitlement. Never copy
+            // Server refused â€” premium component without an entitlement. Never copy
             // the local fallback here: it also embeds the source.
             if (result.code === 'PREMIUM_REQUIRED') {
                 setPromptMenuOpen(false);
-                showToastStatus(`LOCKED — BUY FOR ${buyPriceLabel} OR UPGRADE TO PRO`);
+                showToastStatus(`LOCKED â€” BUY FOR ${buyPriceLabel} OR UPGRADE TO PRO`);
                 return;
             }
             const prompt = result.prompt || getFallbackVibePrompt(item.id, system, item, variant, customizedSource);
@@ -1565,10 +1565,10 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                 code: typeof item.code === 'string' ? item.code : '',
             });
             setCollectionPopover(false);
-            showToastStatus("SAVED TO COLLECTION ✓");
+            showToastStatus("SAVED TO COLLECTION âœ“");
         } catch (err: any) {
             if (err?.code === 'VAULT_LIMIT') {
-                showToastStatus("VAULT LIMIT REACHED — UPGRADE TO PRO");
+                showToastStatus("VAULT LIMIT REACHED â€” UPGRADE TO PRO");
                 setCollectionPopover(false);
                 navigate('/pricing');
             } else {
@@ -1593,7 +1593,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
             }
             setIsFavorited(true);
             await saveToFavorites(user?.uid, item);
-            showToastStatus("SAVED TO FAVORITES ❤️");
+            showToastStatus("SAVED TO FAVORITES â¤ï¸");
         }
     };
 
@@ -1613,7 +1613,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
             document.body.removeChild(ta);
         }
         setSharePopover(false);
-        showToastStatus('SHARE LINK COPIED ✓');
+        showToastStatus('SHARE LINK COPIED âœ“');
         logUserActivity({
             type: 'component.share',
             metadata: { componentId: item.id, title: item.title, category: item.category, method: 'copy-link' }
@@ -1630,7 +1630,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
         if (navigator.share) {
             try {
                 await navigator.share({
-                    title: `${item.title} — UI HUB`,
+                    title: `${item.title} â€” UI HUB`,
                     text: item.description || `Check out ${item.title} from UI HUB`,
                     url: componentShareUrl,
                 });
@@ -1887,7 +1887,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
             transition={{ duration: 0.4, ease: "easeOut" }}
             className="flex flex-col gap-6 md:gap-8 pb-6 w-full"
         >
-            {/* ── Section: Overview & Header ── */}
+            {/* â”€â”€ Section: Overview & Header â”€â”€ */}
             <div id="overview" className="flex flex-col space-y-4 pt-2">
                 {/* Breadcrumbs */}
                 <div className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-[10px] sm:text-xs font-mono text-neutral-400 uppercase tracking-wider">
@@ -2010,7 +2010,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                             onClick={() => void handleSaveToCollection(c.id)}
                                                             className="flex items-center gap-2.5 px-3 py-2.5 rounded-md border-2 border-neutral-800 hover:border-brand-yellow text-left transition-colors cursor-pointer disabled:opacity-50"
                                                         >
-                                                            <span className="text-lg">{c.icon || '🗂️'}</span>
+                                                            <span className="text-lg">{c.icon || 'ðŸ—‚ï¸'}</span>
                                                             <span className="flex-1 min-w-0">
                                                                 <span className="block text-xs font-black uppercase tracking-wider text-white truncate">{c.name}</span>
                                                                 <span className="block text-[10px] text-neutral-500">{c.itemCount} saved</span>
@@ -2025,7 +2025,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                             </AnimatePresence>
                         </div>
 
-                        {/* ── Share component ── */}
+                        {/* â”€â”€ Share component â”€â”€ */}
                         <div className="relative">
                             <button
                                 type="button"
@@ -2072,7 +2072,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                     <Link2 size={15} className="text-brand-yellow shrink-0" />
                                                     <span className="flex-1 min-w-0">
                                                         <span className="block text-xs font-black uppercase tracking-wider text-white">Copy link</span>
-                                                        <span className="block text-[10px] text-neutral-500">{`${window.location.host}/library?id=…`}</span>
+                                                        <span className="block text-[10px] text-neutral-500">{`${window.location.host}/library?id=â€¦`}</span>
                                                     </span>
                                                 </button>
                                             </div>
@@ -2085,7 +2085,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                 </div>
             </div>
 
-            {/* ── Action Toolbar: Tabs + Fullscreen ── */}
+            {/* â”€â”€ Action Toolbar: Tabs + Fullscreen â”€â”€ */}
             <div className="flex items-center justify-between gap-2 sm:gap-4 py-2 bg-brand-bg/95 border-y-2 border-neutral-800">
                 <div className="flex items-center flex-1 sm:flex-initial gap-1 sm:gap-2 p-1 bg-black border-2 border-white rounded-lg brutal-shadow-black min-w-0">
                     <button
@@ -2268,7 +2268,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                     Copy Vibe Prompt
                                                     {!isProUser && !ownsComponent && (
                                                         <span className="ml-1 text-brand-yellow">
-                                                            · {promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining}/5 left (Lovable + Cursor)
+                                                            Â· {promptCopiesRemaining < 0 ? 5 : promptCopiesRemaining}/5 left (Lovable + Cursor)
                                                         </span>
                                                     )}
                                                 </div>
@@ -2335,7 +2335,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                             {(() => {
                                 const isSelfScrolling = item.category === 'text-scroll' || item.isFullBleed;
                                 const isCanvasLike = ['interactive-background', 'particles-background', 'background', '3d', 'space', 'cursor'].includes(item.category);
-                                const isEdgeToEdge = isSelfScrolling || isCanvasLike || ['button', 'text', 'effect', 'image-interaction', 'loader', 'navbar', 'section', 'hero'].includes(item.category);
+                                const isEdgeToEdge = isSelfScrolling || isCanvasLike || ['button', 'text', 'effect', 'image-interaction', 'loader', 'navbar', 'navigation', 'section', 'hero'].includes(item.category);
                                 const needsPadding = !isEdgeToEdge && !item.isFullBleed && item.category === 'form';
                                 return (
                                     <div
@@ -2364,11 +2364,11 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                                             <PreviewInteractionProvider
                                                                 className={`w-full ${isEdgeToEdge ? 'h-full' : 'flex-1 flex flex-col'}`}
                                                                 centerContent={!item.isFullBleed && !isCanvasLike}
-                                                                persistAutoDemo={['button', 'text', 'text-scroll', 'image-interaction', 'particles-background', 'interactive-background', 'background', 'loader', '3d', 'space', 'scroll', 'effect', 'navbar', 'footer', 'form', 'cursor'].includes(item.category)}
+                                                                persistAutoDemo={['button', 'text', 'text-scroll', 'image-interaction', 'particles-background', 'interactive-background', 'background', 'loader', '3d', 'space', 'scroll', 'effect', 'navbar', 'navigation', 'footer', 'form', 'cursor'].includes(item.category)}
                                                                 replayAutoDemo={item.category === 'button'}
                                                                 autoClickAutoDemo={['image-interaction', 'loader'].includes(item.category) || item.id === 'cards-beam' || item.id === '3d-slider'}
-                                                                autoDemo={['button','text','text-scroll','image-interaction','particles-background','interactive-background','background','loader','3d','space','scroll','effect','navbar','footer','form','cursor'].includes(item.category)}
-                                                                allowIdlePointerEvents={item.category === 'text-scroll'}
+                                                                autoDemo={['button','text','text-scroll','image-interaction','particles-background','interactive-background','background','loader','3d','space','scroll','effect','navbar','navigation','footer','form','cursor'].includes(item.category)}
+                                                                allowIdlePointerEvents={item.category === 'text-scroll' || item.category === 'navigation'}
                                                             >
                                                                 {item.preview({ showDemoButton: true, variant, onCustomize: handleCustomize })}
                                                             </PreviewInteractionProvider>
@@ -2478,7 +2478,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                 <div className="flex flex-wrap items-center gap-2 px-3 py-2 bg-black border-2 border-white text-[10px] font-black uppercase tracking-widest">
                                     <span className="text-neutral-500">Active variant</span>
                                     <span className="text-white">{activeVariant.label}</span>
-                                    <span className="text-neutral-600">— full switcher source below</span>
+                                    <span className="text-neutral-600">â€” full switcher source below</span>
                                 </div>
                             )}
                             <div className="rounded-lg overflow-hidden border-2 border-white bg-brand-surface brutal-shadow-black">
@@ -2500,7 +2500,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                         >
                                             <ChevronUp size={14} strokeWidth={2.5} className="group-hover:-translate-y-0.5 transition-transform" />
                                             <span>Collapse Snippet</span>
-                                            <span className="hidden sm:inline text-[10px] font-mono tracking-widest text-neutral-500 normal-case">— hide the full source</span>
+                                            <span className="hidden sm:inline text-[10px] font-mono tracking-widest text-neutral-500 normal-case">â€” hide the full source</span>
                                         </button>
                                     </>
                                 ) : (
@@ -2521,7 +2521,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                         </div>
                                         <div className="flex flex-col items-center gap-3 px-4 py-4 sm:py-5 bg-brand-surface border-t-2 border-neutral-800">
                                             <p className="text-[10px] font-mono uppercase tracking-widest text-neutral-500 text-center leading-relaxed">
-                                                Previewing {previewLineCount} of {sourceLineCount} lines — click to reveal the full {sourceFileName}
+                                                Previewing {previewLineCount} of {sourceLineCount} lines â€” click to reveal the full {sourceFileName}
                                             </p>
                                             <button
                                                 onClick={() => setSnippetExpanded(true)}
@@ -2573,7 +2573,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                 )}
             </AnimatePresence>
 
-            {/* ── Use with AI ── */}
+            {/* â”€â”€ Use with AI â”€â”€ */}
             <UseWithAI isPremium={!!item.isPremium} componentId={item.id} />
 
             <AuthRequiredModal
@@ -2599,7 +2599,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
     );
 };
 
-/* ── Use with AI section ── */
+/* â”€â”€ Use with AI section â”€â”€ */
 import { MCP_BASE_URL } from '../../../../utils/mcpConfig';
 const MCP_SERVER_URL = MCP_BASE_URL;
 
@@ -2644,7 +2644,7 @@ const UseWithAI: React.FC<{ isPremium: boolean; componentId: string }> = ({ isPr
                             {isPremium && (
                                 <p className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-brand-yellow">
                                     <Lock size={13} />
-                                    Premium component — full MCP source access requires a Pro subscription or a single-component purchase.
+                                    Premium component â€” full MCP source access requires a Pro subscription or a single-component purchase.
                                 </p>
                             )}
                         </div>

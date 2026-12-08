@@ -18,8 +18,9 @@ export const RELATED_CATEGORIES: Record<string, string[]> = {
     scroll: ['text-scroll', 'effect'],
     'image-interaction': ['effect', 'scroll'],
     button: ['effect', 'navbar'],
-    navbar: ['footer', 'button'],
+    navbar: ['footer', 'button', 'navigation'],
     footer: ['navbar', 'button'],
+    navigation: ['navbar', 'footer'],
     loader: ['effect', 'background'],
     form: ['button', 'effect'],
 };

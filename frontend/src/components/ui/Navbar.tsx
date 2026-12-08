@@ -4,7 +4,7 @@ import { Link, useLocation, useNavigate } from 'react-router-dom';
 import {
     Menu, X, LogOut, User as UserIcon, Heart, Trash2,
     ArrowUpRight, ChevronDown, Grid2X2, PanelsTopLeft,
-    LayoutTemplate, Sparkles, Search,
+    LayoutTemplate, Sparkles, Search, Monitor, Smartphone,
 } from 'lucide-react';
 const logo = '/logo.svg';
 import PlanBadge, { PlanTier } from './PlanBadge';
@@ -28,6 +28,7 @@ const Navbar = ({ hasPromoBanner = false }: NavbarProps) => {
     const location = useLocation();
     const navigate = useNavigate();
     const isLibrary = location.pathname.startsWith('/library');
+    const isMobileSection = location.pathname.startsWith('/mobile');
     const isHomePage = location.pathname === '/';
     const [favorites, setFavorites] = useState<FavoriteItem[]>([]);
     const [showFavDropdown, setShowFavDropdown] = useState(false);
@@ -178,6 +179,7 @@ const Navbar = ({ hasPromoBanner = false }: NavbarProps) => {
                             <p className="px-3 pb-2 pt-1.5 text-[10px] font-semibold text-white/30 uppercase tracking-widest">Libraries</p>
                             {[
                                 { to: '/library', label: 'Components', description: 'Ready-made UI building blocks', Icon: Grid2X2, color: '#1F4BFF' },
+                                { to: '/mobile', label: 'Mobile Components', description: 'React Native & Expo components', Icon: Smartphone, color: '#38BDF8' },
                                 { to: '/templates', label: 'Templates', description: 'Complete pages to customize', Icon: LayoutTemplate, color: '#8B5CF6' },
                                 { to: SECTIONS_ANCHOR, label: 'Build with UI HUB', description: 'Section-level layouts', Icon: PanelsTopLeft, color: '#06B6D4' },
                             ].map(({ to, label, description, Icon, color }) => (
@@ -368,8 +370,40 @@ const Navbar = ({ hasPromoBanner = false }: NavbarProps) => {
                             <Link to="/pricing"><span className={navBtn(isPricing)}>PRICING</span></Link>
                         </nav>
 
-                        {/* Right side: Search + avatar/name/PRO + logout */}
+                        {/* Right side: Web/Mobile toggle + Search + avatar/name/PRO + logout */}
                         <div className="flex items-center gap-2 shrink-0">
+                            {/* Web | Mobile segmented pill toggle */}
+                            <div
+                                role="group"
+                                aria-label="Switch between Web and Mobile components"
+                                className="inline-flex items-center rounded-full border border-white/[0.12] bg-[#12131A] p-0.5"
+                            >
+                                <button
+                                    type="button"
+                                    onClick={() => navigate('/library')}
+                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                                        !isMobileSection
+                                            ? 'bg-[#262835] text-white shadow-sm'
+                                            : 'text-white/45 hover:text-white/80'
+                                    }`}
+                                >
+                                    <Monitor size={12} className={!isMobileSection ? 'text-[#5B82FF]' : 'text-white/45'} />
+                                    <span>Web</span>
+                                </button>
+                                <button
+                                    type="button"
+                                    onClick={() => navigate('/mobile')}
+                                    className={`inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                                        isMobileSection
+                                            ? 'bg-[#262835] text-white shadow-sm'
+                                            : 'text-white/45 hover:text-white/80'
+                                    }`}
+                                >
+                                    <Smartphone size={12} className={isMobileSection ? 'text-[#5B82FF]' : 'text-white/45'} />
+                                    <span>Mobile</span>
+                                </button>
+                            </div>
+
                             {/* Search — matches image: wide box with border, SEARCH... placeholder */}
                             <div className={`flex items-center gap-2 px-3 py-[7px] border transition-all duration-200 ${
                                 searchFocused
@@ -482,6 +516,29 @@ const Navbar = ({ hasPromoBanner = false }: NavbarProps) => {
                                             <PlanBadge tier={planTier} size="sm" showIcon className="shrink-0" />
                                         </Link>
                                     )}
+                                    {/* Web / Mobile switch in drawer */}
+                                    <div className="mb-2 flex items-center gap-1 rounded-xl border border-white/[0.08] bg-[#12131A] p-1">
+                                        <button
+                                            type="button"
+                                            onClick={() => { navigate('/library'); setIsOpen(false); }}
+                                            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                                                !isMobileSection ? 'bg-[#262835] text-white' : 'text-white/45 hover:text-white'
+                                            }`}
+                                        >
+                                            <Monitor size={13} className={!isMobileSection ? 'text-[#5B82FF]' : ''} />
+                                            <span>Web</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => { navigate('/mobile'); setIsOpen(false); }}
+                                            className={`flex flex-1 items-center justify-center gap-1.5 rounded-lg py-2 text-xs font-bold transition-all cursor-pointer ${
+                                                isMobileSection ? 'bg-[#262835] text-white' : 'text-white/45 hover:text-white'
+                                            }`}
+                                        >
+                                            <Smartphone size={13} className={isMobileSection ? 'text-[#5B82FF]' : ''} />
+                                            <span>Mobile</span>
+                                        </button>
+                                    </div>
                                     {/* Drawer search */}
                                     <div className="flex items-center gap-2 px-3 py-2.5 rounded-xl bg-white/[0.04] border border-white/[0.07] mb-1">
                                         <Search size={13} className="text-white/30 shrink-0" />

@@ -204,14 +204,32 @@ const Toast = ({
     position = 'bottom-right',
     copy,
 }: ToastProps) => {
+    // Every new notification restarts the auto-hide clock and the drain bar,
+    // even when it repeats the message already on screen. Without this, a second
+    // copy inside the first toast's lifetime inherits the old deadline and can
+    // vanish after a few hundred milliseconds.
+    const signature = React.useRef<{
+        copy: CopyNotification | null;
+        message: string;
+        sequence: number;
+    }>({ copy: null, message: '', sequence: 0 });
+
+    if (signature.current.copy !== copy || signature.current.message !== message) {
+        signature.current = {
+            copy,
+            message,
+            sequence: signature.current.sequence + 1,
+        };
+    }
+    const sequence = signature.current.sequence;
+
     React.useEffect(() => {
-        if (isVisible) {
-            const timer = setTimeout(() => {
-                onClose();
-            }, duration);
-            return () => clearTimeout(timer);
-        }
-    }, [isVisible, onClose, duration]);
+        if (!isVisible) return;
+        const timer = setTimeout(() => {
+            onClose();
+        }, duration);
+        return () => clearTimeout(timer);
+    }, [isVisible, onClose, duration, sequence]);
 
     const hasRichContent = Boolean(image || logo);
     const isCenter = Boolean(copy) || position === 'bottom-center';
@@ -229,7 +247,7 @@ const Toast = ({
                     }
                 >
                     <motion.div
-                        key={`${message}-${copy?.itemTitle ?? ''}-${copy?.copiedFileName ?? ''}`}
+                        key={`${message}-${copy?.itemTitle ?? ''}-${copy?.copiedFileName ?? ''}-${sequence}`}
                         initial={{ opacity: 0, y: 20, scale: 0.95 }}
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: 10, scale: 0.95 }}

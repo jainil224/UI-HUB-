@@ -25,6 +25,7 @@ const SmoothScroll: React.FC<SmoothScrollProps> = ({ children }) => {
         const isComponentRoute = /^\/components\/[^/]+(\/[^/]+)?$/.test(location.pathname);
         if (
             location.pathname.startsWith('/demo') ||
+            location.pathname.startsWith('/mobile') ||
             location.pathname.startsWith('/library') ||
             isComponentRoute ||
             location.pathname.startsWith('/templates') ||

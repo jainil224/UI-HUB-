@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { BrowserRouter, Routes, Route, useLocation, Navigate } from 'react-router-dom';
 import { useTheme } from './context/ThemeContext';
 import Navbar from './components/ui/Navbar';
@@ -7,6 +7,8 @@ import { useBlackFridayOffer } from './utils/useBlackFridayOffer';
 import Footer from './components/ui/Footer';
 const HomePage = React.lazy(() => import('./pages/HomePage/HomePage'));
 const LibraryPage = React.lazy(() => import('./pages/LibraryPage/LibraryPage'));
+const MobileLibraryPage = React.lazy(() => import('./pages/MobilePage/MobileLibraryPage'));
+const MobilePlayPage = React.lazy(() => import('./pages/MobilePage/MobilePlayPage'));
 const FavoritesPage = React.lazy(() => import('./pages/Dashboard/FavoritesPage'));
 const ProfilePage = React.lazy(() => import('./pages/Profile/ProfilePage'));
 const DashboardLayout = React.lazy(() => import('./pages/Dashboard/DashboardLayout'));
@@ -118,6 +120,8 @@ const AppShell = () => {
   }, [location.pathname]);
   const isComponentRoute = /^\/components\/[^/]+(\/[^/]+)?$/.test(location.pathname);
   const isLibrary = location.pathname.startsWith('/library') || isComponentRoute;
+  const isMobileSection = location.pathname.startsWith('/mobile');
+  const isMobilePlay = /^\/mobile\/[^/]+\/play\/?$/.test(location.pathname);
   const isDashboard = location.pathname.startsWith('/dashboard');
   const isAdmin = location.pathname.startsWith('/admin');
   const isAuth = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/forgot-password';
@@ -128,7 +132,7 @@ const AppShell = () => {
   const isBuildWithUIHub = location.pathname.startsWith('/build-with-ui-hub');
 
   const isBlackFridayOfferActive = useBlackFridayOffer();
-  const showSiteNav = !isDemo && !isAdmin;
+  const showSiteNav = !isDemo && !isAdmin && !isMobilePlay;
   const showNavbarPromoOffset = showSiteNav && isBlackFridayOfferActive;
 
   return (
@@ -230,6 +234,9 @@ const AppShell = () => {
               <Route path="/payment-policy" element={<PaymentPolicyPage />} />
               <Route path="/cookies" element={<CookieSettingsPage />} />
               <Route path="/templates" element={<TemplatesPage />} />
+              <Route path="/mobile" element={<MobileLibraryPage />} />
+              <Route path="/mobile/:id/play" element={<MobilePlayPage />} />
+              <Route path="/mobile/:id" element={<MobileLibraryPage />} />
               <Route path="/templates/:id" element={<TemplateDetailPage />} />
               <Route path="/build-with-ui-hub" element={<BuildWithUIHubPage />} />
               <Route path="/build-with-ui-hub/:slug" element={<BuildWithUIHubDetailPage />} />
@@ -241,16 +248,16 @@ const AppShell = () => {
           </React.Suspense>
         </main>
 
-        {!isLibrary && !isAuth && !isDemo && !isDashboard && !isAdmin && !isTemplates && !isBuildWithUIHub && !isProfile && <Footer />}
+        {!isLibrary && !isMobileSection && !isAuth && !isDemo && !isDashboard && !isAdmin && !isTemplates && !isBuildWithUIHub && !isProfile && <Footer />}
       </div>
 
       <TopLoader />
-      {isBlackFridayOfferActive && <BlackFridayBanner />}
+      {isBlackFridayOfferActive && !isMobilePlay && <BlackFridayBanner />}
       {showSiteNav && <Navbar hasPromoBanner={showNavbarPromoOffset} />}
-      {!isLibrary && <ScrollToTop />}
+      {!isLibrary && !isMobileSection && <ScrollToTop />}
             <RouteSeoGuard />
-      <CookieBanner />
-      <PushNotificationPrompt />
+      {!isMobilePlay && <CookieBanner />}
+      {!isMobilePlay && <PushNotificationPrompt />}
     </>
   );
 };

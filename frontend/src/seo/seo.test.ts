@@ -73,6 +73,14 @@ describe('noindex handling for client-side navigation', () => {
         expect(isSeoNoIndexPath(path)).toBe(false);
     });
 
+    // The mobile library is an SPA docs view and /mobile/:id/play is a utility
+    // surface, so neither is prerendered or present in the sitemap.
+    it('keeps the mobile library and play surfaces out of the index', () => {
+        expect(isSeoNoIndexPath('/mobile')).toBe(true);
+        expect(isSeoNoIndexPath('/mobile/monea-onboarding')).toBe(true);
+        expect(isSeoNoIndexPath('/mobile/monea-onboarding/play')).toBe(true);
+    });
+
     it('normalizes trailing slashes for private paths', () => {
         expect(isSeoNoIndexPath('/library/')).toBe(true);
         expect(isSeoNoIndexPath('/')).toBe(false);
