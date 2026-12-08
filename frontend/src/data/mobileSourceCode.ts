@@ -2081,3 +2081,679 @@ const styles = StyleSheet.create({
   dock: { paddingHorizontal: 16, paddingTop: 32, paddingBottom: 12 },
 });
 `;
+
+export const APPLE_LIQUID_GLASS_TAB_BAR_RN = `/**
+ * Apple Liquid Glass Tab Bar - Expo React Native port of the UI HUB web stage.
+ *
+ * Three tabs sit on a black pill; one glass lens springs between them and the
+ * tab row re-balances around it, so the lens always lands under the label it
+ * belongs to. Geometry is the web stage ratio: plate 4.34:1, lens 0.387 of the
+ * plate width and 1.4 plate heights tall, tab centres at 0.164 / 0.511 / 0.848.
+ *
+ * Motion is one damped spring (damping ratio 0.53 -> ~14% overshoot) on an
+ * Animated.Value; reduce-motion snaps instead of springing.
+ */
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import {
+  AccessibilityInfo,
+  Animated,
+  Pressable,
+  StyleSheet,
+  View,
+  type LayoutChangeEvent,
+  type StyleProp,
+  type ViewStyle,
+} from 'react-native';
+import { LinearGradient } from 'expo-linear-gradient';
+import Svg, { Circle, Path, Rect } from 'react-native-svg';
+
+export type GlassTab = {
+  label: string;
+  /** 24pt icon built from react-native-svg primitives. */
+  icon: React.ReactNode;
+};
+
+export const GLASS_TABS: GlassTab[] = [
+  {
+    label: 'Home',
+    icon: (
+      <Path
+        fill="currentColor"
+        stroke="currentColor"
+        strokeWidth={10}
+        strokeLinejoin="round"
+        d="M34 6 63 29V67H50V58a11 11 0 0 0-11-11H29a11 11 0 0 0-11 11v9H5V29Z"
+      />
+    ),
+  },
+  {
+    label: 'Analytics',
+    icon: (
+      <>
+        <Rect
+          x={6}
+          y={11}
+          width={58}
+          height={58}
+          rx={20}
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={8}
+        />
+        <Path
+          d="M20 47 31 36 40 44 54 30"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={6}
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <Circle cx={61} cy={11} r={8} fill="currentColor" />
+      </>
+    ),
+  },
+  {
+    label: 'Account',
+    icon: (
+      <>
+        <Circle cx={30} cy={20} r={16} fill="currentColor" />
+        <Rect x={5} y={47} width={52} height={23} rx={11.5} fill="currentColor" />
+        <Path
+          d="M55 8a13 13 0 1 1 0 26"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={7}
+          strokeLinecap="round"
+        />
+        <Path
+          d="M57 47h6a10 10 0 0 1 10 10v13"
+          fill="none"
+          stroke="currentColor"
+          strokeWidth={7}
+          strokeLinecap="round"
+        />
+      </>
+    ),
+  },
+];
+
+export type AppleLiquidGlassTabBarProps = {
+  tabs?: GlassTab[];
+  /** Controlled selected index. Leave out to let the bar manage it. */
+  value?: number;
+  defaultValue?: number;
+  onChange?: (index: number) => void;
+  /** Plate height in points. Width follows at 4.34:1, capped by the container. */
+  height?: number;
+  style?: StyleProp<ViewStyle>;
+};
+
+/** Tab centres and lens centre as a fraction of the plate, per active index. */
+const SLOTS: number[][] = [
+  [0.164, 0.511, 0.848],
+  [0.128, 0.497, 0.869],
+  [0.138, 0.47, 0.838],
+];
+const LENS = [0.15, 0.496, 0.844];
+const TAB_W = 56;
+
+export default function AppleLiquidGlassTabBar({
+  tabs = GLASS_TABS,
+  value,
+  defaultValue = 0,
+  onChange,
+  height = 74,
+  style,
+}: AppleLiquidGlassTabBarProps) {
+  const count = tabs.length;
+  const clamped = useCallback(
+    (n: number) => Math.max(0, Math.min(count - 1, n)),
+    [count],
+  );
+
+  const [inner, setInner] = useState(() => clamped(defaultValue));
+  const index = clamped(value === undefined ? inner : value);
+
+  const [containerW, setContainerW] = useState(320);
+  const plateW = Math.min(Math.max(200, containerW - 32), height * 4.34);
+  const lensW = plateW * 0.387;
+  const lensH = height * 1.405;
+
+  const slot = useRef(new Animated.Value(index)).current;
+  const reduce = useRef(false);
+
+  useEffect(() => {
+    let alive = true;
+    AccessibilityInfo.isReduceMotionEnabled().then((on) => {
+      if (alive) reduce.current = on;
+    });
+    const sub = AccessibilityInfo.addEventListener('reduceMotionChanged', (on) => {
+      reduce.current = on;
+    });
+    return () => {
+      alive = false;
+      sub.remove();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (reduce.current) {
+      slot.setValue(index);
+      return;
+    }
+    Animated.spring(slot, {
+      toValue: index,
+      stiffness: 140,
+      damping: 12.5,
+      mass: 1,
+      restDisplacementThreshold: 0.001,
+      restSpeedThreshold: 0.001,
+      useNativeDriver: false,
+    }).start();
+  }, [index, slot]);
+
+  const select = useCallback(
+    (n: number) => {
+      const next = clamped(n);
+      if (value === undefined) setInner(next);
+      onChange?.(next);
+    },
+    [clamped, onChange, value],
+  );
+
+  const onLayout = useCallback((event: LayoutChangeEvent) => {
+    setContainerW(event.nativeEvent.layout.width);
+  }, []);
+
+  const lensX = useMemo(
+    () =>
+      slot.interpolate({
+        inputRange: [0, 1, 2],
+        outputRange: LENS.map((f) => f * plateW - lensW / 2),
+        extrapolate: 'clamp',
+      }),
+    [slot, plateW, lensW],
+  );
+
+  const tabX = useMemo(
+    () =>
+      tabs.map((_, i) =>
+        slot.interpolate({
+          inputRange: [0, 1, 2],
+          outputRange: SLOTS.map((row) => row[i % 3] * plateW - TAB_W / 2),
+          extrapolate: 'clamp',
+        }),
+      ),
+    [slot, plateW, tabs],
+  );
+
+  const lift = useMemo(
+    () =>
+      tabs.map((_, i) =>
+        slot.interpolate({
+          inputRange: [0, 1, 2],
+          outputRange: [0, 1, 2].map((active) => (active === i ? -9 : 0)),
+          extrapolate: 'clamp',
+        }),
+      ),
+    [slot, tabs],
+  );
+
+  const labelOpacity = useMemo(
+    () =>
+      tabs.map((_, i) =>
+        slot.interpolate({
+          inputRange: [0, 1, 2],
+          outputRange: [0, 1, 2].map((active) => (active === i ? 1 : 0)),
+          extrapolate: 'clamp',
+        }),
+      ),
+    [slot, tabs],
+  );
+
+  return (
+    <View style={[styles.stage, style]} onLayout={onLayout}>
+      <LinearGradient
+        colors={['#c1cacc', '#99a1a5', '#71787f']}
+        locations={[0.333, 0.5, 0.667]}
+        start={{ x: 0.08, y: 0 }}
+        end={{ x: 0.92, y: 1 }}
+        style={StyleSheet.absoluteFill}
+      />
+      <View pointerEvents="none" style={[styles.gridV, { left: '34%' }]} />
+      <View pointerEvents="none" style={[styles.gridH, { top: '46%' }]} />
+
+      <View style={[styles.barBox, { width: plateW, height }]}>
+        <View style={[styles.plateShadow, { borderRadius: height / 2 }]} />
+        <View style={[styles.plate, { borderRadius: height / 2 }]} />
+
+        <Animated.View
+          pointerEvents="none"
+          style={[
+            styles.lens,
+            {
+              width: lensW,
+              height: lensH,
+              borderRadius: lensH / 2,
+              top: (height - lensH) / 2,
+              transform: [{ translateX: lensX }],
+            },
+          ]}
+        >
+          <LinearGradient
+            colors={['rgba(255,255,255,0.5)', 'rgba(255,255,255,0.14)', 'rgba(255,255,255,0.34)']}
+            start={{ x: 0.2, y: 0 }}
+            end={{ x: 0.8, y: 1 }}
+            style={StyleSheet.absoluteFill}
+          />
+          <View style={styles.lensFresnelLeft} />
+          <View style={styles.lensFresnelRight} />
+          <View style={[styles.lensRim, { borderRadius: lensH / 2 }]} />
+        </Animated.View>
+
+        {tabs.map((tab, i) => (
+          <Animated.View
+            key={tab.label}
+            style={[
+              styles.tabSlot,
+              { width: TAB_W, height, transform: [{ translateX: tabX[i] }, { translateY: lift[i] }] },
+            ]}
+          >
+            <Pressable
+              accessibilityRole="tab"
+              accessibilityLabel={tab.label}
+              accessibilityState={{ selected: i === index }}
+              onPress={() => select(i)}
+              style={styles.tabButton}
+              hitSlop={8}
+            >
+              <Svg
+                width={24}
+                height={24}
+                viewBox="0 0 72 72"
+                style={{ color: i === index ? '#FFFFFF' : '#4F4F4F' }}
+              >
+                {tab.icon}
+              </Svg>
+              <Animated.Text
+                numberOfLines={1}
+                style={[styles.tabLabel, { opacity: labelOpacity[i] }]}
+              >
+                {tab.label}
+              </Animated.Text>
+            </Pressable>
+          </Animated.View>
+        ))}
+      </View>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  stage: {
+    width: '100%',
+    height: 122,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  gridV: {
+    position: 'absolute',
+    top: 0,
+    bottom: 0,
+    width: 2,
+    backgroundColor: 'rgba(28,36,44,0.05)',
+  },
+  gridH: {
+    position: 'absolute',
+    left: 0,
+    right: 0,
+    height: 2,
+    backgroundColor: 'rgba(28,36,44,0.05)',
+  },
+  barBox: {
+    position: 'relative',
+    justifyContent: 'center',
+  },
+  plateShadow: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#0A0A0A',
+    shadowColor: '#141A22',
+    shadowOpacity: 0.4,
+    shadowRadius: 28,
+    shadowOffset: { width: 0, height: 18 },
+    elevation: 12,
+  },
+  plate: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    backgroundColor: '#0A0A0A',
+  },
+  lens: {
+    position: 'absolute',
+    left: 0,
+    overflow: 'hidden',
+    shadowColor: '#0A0E14',
+    shadowOpacity: 0.35,
+    shadowRadius: 18,
+    shadowOffset: { width: 0, height: 10 },
+    elevation: 8,
+  },
+  lensFresnelLeft: {
+    position: 'absolute',
+    top: 8,
+    bottom: 8,
+    left: 5,
+    width: 2.5,
+    borderRadius: 2,
+    backgroundColor: 'rgba(70,120,255,0.45)',
+  },
+  lensFresnelRight: {
+    position: 'absolute',
+    top: 8,
+    bottom: 8,
+    right: 5,
+    width: 2.5,
+    borderRadius: 2,
+    backgroundColor: 'rgba(70,120,255,0.45)',
+  },
+  lensRim: {
+    position: 'absolute',
+    top: 0,
+    left: 0,
+    right: 0,
+    bottom: 0,
+    borderWidth: 1.5,
+    borderColor: 'rgba(236,240,242,0.62)',
+  },
+  tabSlot: {
+    position: 'absolute',
+    left: 0,
+    top: 0,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  tabButton: {
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingVertical: 4,
+  },
+  tabLabel: {
+    marginTop: 3,
+    fontSize: 8,
+    fontWeight: '500',
+    letterSpacing: 0.4,
+    color: '#FFFFFF',
+    width: TAB_W,
+    textAlign: 'center',
+  },
+});
+`;
+
+export const APPLE_LIQUID_GLASS_TAB_BAR_KT = `package com.uihub.mobile
+
+import androidx.compose.animation.core.Animatable
+import androidx.compose.animation.core.spring
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.role
+import androidx.compose.ui.semantics.selected
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+
+/**
+ * Apple Liquid Glass Tab Bar - Jetpack Compose port of the UI HUB web stage.
+ *
+ * Three tabs on a black pill with one glass lens that springs between them.
+ * Geometry keeps the web ratio (plate 4.34:1, lens 0.387 of the plate width and
+ * 1.4 plate heights tall) and the spring keeps the same ~14% overshoot.
+ */
+private val TAB_LABELS = listOf("Home", "Analytics", "Account")
+private val SLOTS = listOf(
+    listOf(0.164f, 0.511f, 0.848f),
+    listOf(0.128f, 0.497f, 0.869f),
+    listOf(0.138f, 0.470f, 0.838f),
+)
+private val LENS = listOf(0.150f, 0.496f, 0.844f)
+
+private val WashTop = Color(0xFFC1CACC)
+private val WashMid = Color(0xFF99A1A5)
+private val WashBottom = Color(0xFF71787F)
+private val PlateColor = Color(0xFF0A0A0A)
+private val IconOff = Color(0xFF4F4F4F)
+private val IconOn = Color.White
+
+@Composable
+fun AppleLiquidGlassTabBar(
+    modifier: Modifier = Modifier,
+    defaultIndex: Int = 0,
+    onChange: ((Int) -> Unit)? = null,
+    plateHeight: Dp = 74.dp,
+) {
+    var index by remember { mutableIntStateOf(defaultIndex.coerceIn(0, 2)) }
+    val slot = remember { Animatable(defaultIndex.toFloat()) }
+
+    LaunchedEffect(index) {
+        slot.animateTo(
+            targetValue = index.toFloat(),
+            animationSpec = spring(dampingRatio = 0.53f, stiffness = 140f),
+        )
+    }
+
+    BoxWithConstraints(
+        modifier = modifier
+            .fillMaxSize()
+            .background(Brush.linearGradient(listOf(WashTop, WashMid, WashBottom)))
+    ) {
+        val plateW = minOf(maxWidth - 32.dp, plateHeight * 4.34f)
+        val lensW = plateW * 0.387f
+        val lensH = plateHeight * 1.405f
+        val density = LocalDensity.current
+        val t = slot.value.coerceIn(0f, 2f)
+
+        Canvas(modifier = Modifier.fillMaxSize()) {
+            drawRect(
+                color = Color(0x0D1C242C),
+                topLeft = Offset(size.width * 0.34f, 0f),
+                size = Size(2f, size.height),
+            )
+            drawRect(
+                color = Color(0x0D1C242C),
+                topLeft = Offset(0f, size.height * 0.46f),
+                size = Size(size.width, 2f),
+            )
+        }
+
+        Box(
+            modifier = Modifier
+                .align(Alignment.Center)
+                .width(plateW)
+                .height(plateHeight)
+                .shadow(elevation = 22.dp, shape = RoundedCornerShape(plateHeight / 2), clip = false)
+                .clip(RoundedCornerShape(plateHeight / 2))
+                .background(PlateColor)
+        ) {
+            // Blend the three measured lens centres, so a mid-flight tap and the
+            // spring itself resolve to the same position.
+            val lensFraction = LENS[0] +
+                (LENS[1] - LENS[0]) * t.coerceIn(0f, 1f) +
+                (LENS[2] - LENS[1]) * (t - 1f).coerceIn(0f, 1f)
+            val lensLeft = lensFraction * plateW.toPx() - lensW.toPx() / 2f
+            Box(
+                modifier = Modifier
+                    .offset(x = with(density) { lensLeft.toDp() }, y = -(lensH - plateHeight) / 2)
+                    .width(lensW)
+                    .height(lensH)
+                    .clip(RoundedCornerShape(lensH / 2))
+                    .background(
+                        Brush.verticalGradient(
+                            listOf(
+                                Color.White.copy(alpha = 0.50f),
+                                Color.White.copy(alpha = 0.14f),
+                                Color.White.copy(alpha = 0.34f),
+                            )
+                        )
+                    )
+            ) {
+                Canvas(modifier = Modifier.fillMaxSize()) {
+                    drawRoundRect(
+                        brush = Brush.horizontalGradient(
+                            0f to Color.Transparent,
+                            0.12f to Color(0x734678FF),
+                            0.88f to Color(0x734678FF),
+                            1f to Color.Transparent,
+                        ),
+                        size = size,
+                        cornerRadius = CornerRadius(size.height / 2f),
+                        style = Stroke(width = 3f),
+                    )
+                }
+            }
+
+            repeat(3) { i ->
+                val row = SLOTS.map { it[i] }
+                val centre = row[0] +
+                    (row[1] - row[0]) * t.coerceIn(0f, 1f) +
+                    (row[2] - row[1]) * (t - 1f).coerceIn(0f, 1f)
+                Box(
+                    modifier = Modifier
+                        .offset(
+                            x = with(density) { (centre * plateW.toPx() - 28.dp.toPx()).toDp() },
+                            y = if (i == index) -(plateHeight * 0.12f) else 0.dp,
+                        )
+                        .width(56.dp)
+                        .height(plateHeight)
+                        .semantics {
+                            role = Role.Tab
+                            selected = i == index
+                            contentDescription = TAB_LABELS[i]
+                        }
+                        .pointerInput(i) {
+                            detectTapGestures {
+                                index = i
+                                onChange?.invoke(i)
+                            }
+                        },
+                    contentAlignment = Alignment.Center,
+                ) {
+                    TabGlyph(index = i, tint = if (i == index) IconOn else IconOff)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TabGlyph(index: Int, tint: Color) {
+    Canvas(modifier = Modifier.size(22.dp)) {
+        val w = size.width
+        val h = size.height
+        when (index) {
+            0 -> {
+                val house = Path().apply {
+                    moveTo(w * 0.50f, h * 0.06f)
+                    lineTo(w * 0.93f, h * 0.40f)
+                    lineTo(w * 0.93f, h * 0.94f)
+                    lineTo(w * 0.73f, h * 0.94f)
+                    lineTo(w * 0.73f, h * 0.79f)
+                    lineTo(w * 0.27f, h * 0.79f)
+                    lineTo(w * 0.27f, h * 0.94f)
+                    lineTo(w * 0.07f, h * 0.94f)
+                    lineTo(w * 0.07f, h * 0.40f)
+                    close()
+                }
+                drawPath(house, color = tint)
+            }
+            1 -> {
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(w * 0.08f, h * 0.15f),
+                    size = Size(w * 0.80f, h * 0.80f),
+                    cornerRadius = CornerRadius(w * 0.28f),
+                    style = Stroke(width = h * 0.10f),
+                )
+                val chart = Path().apply {
+                    moveTo(w * 0.27f, h * 0.65f)
+                    lineTo(w * 0.42f, h * 0.50f)
+                    lineTo(w * 0.55f, h * 0.61f)
+                    lineTo(w * 0.75f, h * 0.41f)
+                }
+                drawPath(chart, color = tint, style = Stroke(width = h * 0.08f))
+                drawCircle(color = tint, radius = w * 0.10f, center = Offset(w * 0.86f, h * 0.14f))
+            }
+            else -> {
+                drawCircle(color = tint, radius = w * 0.22f, center = Offset(w * 0.42f, h * 0.28f))
+                drawRoundRect(
+                    color = tint,
+                    topLeft = Offset(w * 0.06f, h * 0.65f),
+                    size = Size(w * 0.72f, h * 0.32f),
+                    cornerRadius = CornerRadius(w * 0.16f),
+                )
+                drawCircle(
+                    color = tint,
+                    radius = w * 0.17f,
+                    center = Offset(w * 0.78f, h * 0.26f),
+                    style = Stroke(width = h * 0.09f),
+                )
+            }
+        }
+    }
+}
+`;
+
+export const APPLE_LIQUID_GLASS_TAB_BAR_USAGE = `import React, { useState } from 'react';
+import { SafeAreaView } from 'react-native';
+import AppleLiquidGlassTabBar, { GLASS_TABS } from './AppleLiquidGlassTabBar';
+
+export default function App() {
+  const [tab, setTab] = useState(0);
+
+  return (
+    <SafeAreaView style={{ flex: 1, backgroundColor: '#99A1A5' }}>
+      <AppleLiquidGlassTabBar
+        tabs={GLASS_TABS}
+        value={tab}
+        onChange={setTab}
+        height={74}
+      />
+    </SafeAreaView>
+  );
+}
+`;
