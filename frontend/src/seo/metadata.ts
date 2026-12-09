@@ -35,6 +35,18 @@ export interface TemplateSeoInput {
     features: string[];
 }
 
+const COMPONENT_TITLE_OVERRIDES: Record<string, string> = {
+    'venom-button': 'Venom Button - Animated React Button | UI Hub',
+    'aura-cursor': 'Aura Cursor - Custom React Cursor Effect | UI Hub',
+    'heart-cursor': 'Heart Cursor - Animated React Cursor | UI Hub',
+};
+
+const COMPONENT_DESCRIPTION_OVERRIDES: Record<string, string> = {
+    'venom-button': 'Free animated Venom Button for React. A gooey hover button with live preview, documented props, and copy-paste code for your website.',
+    'aura-cursor': 'Free Aura Cursor for React. Add a colorful fluid custom cursor with live preview, documented props, and copy-paste code for your website.',
+    'heart-cursor': 'Free Heart Cursor for React. Add an animated heart cursor with ripple trails, click bursts, live preview, and copy-paste code.',
+};
+
 const TECH_LABELS: Record<string, string> = {
     react: 'React',
     'framer-motion': 'Framer Motion',
@@ -74,13 +86,16 @@ function firstMatching(candidates: string[]): string {
 }
 
 export function componentTitle(component: ComponentSeoInput): string {
+    const override = COMPONENT_TITLE_OVERRIDES[component.id];
+    if (override) return clampTitle(override);
+
     const singular = categorySingular(component.category);
     const tech = techLabels(component.techs);
-    const head = tech.length > 0 ? `${component.title} – ${singular} in ${tech[0]}` : `${component.title} – ${singular}`;
+    const head = tech.length > 0 ? `${component.title} - ${singular} in ${tech[0]}` : `${component.title} - ${singular}`;
 
     return firstMatching([
         `${head} | ${SITE_NAME}`,
-        `${component.title} – ${singular} | ${SITE_NAME}`,
+        `${component.title} - ${singular} | ${SITE_NAME}`,
         `${component.title} | ${SITE_NAME}`,
     ]);
 }
@@ -94,6 +109,9 @@ function firstSentence(value: string, limit = 220): string {
 }
 
 export function componentDescription(component: ComponentSeoInput): string {
+    const override = COMPONENT_DESCRIPTION_OVERRIDES[component.id];
+    if (override) return clampDescription(override);
+
     const rawDesc = component.description?.trim();
     if (rawDesc && rawDesc.length >= 95) {
         return clampDescription(rawDesc);
@@ -104,21 +122,15 @@ export function componentDescription(component: ComponentSeoInput): string {
 
     if (rawDesc && rawDesc.length > 20) {
         const trimmed = rawDesc.replace(/\.$/, '');
-        return clampDescription(
-            `${trimmed} built with ${tech}. Preview this ${singular} live, inspect documented props, and copy the code into your project.`,
-        );
+        return clampDescription(`${trimmed}. Built with ${tech}. Preview this ${singular} live, inspect props, and copy the code.`);
     }
 
     if (component.behavior && component.behavior.trim().length > 30) {
-        const behaviour = firstSentence(component.behavior, 150);
-        return clampDescription(
-            `${component.title} is ${indefiniteArticle(singular)} ${singular} built with ${tech}. ${behaviour}`,
-        );
+        const behaviour = firstSentence(component.behavior, 140);
+        return clampDescription(`${component.title} is a free ${singular} built with ${tech}. ${behaviour}`);
     }
 
-    return clampDescription(
-        `${component.title} is a copy-and-paste ${singular} built with ${tech}. Preview it live, read the documented props, then copy it into your project.`,
-    );
+    return clampDescription(`${component.title} is a free ${singular} built with ${tech}. Preview it live, read the props, and copy the code into your project.`);
 }
 
 export function componentIntro(component: ComponentSeoInput): string {
@@ -160,23 +172,39 @@ export function componentIntro(component: ComponentSeoInput): string {
     return paragraphs.join('\n\n');
 }
 
+const CATEGORY_TITLE_OVERRIDES: Record<string, string> = {
+    cursor: `Custom Cursor Effects for React | ${SITE_NAME}`,
+    'interactive-background': `Interactive Backgrounds for React | ${SITE_NAME}`,
+};
+
+const CATEGORY_DESCRIPTION_OVERRIDES: Record<string, string> = {
+    cursor: 'Free custom cursor effects for React and Tailwind CSS. Browse animated cursor components with live previews, props, and copy-paste code.',
+    'interactive-background': 'Free interactive website backgrounds for React. Browse mouse-reactive and animated backgrounds with live previews, props, and copy-paste code.',
+};
+
 export function categoryTitle(slug: string, itemCount: number): string {
+    const override = CATEGORY_TITLE_OVERRIDES[slug];
+    if (override) return clampTitle(override);
+
     const category = CATEGORY_BY_SLUG[slug];
     const label = category?.label ?? categoryLabel(slug);
     const hasWebsite = /website/i.test(label);
     const websiteCandidate = hasWebsite
-        ? `${label} – Free React Code | ${SITE_NAME}`
-        : `${label} for Websites – Free React Code | ${SITE_NAME}`;
+        ? `${label} - Free React Code | ${SITE_NAME}`
+        : `${label} for Websites - Free React Code | ${SITE_NAME}`;
 
     return firstMatching([
-        `${label} – Free React UI Components | ${SITE_NAME}`,
+        `${label} - Free React UI Components | ${SITE_NAME}`,
         websiteCandidate,
-        `${label} – Free React Code | ${SITE_NAME}`,
+        `${label} - Free React Code | ${SITE_NAME}`,
         `${label} | ${SITE_NAME}`,
     ]);
 }
 
 export function categoryDescription(slug: string, itemCount: number): string {
+    const override = CATEGORY_DESCRIPTION_OVERRIDES[slug];
+    if (override) return clampDescription(override);
+
     const category = CATEGORY_BY_SLUG[slug];
     if (!category) return '';
     const labelLower = lowerPhrase(category.label);

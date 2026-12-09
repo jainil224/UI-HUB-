@@ -401,9 +401,9 @@ const ANTIGRAVITY_GUIDE: AiToolGuide = {
         alt: 'Animated Antigravity hero character shown beside the Do and Do-not boundary guide',
         caption: 'Two short lists do most of the work: what must not change, and what may adapt.',
     },
-    seoTitle: 'Antigravity Prompt Guide - Do and Do-Not Scoping | UI Hub',
+    seoTitle: 'Antigravity Prompt Guide for UI Hub Components',
     seoDescription:
-        'How the Antigravity prompt works: a build directive with techniques, reference code, requirements, and explicit Do and Do not blocks that protect motion fidelity.',
+        'Use UI Hub prompts with Antigravity to build React UI components faster. See the prompt structure, do/do-not rules, and a real copy-paste example.',
 };
 
 const CLAUDE_GUIDE: AiToolGuide = {

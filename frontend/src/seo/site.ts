@@ -20,7 +20,7 @@ export function absoluteUrl(path: string): string {
     return `${SITE_URL}${path.startsWith('/') ? path : `/${path}`}`;
 }
 
-const TITLE_SEPARATORS = [' | ', ' – ', ' · ', ' - ', ': '];
+const TITLE_SEPARATORS = [' | ', ' — ', ' – ', ' - ', ': '];
 
 export const DANGLING_WORDS = new Set([
     'a', 'an', 'and', 'as', 'at', 'before', 'between', 'but', 'by', 'can', 'during',
@@ -83,7 +83,7 @@ export function clampDescription(description: string): string {
         cut = cut.slice(0, -1).trimEnd();
     }
 
-    return `${cut}…`;
+    return cut.trimEnd().replace(/[\s,;:\-\u2014]+$/, '');
 }
 
 /**

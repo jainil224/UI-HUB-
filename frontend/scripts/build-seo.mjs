@@ -63,13 +63,10 @@ function readAppShellTags() {
     const scripts = [...withoutJsonLd.matchAll(/<script\b[^>]*>[\s\S]*?<\/script>/g)].map((match) => match[0]);
     const links = [...withoutJsonLd.matchAll(/<link\b[^>]*>/g)].map((match) => match[0]);
 
-    const seoOwnedLink = /rel="canonical"|property="og:|name="twitter:/;
-
-    // Application-owned head <meta> tags that the SEO renderer does not produce
-    // itself but must keep: Google Search Console verification, AdSense site
-    // verification, application identity, viewport and any SDK/verification
-    // tags. Only SEO-owned and duplicated-by-the-renderer tags are dropped.
-    const seoOwnedMeta = /charset|name="(description|robots)"|property="og:|name="twitter:/i;
+    // SEO renderer owns canonical, robots, description, and social meta.
+    // Drop shell duplicates for those fields, but keep verification/viewport/app/manifest/icon tags.
+    const seoOwnedLink = /rel="canonical"|property="og:"|name="twitter:"/i;
+    const seoOwnedMeta = /charset|name="(description|robots|twitter:)"|property="og:"|property="twitter:"/i;
     const metas = [...withoutJsonLd.matchAll(/<meta\b[^>]*>/g)]
         .map((match) => match[0])
         .filter((tag) => !seoOwnedMeta.test(tag));
@@ -132,16 +129,22 @@ function renderBody(route) {
 
     const related =
         route.related.length > 0
-            ? `\n    <nav aria-label="Related">\n      <h2>Related</h2>\n      <ul>${route.related
+            ? `\n    <nav aria-label="Related">\n      <h2>Related components</h2>\n      <ul>${route.related
                   .map((item) => `<li><a href="${seo.escapeHtml(item.path)}">${seo.escapeHtml(item.title)}</a></li>`)
                   .join('')}</ul>\n    </nav>`
             : '';
 
     const footer = `\n    <footer>\n      <nav aria-label="Legal and resources">\n        <h2>Resources &amp; Policies</h2>\n        <ul>\n          <li><a href="/pricing">Pricing</a></li>\n          <li><a href="/privacy">Privacy Policy</a></li>\n          <li><a href="/terms">Terms of Service</a></li>\n          <li><a href="/payment-policy">Payment Policy</a></li>\n          <li><a href="/cookies">Cookie Settings</a></li>\n        </ul>\n      </nav>\n    </footer>`;
 
+    const faq = route.faq && route.faq.length > 0
+        ? `\n    <section aria-label="Frequently asked questions">\n      <h2>Frequently asked questions</h2>${route.faq
+              .map((item) => `\n      <h3>${seo.escapeHtml(item.question)}</h3>\n      <p>${seo.escapeHtml(item.answer)}</p>`)
+              .join('')}\n    </section>`
+        : '';
+
     return `    <main>
       <h1>${seo.escapeHtml(route.h1)}</h1>
-${markdownToHtml(route.intro)}${aeo}${items}
+${markdownToHtml(route.intro)}${aeo}${items}${faq}
     </main>${related}${footer}`;
 }
 

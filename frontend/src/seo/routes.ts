@@ -61,6 +61,8 @@ export interface SeoRoute {
      * via the sitemap. Absent on component/template/static routes.
      */
     items?: { path: string; title: string }[];
+    /** Optional FAQ content rendered into prerendered HTML and FAQPage JSON-LD. */
+    faq?: { question: string; answer: string }[];
     lastmod?: string;
     priority: number;
     changefreq: 'daily' | 'weekly' | 'monthly' | 'yearly';
@@ -110,9 +112,9 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
     },
     {
         path: '/ai-tools',
-        title: clampTitle('AI Tool Guides - Prompts for Cursor, Codex and Claude'),
+        title: clampTitle('AI Tool Guides for UI Prompts | UI Hub'),
         description: clampDescription(
-            'Six prompt guides for Codex, Claude Code, Antigravity, Cursor, Lovable and ADVANCE, covering block structure, MCP usage and worked examples.',
+            'Prompt guides for Antigravity, Cursor, Claude Code, Codex, Lovable, and ADVANCE. Copy UI component prompts and build faster with UI Hub.',
         ),
         h1: 'AI Tool Guides',
         changefreq: 'weekly',
@@ -178,6 +180,12 @@ function homeIntro(componentCount: number, templateCount: number, categoryCount:
     ].join('\n\n');
 }
 
+const HOME_FAQ = [
+    { question: 'Is UI Hub free to use?', answer: 'Yes. UI Hub offers free React and Tailwind CSS UI components you can preview and copy-paste into your project. Some tools or premium options may be labeled separately.' },
+    { question: 'What kinds of components does UI Hub include?', answer: 'UI Hub includes animated React components such as interactive backgrounds, cursor effects, buttons, text animations, 3D effects, loaders, navbars, and footers.' },
+    { question: 'Can I copy the component code into my React project?', answer: 'Yes. Each component page includes a live preview and source code you can copy and adapt to your React and Tailwind CSS project.' },
+];
+
 export function homeSeoRoute(
     componentCount: number,
     templateCount: number,
@@ -187,17 +195,17 @@ export function homeSeoRoute(
     return {
         path: '/',
         type: 'home',
-        title: clampTitle('UI Hub Free React UI Components & Animated Backgrounds'),
+        title: clampTitle('UI Hub - Free Animated React Components'),
         description: clampDescription(
-            'Free React & Tailwind UI components: animated backgrounds, 3D effects, cursors, buttons and templates with live interactive previews and clean copy-paste code.',
+            'Free animated React and Tailwind UI components with live previews and copy-paste code. Browse backgrounds, cursors, buttons, and text effects.',
         ),
-        h1: 'Craft the Future, of UI',
+        h1: 'Free Animated React UI Components',
         intro: homeIntro(componentCount, templateCount, categoryCount),
         robots: INDEXABLE_ROBOTS,
         canonical: absoluteUrl('/'),
         ogImage: DEFAULT_OG_IMAGE,
         breadcrumbs: [{ name: 'Home', path: '/' }],
-        jsonLd: [organizationJsonLd(), webSiteJsonLd()],
+        jsonLd: [organizationJsonLd(), webSiteJsonLd(), faqPageJsonLd(HOME_FAQ)],
         related: CATEGORY_SEO.slice(0, 6).map((category) => ({
             path: `/components/${category.slug}`,
             title: category.label,
@@ -502,6 +510,20 @@ export function buildSeoManifest(input: SeoManifestInput): SeoRoute[] {
             path: componentPath(other),
             title: other.title,
         }));
+        const componentFaq = component.id === 'heart-cursor' ? [
+            { question: 'How do I add a heart cursor to a React website?', answer: 'Copy the Heart Cursor component code from UI Hub and render it in your React app. Place it near the root layout so the cursor effect can track pointer movement across the page.' },
+            { question: 'Does the Heart Cursor work with Tailwind CSS?', answer: 'Yes. The Heart Cursor is built for React and can be used in Tailwind CSS projects. You can adjust styles and props to match your site design.' },
+            { question: 'Can I customize the heart cursor animation?', answer: 'Yes. The component exposes props for color, size, ripple color, and trail interval so you can tune the animation without rewriting the effect.' },
+        ] : component.id === 'aura-cursor' ? [
+            { question: 'How do I add a custom aura cursor in React?', answer: 'Copy the Aura Cursor component from UI Hub and render it in your React app. Mount it once in a layout or page where you want the custom cursor effect to appear.' },
+            { question: 'Is this a custom cursor effect for websites?', answer: 'Yes. Aura Cursor is a React custom cursor effect that follows pointer movement with a colorful fluid aura. It is designed for interactive website pages and hero sections.' },
+            { question: 'Can I change the aura cursor colors and behavior?', answer: 'Yes. The component includes documented props so you can adjust colors and behavior to fit your brand and page design.' },
+        ] : component.id === 'venom-button' ? [
+            { question: 'How do I use this animated button in React?', answer: 'Copy the Venom Button source from UI Hub into your React project, then import and render the component. You can preview it live on the page before copying the code.' },
+            { question: 'Is the Venom Button free to copy-paste?', answer: 'Yes. This Venom Button page includes a live preview and copy-paste React code. You can adapt the styling and props for your own website or app.' },
+            { question: 'Can I customize the Venom Button animation?', answer: 'Yes. The button exposes props and editable styles so you can change its look and behavior while keeping the animated hover effect.' },
+        ] : undefined;
+
         routes.push({
             path,
             type: 'component',
@@ -519,10 +541,11 @@ export function buildSeoManifest(input: SeoManifestInput): SeoRoute[] {
                     name: component.title,
                     description: componentDescription(component),
                     path,
-                    techs: component.techs.length > 0 ? component.techs : ['react'],
+                    techs: component.techs,
                     dateAdded: component.addedAt,
                 }),
                 ...(component.imageUrl ? [imageObjectJsonLd(component.imageUrl)] : []),
+                ...(componentFaq ? [faqPageJsonLd(componentFaq)] : []),
             ].filter(Boolean) as object[],
             related,
             lastmod: component.addedAt,
@@ -530,6 +553,7 @@ export function buildSeoManifest(input: SeoManifestInput): SeoRoute[] {
             priority: 0.6,
             indexable: true,
             aeo: component.aeo,
+            faq: componentFaq,
         });
     }
 

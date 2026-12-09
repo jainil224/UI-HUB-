@@ -6442,7 +6442,7 @@ export const Demo = () => (
     },
     {
         id: "heart-cursor",
-        title: "Heart Cursor 💜",
+        title: "Heart Cursor",
         category: "cursor",
         preview: () => <HeartCursorPreview />,
         code: ``,
