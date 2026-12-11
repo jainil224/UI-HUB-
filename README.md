@@ -2,7 +2,7 @@
   <img src="frontend/public/logo.svg" alt="UI HUB" width="180" />
 </p>
 
-# UI HUB
+# UI HUB--
 
 Premium React component platform, AI coding toolkit, MCP server, and CLI built and maintained by Jainil Patel.
 
