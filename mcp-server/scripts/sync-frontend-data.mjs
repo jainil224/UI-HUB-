@@ -429,6 +429,7 @@ const templateFileMap = {
   'seaRing': ['templates', 'SeaRingStandalone.html'],
   'halo-arch-hero': ['templates', 'HaloArchHero.tsx'],
   'brandly-preloader-hero': ['templates', 'BrandlyPreloaderHeroStandalone.html'],
+  'flowing-blue-kinetic-hero': ['templates', 'FlowingBlueKineticHero.tsx'],
 };
 const templateSource = {};
 for (const id of new Set(templateIds)) {
