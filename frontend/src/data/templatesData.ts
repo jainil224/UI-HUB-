@@ -6936,8 +6936,8 @@ Key Specifications:
   },
   {
     id: 'originkit-hero-24',
-    previewImage: '/assets/template-previews/originkit-hero-24.png',
-    previewVideo: '/assets/template-previews/11.webm',
+    previewImage: '/assets/template-previews/build-with-ui-hub/originkit-hero-24.png',
+    previewVideo: '/assets/template-previews/build-with-ui-hub/11.webm',
     title: 'Hirefy Glass Globe',
     description: 'Cinematic global-hiring hero with a draggable dot-matrix Three.js globe, two photo-mask hand cutouts sliding in from the edges, floating glass statistic cards, and a staggered glass-morphism nav bar.',
     category: 'SaaS & AI',
@@ -7234,8 +7234,8 @@ Include:
   },
   {
     id: 'visionary-orb-hero',
-    previewImage: '/assets/template-previews/visionary-orb-hero.png',
-    previewVideo: '/assets/template-previews/build withe UI HUB 2.webm',
+    previewImage: '/assets/template-previews/build-with-ui-hub/visionary-orb-hero.png',
+    previewVideo: '/assets/template-previews/build-with-ui-hub/build withe UI HUB 2.webm',
     title: 'Visionary',
     description: 'Cinematic wellness hero on a deep obsidian stage: a dusty-rose particle orb cradled in a photographic hand under a single top-center horizon filament, with editorial serif typography, a floating glass nav and a static frosted recommendation card.',
     category: 'SaaS & AI',
@@ -8126,8 +8126,8 @@ Include:
     styling: 'Scoped Pure CSS',
     animation: 'Three.js Procedural Feather Shader + Drag/Wheel/Double-Click Inertia + Motion Entrance Choreography',
     isPro: false,
-    previewImage: '/assets/template-previews/neural-kinetics-hero.png',
-    previewVideo: '/assets/template-previews/Neural Kinetics.webm',
+    previewImage: '/assets/template-previews/build-with-ui-hub/neural-kinetics-hero.png',
+    previewVideo: '/assets/template-previews/build-with-ui-hub/Neural Kinetics.webm',
     liveDemoUrl: 'https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8',
     githubUrl: 'https://github.com/ui-hub/neural-kinetics-hero',
     previewGradient: 'from-[#170912] via-[#3B182B] to-[#E8367F]',
@@ -8280,8 +8280,8 @@ Live Demo Reference: https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8
   {
     id: 'redline-mars-hero',
     title: 'Redline',
-    previewImage: '/assets/template-previews/redline-mars-hero.png',
-    previewVideo: '/assets/template-previews/Redline.webm',
+    previewImage: '/assets/template-previews/build-with-ui-hub/redline-mars-hero.png',
+    previewVideo: '/assets/template-previews/build-with-ui-hub/Redline.webm',
     description: 'Three-step Mars travel hero: a 3D Redline planet swells in front of a giant white MARS word, swings aside to light up the Tharsis territory with four landing sites and a cropped photo card, then dives into the planet, whites out in a dust cloud and lands on a canyon with a working booking bar.',
     category: 'Agency & Portfolio',
     badge: 'NEW',
@@ -8638,8 +8638,8 @@ Live Demo Reference: https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8
   {
     id: 'distill-comparison-hero',
     title: 'Distill',
-    previewImage: '/assets/template-previews/distill-comparison-hero.png',
-    previewVideo: '/assets/template-previews/Distill.webm',
+    previewImage: '/assets/template-previews/build-with-ui-hub/distill-comparison-hero.png',
+    previewVideo: '/assets/template-previews/build-with-ui-hub/Distill.webm',
     description: 'Distill - full-viewport AI-readability comparison hero: a drifting conveyor of six Kessler mini-site cards turns into HTML at a glowing orange scanner while a 2D canvas pixel dissolve and a live token-reduction counter explain what agents receive.',
     category: 'SaaS & AI',
     badge: 'NEW',
@@ -8672,8 +8672,8 @@ Live Demo Reference: https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8
   {
     id: 'seaRing',
     title: 'seaRing',
-    previewImage: '/assets/template-previews/seaRing.png',
-    previewVideo: '/assets/template-previews/seaRing.webm',
+    previewImage: '/assets/template-previews/build-with-ui-hub/seaRing.png',
+    previewVideo: '/assets/template-previews/build-with-ui-hub/seaRing.webm',
     description: 'seaRing - single-file Noa Ellsworth portfolio with Home and Build views, a 3D cylindrical ring of 16 video cards over a sunlit turquoise sea, pointer parallax, floating petals and mist, sentence-hover preview cards, and an interactive project brief builder.',
     category: 'Agency & Portfolio',
     badge: 'NEW',
@@ -8706,8 +8706,8 @@ Live Demo Reference: https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8
   {
     id: 'halo-arch-hero',
     title: 'Halo Arch Hero',
-    previewImage: '/assets/template-previews/halo-arch-hero.png',
-    previewVideo: '/assets/template-previews/Halo Arch Hero.webm',
+    previewImage: '/assets/template-previews/build-with-ui-hub/halo-arch-hero.png',
+    previewVideo: '/assets/template-previews/build-with-ui-hub/Halo Arch Hero.webm',
     description: 'Halo Arch Hero - a full-viewport React and Three.js portfolio intro where 40 cards fly into a half-tunnel arch, a sunset sky is revealed, the arch opens into a wide drifting arc, and the headline, nav and stat counters frame themselves around it.',
     category: 'Agency & Portfolio',
     badge: 'NEW',
@@ -8734,6 +8734,42 @@ Live Demo Reference: https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8
       cursor: HALO_ARCH_HERO_PROMPT,
       lovable: HALO_ARCH_HERO_PROMPT,
     },
+  },
+  {
+    id: 'flowing-blue-kinetic-hero',
+    title: 'The Flow of Future',
+    description: 'Full-viewport kinetic hero for UI-HUB layered directly over the existing FlowingBlueBackground WebGL shader (unchanged). Features a floating command navbar, monumental KINETIC COMPONENTS headline, CLI copy dock, Quick Start CTA, and interactive panels (Quick Start / Components / Pricing / Command) with a live flow-speed switcher. No dark scrims, vignette, or blur overlays over the background.',
+    category: 'SaaS & AI',
+    badge: 'NEW',
+    framework: 'React (TypeScript)',
+    styling: 'Tailwind CSS + scoped CSS',
+    animation: 'WebGL flowing blue shader (FlowingBlueBackground) + motion/react',
+    isPro: false,
+    previewVideo: '/assets/template-previews/build-with-ui-hub/Kairo.webm',
+    previewGradient: 'from-[#081F72] via-[#1F5CFF] to-[#7AD7FF]',
+    accentColor: '#2F7BFF',
+    stats: { pages: 1, rating: 5.0, downloads: '0' },
+    features: [
+      'Reuses the existing FlowingBlueBackground WebGL shader as a full-bleed, unchanged background layer (no dark scrims, vignette, or blur overlays); flow speed is controlled live via the Quick Start panel.',
+      'Floating centered navbar (UI-HUB glowing orb wordmark, Pricing/Components buttons, command-search button, fullscreen toggle) with Cmd/Ctrl+K shortcut and Escape-to-close.',
+      'Monumental editorial headline: "UI-HUB\'s" kicker, "KINETIC / COMPONENTS" in Outfit display, and "For React & Tailwind" serif sub-label with subtle motion entrance (respects prefers-reduced-motion).',
+      'Bottom CLI dock showing `npm run ui-hub -- --help` with one-click copy feedback, paired with a glowing blue "Quick Start" primary CTA.',
+      'Interactive modal panels: Quick Start (copy CLI + 0.25x/0.5x/1.0x flow speed switcher wired to FlowingBlueBackground), Components (copy npx ui-hub add <slug>), Pricing (Open Core / All-Access), and Command search (filter + copy).',
+      'Preview-safe adaptation: fixed 720px stage, scoped Outfit/Cormorant Garamond/JetBrains Mono font loading, absolute modal overlay, and fullscreen scoped to the hero root.',
+    ],
+    promptPreview: `Build a full-viewport (h-dvh w-screen overflow-hidden) React + TypeScript + Tailwind CSS v4 hero section for UI-HUB layered directly over an existing full-bleed FlowingBlueBackground WebGL shader component (do NOT add dark scrims, vignette overlays, or blur layers over the background canvas so the flowing blue wave remains 100% crisp and visible).
+
+Stack/fonts: react, lucide-react, motion (motion/react). Google Fonts: Outfit (400;500;600;700) for display/UI, Cormorant Garamond (500;600) for serif kickers, JetBrains Mono (400;500) for CLI/speed controls.
+
+Layout: outer relative h-dvh w-screen overflow-hidden bg-[#0b0b0b] text-slate-100. Background z-0 absolute inset-0 pointer-events-none wrapping <FlowingBlueBackground speed={flowSpeed} /> (default 0.5). Foreground z-10 flex h-full flex-col justify-between px-4 pt-5 pb-9 sm:px-6 sm:pb-12 containing (1) top floating navbar, (2) center monumental headline, (3) bottom CLI command + Quick Start dock.
+
+Navbar (centered max-w-[660px]): rounded-2xl border border-white/[0.08] bg-[#121318]/85 px-4 py-2 shadow backdrop-blur-md. Left brand: UI-HUB wordmark with 20x20 glowing blue orb (radial-gradient circle at 70% 55%, #38bdf8 -> #0284c7 -> #090d16, ring sky-300/25). Right: nav buttons Pricing + Components (text-[13px] text-slate-300/85 hover white) and 32x32 icon buttons for Command search (opens command modal; also Cmd/Ctrl+K) and Fullscreen toggle (Maximize2/Minimize2, document fullscreen).
+
+Headline (center): motion.div entrance (opacity/y 10 -> 0, duration 0.5 ease [0.16,1,0.3,1], respects reduced motion). Kicker "UI-HUB's" (Cormorant Garamond). H1 "KINETIC / COMPONENTS" (Outfit, clamp 2.8rem-5.65rem, 700 uppercase, tracking -0.04em, leading 0.94, #f2f4f8, drop shadow). Sub-label "For React & Tailwind" (Cormorant Garamond).
+
+Bottom dock: CLI pill (bg #07090d/95 border white/12 rounded-xl) showing "npm run ui-hub -- --help" with copy button (Copy->Check sky-400 for 1800ms). Quick Start button (bg #007bff, hover #1a8cff, glow shadow) opens quickstart modal.
+
+Interactive modal overlay (absolute inset-0 z-20 bg-black/60 backdrop-blur-sm; card max-w-lg bg #0b0d12/95 border sky-300/20 rounded-2xl). Panels: Quick Start (copy CLI + 0.25x/0.5x/1.0x flow speed switcher wired to FlowingBlueBackground speed), Components (Flowing Blue Hero/flowing-hero, Floating Command Bar/floating-nav, CLI Action Dock/cli-dock with copy "npx ui-hub add <slug>"), Pricing (Open Core $0 / All-Access $79 selectable, continue to Quick Start), Command (autofocused search filters components, click copies slug). Close on backdrop/Escape/X. Keep FlowingBlueBackground unchanged.`,
   },
 ];
 

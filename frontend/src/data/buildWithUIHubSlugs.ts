@@ -76,6 +76,11 @@ export const BUILD_WITH_UI_HUB_SECTIONS: BuildWithUIHubSection[] = [
     templateId: 'halo-arch-hero',
     componentIds: ['deal-wheel'],
   },
+  {
+    slug: 'flowing-blue-kinetic',
+    templateId: 'flowing-blue-kinetic-hero',
+    componentIds: ['flowing-blue-background'],
+  },
 ];
 
 /** Templates rendered by Build with UI HUB; excluded from the Templates grid. */

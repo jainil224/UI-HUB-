@@ -40,6 +40,7 @@ export const TEMPLATE_PREVIEWS: Record<string, () => Promise<{ default: React.Co
     'magusd': () => import('./MagUSD'),
     'plasmaone': () => import('./PlasmaOne'),
     'halo-arch-hero': () => import('./HaloArchHero'),
+    'flowing-blue-kinetic-hero': () => import('./FlowingBlueKineticHero'),
 };
 
 /**
@@ -109,6 +110,7 @@ export const TEMPLATE_SOURCE_FILES: Record<string, string> = {
     'seaRing': 'SeaRingStandalone.html',
     'halo-arch-hero': 'HaloArchHero.tsx',
     'brandly-preloader-hero': 'BrandlyPreloaderHeroStandalone.html',
+    'flowing-blue-kinetic-hero': 'FlowingBlueKineticHero.tsx',
 };
 
 /**
@@ -192,6 +194,7 @@ export const TEMPLATE_PREVIEW_BGS: Record<string, string> = {
     'seaRing': 'bg-[#0A0E11]',
     'halo-arch-hero': 'bg-[#F6F4EF]',
     'brandly-preloader-hero': 'bg-[#050505]',
+    'flowing-blue-kinetic-hero': 'bg-[#081F72]',
 };
 
 const prefetchedChunks = new Set<string>();

@@ -26,6 +26,7 @@ import distillCode from '../components/templates/DistillStandalone.html?raw';
 import seaRingCode from '../components/templates/SeaRingStandalone.html?raw';
 import haloArchHeroCode from '../components/templates/HaloArchHero.tsx?raw';
 import brandlyPreloaderHeroCode from '../components/templates/BrandlyPreloaderHeroStandalone.html?raw';
+import flowingBlueKineticHeroCode from '../components/templates/FlowingBlueKineticHero.tsx?raw';
 
 export const TEMPLATE_SOURCE_CODE: Record<string, string> = {
     '2586-labs': labs2586Code,
@@ -57,5 +58,6 @@ export const TEMPLATE_SOURCE_CODE: Record<string, string> = {
     'seaRing': seaRingCode,
     'halo-arch-hero': haloArchHeroCode,
     'brandly-preloader-hero': brandlyPreloaderHeroCode,
+    'flowing-blue-kinetic-hero': flowingBlueKineticHeroCode,
 };
 
