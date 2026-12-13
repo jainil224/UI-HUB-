@@ -2395,6 +2395,15 @@ style={item.category === 'footer' || isFullscreen || isEdgeToEdge ? undefined : 
                             </Reveal>
                         )}
 
+                        </SectionParallax>
+
+                        {/* Related components come immediately after the preview so the
+                            next block under the demo is another live component. Props is
+                            rendered below this block, never above it. */}
+                        <Reveal delay={0.1}>
+                            <RelatedComponents item={item} />
+                        </Reveal>
+
                         {/* Props Table */}
                         {componentConfig.props.length > 0 && item.id !== 'terminal-ui' && (
                             <Reveal delay={0.1}>
@@ -2406,10 +2415,6 @@ style={item.category === 'footer' || isFullscreen || isEdgeToEdge ? undefined : 
                                 </section>
                             </Reveal>
                         )}
-                        </SectionParallax>
-
-                        {/* Related components sit below the preview, never inside the prompt view */}
-                        <RelatedComponents item={item} />
                     </motion.div>
                 ) : tab === 'code' && codeTabLocked ? (
                     <motion.div
