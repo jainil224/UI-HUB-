@@ -17,6 +17,7 @@ import { websiteTemplates, buildWithUIHubSlugByTemplateId, TemplateItem } from '
 import TemplateSimilarRail from '../../components/templates/TemplateSimilarRail';
 import { TemplatePreviewStage } from '../../components/templates/TemplatePreviewStage';
 import Toast, { useToastController } from '../../components/ui/Toast';
+import MetallicButton from '../../components/ui/MetallicButton';
 import { formatViewCount, recordTemplateView } from '../../services/templateViews';
 import { useTemplateViewCounts } from '../../hooks/useTemplateViewCounts';
 import { useSeo } from '../../components/Seo';
@@ -271,15 +272,30 @@ const TemplateDetailPage = () => {
                             </div>
                             <div className="flex items-center gap-2">
                                 <div className="relative" ref={promptMenuRef}>
-                                    <button
-                                        onClick={() => setPromptMenuOpen((open) => !open)}
-                                        className="inline-flex items-center gap-2 rounded-sm border-2 border-black bg-[#1C1C1C] px-3 py-2 font-mono text-[11px] font-black uppercase tracking-wider text-white shadow-[3px_3px_0px_0px_#000000] hover:bg-[#3D5CFF] transition-colors"
-                                        title="Copy a prompt for an AI coding tool"
-                                    >
-                                        <Terminal size={15} />
-                                        <span>AI Prompt</span>
-                                        <ChevronDown size={13} className={`transition-transform ${promptMenuOpen ? 'rotate-180' : ''}`} />
-                                    </button>
+                                    <div className="relative inline-flex items-center justify-center">
+                                        <span
+                                            aria-hidden="true"
+                                            className={`cta-glow pointer-events-none absolute inset-0 rounded-sm blur-[10px] ${promptCopied ? 'bg-emerald-400' : 'bg-brand-blue'}`}
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className={`pointer-events-none absolute inset-0 rounded-sm blur-[2px] ${promptCopied ? 'bg-emerald-300/30' : 'bg-brand-blue/30'}`}
+                                        />
+                                        <MetallicButton
+                                            shape="sm"
+                                            onClick={() => setPromptMenuOpen((open) => !open)}
+                                            title="Copy a prompt for an AI coding tool"
+                                            ariaHaspopup="menu"
+                                            ariaExpanded={promptMenuOpen}
+                                            sheenColor="#BFD3FF"
+                                            redFringe={0.4}
+                                            blueFringe={0.5}
+                                        >
+                                            <Terminal size={15} />
+                                            <span>AI Prompt</span>
+                                            <ChevronDown size={13} className={`transition-transform ${promptMenuOpen ? 'rotate-180' : ''}`} />
+                                        </MetallicButton>
+                                    </div>
                                     {promptMenuOpen && (
                                         <div className="absolute right-0 top-full z-[60] mt-2 w-56 overflow-hidden rounded-md border-2 border-black bg-[#141414] shadow-[6px_6px_0px_0px_#000000]">
                                             <div className="border-b-2 border-neutral-800 px-3 py-2 font-mono text-[10px] font-black uppercase tracking-widest text-neutral-400">

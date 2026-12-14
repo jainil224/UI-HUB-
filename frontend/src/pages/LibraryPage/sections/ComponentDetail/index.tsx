@@ -30,7 +30,7 @@ import AuthRequiredModal from '../../../../components/ui/AuthRequiredModal';
 import { COMPONENT_CONFIG, PropDefinition } from '../../../../data/componentMetadata';
 import { COMPONENT_VARIANTS, getDefaultVariant, getComponentVariant } from '../../../../data/componentVariants';
 import Toast, { useToastController } from '../../../../components/ui/Toast';
-import CopyPromptPillButton from '../../../../components/ui/CopyPromptPillButton';
+import MetallicButton from '../../../../components/ui/MetallicButton';
 import type { CopyNotification } from '../../../../components/ui/Toast';
 import { PreviewSkeleton } from '../../../../components/ui/Skeleton';
 import { prefetchComponentChunk } from '../../../../utils/prefetchUtils';
@@ -2126,7 +2126,7 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                         className={`flex-1 sm:flex-none justify-center px-2 sm:px-4 py-1.5 rounded text-[11px] sm:text-xs font-black uppercase tracking-wider transition-all flex items-center gap-1 sm:gap-1.5 ${
                             tab === 'vibe'
                                 ? 'bg-brand-yellow text-black font-black'
-                                : 'text-neutral-400 hover:text-white'
+                                : 'vibe-tab-shiny text-neutral-300 hover:text-white'
                         }`}
                     >
                         <Zap size={13} className="shrink-0" />
@@ -2205,22 +2205,37 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                         >
                             {/* Browser Mockup Top Bar */}
                             <div className="w-full px-4 py-2.5 bg-black border-b-2 border-white flex items-center justify-between z-40 shrink-0 select-none">
-                                <div className="flex items-center gap-1.5">
+                                <div className="flex min-w-0 items-center gap-1.5">
                                     <div className="w-2.5 h-2.5 rounded-full bg-brand-red border border-black" />
                                     <div className="w-2.5 h-2.5 rounded-full bg-brand-yellow border border-black" />
                                     <div className="w-2.5 h-2.5 rounded-full bg-brand-blue border border-black" />
-                                    <span className="text-[9px] font-mono text-neutral-400 font-bold uppercase tracking-wider ml-2">PREVIEW // {item.id.toUpperCase()}</span>
+                                    <span className="truncate text-[9px] font-mono text-neutral-400 font-bold uppercase tracking-wider ml-2">PREVIEW // {item.id.toUpperCase()}</span>
                                 </div>
-                                <div className="flex items-center gap-2">
+                                <div className="flex items-center gap-2.5 shrink-0">
                                     <div className="relative" ref={promptMenuRef}>
-                                        <CopyPromptPillButton
-                                            label={promptCopied ? 'Prompt Copied' : 'Copy Prompt'}
-                                            copied={Boolean(promptCopied)}
-                                            menuOpen={promptMenuOpen}
-                                            ariaHaspopup="true"
-                                            ariaExpanded={promptMenuOpen}
-                                            onClick={() => setPromptMenuOpen(o => !o)}
-                                        />
+                                        {/* Metallic copy trigger: WebGL shell + ripple (supplied design).
+                                            A brand-blue halo breathes behind the shell so the CTA pulls
+                                            the eye; it flips to emerald once a prompt is copied. */}
+                                        <div className="relative inline-flex items-center justify-center">
+                                            <span
+                                                aria-hidden="true"
+                                                className={`cta-glow pointer-events-none absolute inset-0 rounded-full blur-[10px] ${promptCopied ? 'bg-emerald-400' : 'bg-brand-blue'}`}
+                                            />
+                                            <span
+                                                aria-hidden="true"
+                                                className={`pointer-events-none absolute inset-0 rounded-full blur-[2px] ${promptCopied ? 'bg-emerald-300/30' : 'bg-brand-blue/30'}`}
+                                            />
+                                            <MetallicButton
+                                                label={promptCopied ? 'Prompt Copied' : 'Copy Prompt'}
+                                                title="Copy Prompt"
+                                                ariaHaspopup="true"
+                                                ariaExpanded={promptMenuOpen}
+                                                onClick={() => setPromptMenuOpen(o => !o)}
+                                                sheenColor="#BFD3FF"
+                                                redFringe={0.4}
+                                                blueFringe={0.5}
+                                            />
+                                        </div>
                                         {promptMenuOpen && (
                                             <div className="absolute right-0 top-full mt-1.5 z-[60] w-64 rounded-lg border border-neutral-700 bg-[#0A0A0E] shadow-[3px_3px_0px_0px_#000000] overflow-hidden">
                                                 <div className="px-3 pt-2.5 pb-2 border-b border-neutral-800 text-[9px] uppercase tracking-widest font-black text-neutral-400">
@@ -2318,11 +2333,17 @@ const ComponentDetail = ({ item, onBack }: { item: ComponentItem; onBack: () => 
                                         )}
                                     </div>
                                     <button
+                                        type="button"
                                         onClick={() => setResetKey(prev => prev + 1)}
-                                        className="p-1.5 rounded bg-neutral-900 border border-neutral-700 text-neutral-300 hover:text-white transition-colors"
+                                        className="group relative inline-flex h-10 w-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/15 bg-[linear-gradient(180deg,#1a1b22_0%,#090a0f_100%)] text-neutral-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.12),0_2px_8px_rgba(0,0,0,0.6)] transition-all duration-200 hover:border-brand-blue/60 hover:text-white hover:shadow-[inset_0_1px_0_rgba(255,255,255,0.2),0_0_14px_rgba(61,92,255,0.35)] active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white/80 focus-visible:ring-offset-2 focus-visible:ring-offset-black"
                                         title="Replay Animation"
+                                        aria-label="Replay Animation"
                                     >
-                                        <RotateCcw size={13} className={resetKey > 0 ? 'animate-spin-once' : ''} />
+                                        <RotateCcw
+                                            size={15}
+                                            strokeWidth={2.25}
+                                            className={resetKey > 0 ? 'animate-spin-once' : 'transition-transform duration-300 group-hover:-rotate-45'}
+                                        />
                                     </button>
                                 </div>
                             </div>

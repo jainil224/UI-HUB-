@@ -148,6 +148,7 @@ const LightBeamType = React.lazy(() => import('../components/ui/LightBeamType'))
 const FluidType = React.lazy(() => import('../components/ui/FluidType'));
 const Coding = React.lazy(() => import('../components/ui/Coding'));
 const TunnelScroll = React.lazy(() => import('../components/ui/TunnelScroll'));
+const CosmicRosette = React.lazy(() => import('../components/ui/CosmicRosette'));
 const NeonRain = React.lazy(() => import('../components/ui/NeonRain'));
 const VioletCascade = React.lazy(() => import('../components/ui/VioletCascade'));
 const PulseLattice = React.lazy(() => import('../components/ui/PulseLattice'));
@@ -2901,6 +2902,7 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'earth': Earth,
     'svg-particle': SvgParticle,
     'jupiter-animation': JupiterAnimation,
+    'cosmic-rosette': CosmicRosette,
 };
 
 // Lazy component resolver - returns a factory function to avoid eager initialization
@@ -16143,6 +16145,24 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         preview: () => (
             <div className="h-full w-full overflow-hidden bg-[#f3f3f1]">
                 <TunnelScroll compact />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "",
+    },
+
+    // -- Cosmic Rosette -------------------------------------------------------
+    {
+        id: "cosmic-rosette",
+        title: "Cosmic Rosette",
+        category: "interactive-background",
+        addedAt: "2026-12-14",
+        newBadgeDays: 120,
+        description: "A raw-WebGL rosette nebula: seven octaves of fbm noise are domain-warped twice into filament ribbons, lit by a toggleable core and a mid/accent/outer three-stop ring, then wrapped in a dust mask and spun on the spot. Every control - core, four colours, detail, brightness, speed, rotation - is a live uniform, and the canvas clears to transparent so the stage behind it is the night sky.",
+        isFullBleed: true,
+        preview: () => (
+            <div className="w-full h-full min-h-[380px] rounded-3xl overflow-hidden border border-white/10 relative bg-[#05030f] [&>div]:min-h-0">
+                <CosmicRosette />
             </div>
         ),
         code: "",

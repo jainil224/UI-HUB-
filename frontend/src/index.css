@@ -1043,3 +1043,144 @@ html {
   scrollbar-width: none;
 }
 
+
+/* ---- CTA halo ----------------------------------------------------------------
+   Brand-blue breathing halo behind the WebGL metallic "Copy Prompt" trigger in
+   the preview chrome. Colour comes from the caller; the rhythm lives here. */
+.cta-glow {
+  animation: cta-glow 3.6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes cta-glow {
+  0%,
+  100% {
+    opacity: 0.34;
+    transform: scale(1.03);
+  }
+  50% {
+    opacity: 0.78;
+    transform: scale(1.14);
+  }
+}
+
+/* ---- Vibe Prompt tab: shiny CTA treatment --------------------------------------
+   Port of the Eldora UI "Animated Shiny Button" (rotating conic cyan rim + inner
+   shimmer + breathing under-glow) retuned for a tab: the rim is drawn by a masked
+   pseudo-element instead of a real border, so the tab keeps its exact box and the
+   toolbar never shifts. Only applied while the tab is NOT active. */
+@property --vibe-shiny-angle {
+  syntax: "<angle>";
+  initial-value: 0deg;
+  inherits: false;
+}
+
+@property --vibe-tab-glow {
+  syntax: "<color>";
+  initial-value: rgba(103, 232, 249, 0);
+  inherits: false;
+}
+
+.vibe-tab-shiny {
+  --vibe-shiny-pct: 6%;
+  position: relative;
+  isolation: isolate;
+  /* Keeps the flex item shrinkable at 360 px, exactly as the tab behaved before. */
+  overflow: hidden;
+  background-color: #050505;
+  box-shadow:
+    inset 0 0 0 1px #1a1818,
+    inset 0 -6px 14px -4px var(--vibe-tab-glow);
+  animation: vibe-tab-breathe 4.5s ease-in-out infinite;
+}
+
+/* Outer rim: conic sweep masked down to a 1 px ring, so no layout box is added. */
+.vibe-tab-shiny::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 1px;
+  background: conic-gradient(
+    from var(--vibe-shiny-angle),
+    transparent 0%,
+    #67e8f9 calc(var(--vibe-shiny-pct) * 1),
+    #ffffff calc(var(--vibe-shiny-pct) * 2),
+    #67e8f9 calc(var(--vibe-shiny-pct) * 3),
+    transparent calc(var(--vibe-shiny-pct) * 4)
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+  animation: vibe-tab-angle 3s linear infinite;
+}
+
+/* Inner shimmer: paints over the face but under the label (z-index -1 + isolate). */
+.vibe-tab-shiny::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  z-index: -1;
+  background: linear-gradient(
+    115deg,
+    transparent 34%,
+    rgba(103, 232, 249, 0.5) 46%,
+    rgba(255, 255, 255, 0.6) 50%,
+    rgba(103, 232, 249, 0.5) 54%,
+    transparent 66%
+  );
+  background-size: 260% 100%;
+  pointer-events: none;
+  animation: vibe-tab-shimmer 4.2s ease-in-out infinite;
+}
+
+/* Hover / keyboard focus widens the arc and adds the outer bloom, as in the source. */
+.vibe-tab-shiny:hover,
+.vibe-tab-shiny:focus-visible {
+  --vibe-shiny-pct: 18%;
+  color: #ffffff;
+  filter: drop-shadow(0 0 6px rgba(103, 232, 249, 0.55));
+}
+
+@keyframes vibe-tab-angle {
+  to {
+    --vibe-shiny-angle: 360deg;
+  }
+}
+
+@keyframes vibe-tab-shimmer {
+  0% {
+    background-position: 170% 0;
+  }
+  55%,
+  100% {
+    background-position: -70% 0;
+  }
+}
+
+@keyframes vibe-tab-breathe {
+  0%,
+  100% {
+    --vibe-tab-glow: rgba(103, 232, 249, 0.04);
+  }
+  50% {
+    --vibe-tab-glow: rgba(103, 232, 249, 0.34);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .vibe-tab-shiny {
+    animation: none;
+    --vibe-tab-glow: rgba(103, 232, 249, 0.18);
+  }
+  .vibe-tab-shiny::before {
+    animation: none;
+  }
+  .vibe-tab-shiny::after {
+    animation: none;
+    opacity: 0;
+  }
+}

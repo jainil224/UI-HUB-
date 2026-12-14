@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Check } from 'lucide-react';
 import { MobileCodeBox } from './MobileCodeBox';
-import CopyPromptPillButton from '../ui/CopyPromptPillButton';
+import MetallicButton from '../ui/MetallicButton';
 import Toast, { useToastController } from '../ui/Toast';
 import type { MobileCodeLanguage, MobileComponentItem } from '../../data/mobileComponentsData';
 import { writeClipboardText } from '../../utils/clipboard';
@@ -166,16 +166,29 @@ export const MobileSourcePanel = ({ component }: MobileSourcePanelProps) => {
                     })}
                 </div>
 
-                <div ref={menuWrapRef} className="relative">
-                    <CopyPromptPillButton
-                        buttonRef={triggerRef}
-                        label={copiedEntry ? `${copiedEntry.name} Copied` : 'Copy Prompt'}
-                        copied={Boolean(copiedEntry)}
-                        menuOpen={menuOpen}
-                        ariaHaspopup="menu"
-                        ariaExpanded={menuOpen}
-                        onClick={() => setMenuOpen((v) => !v)}
-                    />
+                <div ref={menuWrapRef} className="relative shrink-0">
+                    <div className="relative inline-flex items-center justify-center">
+                        <span
+                            aria-hidden="true"
+                            className={`cta-glow pointer-events-none absolute inset-0 rounded-sm blur-[10px] ${copiedEntry ? 'bg-emerald-400' : 'bg-brand-blue'}`}
+                        />
+                        <span
+                            aria-hidden="true"
+                            className={`pointer-events-none absolute inset-0 rounded-sm blur-[2px] ${copiedEntry ? 'bg-emerald-300/30' : 'bg-brand-blue/30'}`}
+                        />
+                        <MetallicButton
+                            shape="sm"
+                            buttonRef={triggerRef}
+                            label={copiedEntry ? 'Prompt Copied' : 'Copy Prompt'}
+                            title="Copy Prompt"
+                            ariaHaspopup="menu"
+                            ariaExpanded={menuOpen}
+                            onClick={() => setMenuOpen((v) => !v)}
+                            sheenColor="#BFD3FF"
+                            redFringe={0.4}
+                            blueFringe={0.5}
+                        />
+                    </div>
 
                     {menuOpen && (
                         <div

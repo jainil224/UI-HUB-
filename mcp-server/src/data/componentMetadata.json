@@ -12396,5 +12396,100 @@
         "IntersectionObserver stops the loop off screen"
       ]
     }
+  },
+  "cosmic-rosette": {
+    "props": [
+      {
+        "name": "core",
+        "type": "boolean",
+        "default": "true",
+        "description": "Draws the bright centre the gas rings sit around. Turning it off leaves only the outer filaments."
+      },
+      {
+        "name": "coreColor",
+        "type": "string",
+        "default": "\"#6823C3\"",
+        "description": "Colour of the nebula core, as hex or an rgb()/rgba() string. It is multiplied up to 2x inside the core mask plus a 1.5x exponential glow."
+      },
+      {
+        "name": "midColor",
+        "type": "string",
+        "default": "\"#007BFF\"",
+        "description": "Inner filament colour: the base of the three-stop gradient and the tint of the ring light that follows the core."
+      },
+      {
+        "name": "accentColor",
+        "type": "string",
+        "default": "\"#9900FF\"",
+        "description": "Second filament stop. The gas blends mid -> accent as the fbm value rises."
+      },
+      {
+        "name": "outerColor",
+        "type": "string",
+        "default": "\"#F9F9F9\"",
+        "description": "Outermost filament stop, reached at the highest fbm values, so the ribbons cool toward white at their peaks."
+      },
+      {
+        "name": "detail",
+        "type": "number",
+        "default": "20",
+        "description": "1-20. How fine the gas filaments break up: mapped to a 1.8x-5x multiplier on the noise domain before it is domain-warped."
+      },
+      {
+        "name": "brightness",
+        "type": "number",
+        "default": "32",
+        "description": "0-100. Overall exposure; 100 drives the shader up to 3x neutral, where the gas is still legible instead of blowing out."
+      },
+      {
+        "name": "speed",
+        "type": "number",
+        "default": "30",
+        "description": "0-30. How fast the gas churns: mapped to a 0-3x rate on the shader clock, so the nebula still evolves at the top of the range."
+      },
+      {
+        "name": "rotation",
+        "type": "number",
+        "default": "15",
+        "description": "0-20. How fast the whole field turns on the spot, on top of the noise churn."
+      },
+      {
+        "name": "style",
+        "type": "React.CSSProperties",
+        "default": "undefined",
+        "description": "Inline styles merged onto the canvas, which is 100% x 100% of its parent by default."
+      }
+    ],
+    "vibeMeta": {
+      "behavior": "A rosette nebula built entirely in one fragment shader on a full-screen quad. The fragment is re-centred on the shorter axis and scaled into normalised space, then rotated by u_time * rotation, so the whole field spins around its own middle. Seven octaves of value-noise fbm (each octave rotated 0.5 rad and scaled 2.1x) are sampled three times: once on the raw position, once as q, and once as r reading q, so the domain is warped twice before the final f = fbm(p + 4r) that every other term reads. f drives the core mask, the filament density, the three-stop mid -> accent -> outer gradient and the dust mask (which fades to 1 away from the centre, so the middle stays misted and the rim stays sharp). A radial distance term, distorted by fbm so the core edge is ragged rather than circular, builds the ring band and the exponential core glow; the core is multiplied 2x and glows 1.5x inside its mask. All light is additive (ONE, ONE), and the final alpha is the max channel of the colour, so the canvas is transparent in the dark gaps and the stage behind it reads as the sky. Props are read through a ref each frame, so every control is live without restarting the WebGL context, and the canvas is re-sized from clientWidth/clientHeight at a DPR cap of 2 on every frame.",
+      "states": {
+        "from": "a smooth, low-contrast blue-violet haze with a soft glowing centre",
+        "to": "crisp multi-coloured filaments spiralling out of a bright core, the ribbon peaks cooling to white and the gaps clearing to the stage behind"
+      },
+      "cssProperties": [
+        "full-bleed WebGL canvas",
+        "one fragment shader on a triangle-strip quad",
+        "seven-octave value-noise fbm",
+        "double domain warping (q, then r, then f)",
+        "additive blending (ONE, ONE)",
+        "alpha carries the light, so no backdrop is painted",
+        "premultiplied alpha context",
+        "per-frame clientWidth/clientHeight resize",
+        "devicePixelRatio capped at 2",
+        "WebGL program and buffer teardown on unmount"
+      ],
+      "description": "A raw-WebGL rosette nebula: domain-warped fbm filaments spiral around a glowing core, additively blended onto a transparent canvas so the stage behind it is the sky.",
+      "libraries": [
+        "react"
+      ],
+      "requirements": [
+        "React 19",
+        "WebGL 1 with alpha and premultipliedAlpha; if the context cannot be created the component renders nothing",
+        "no animation library - one GLSL fragment shader drawn on a full-screen quad",
+        "a positioned parent with real width and height, since the canvas fills 100% x 100% of it",
+        "devicePixelRatio capped at 2 to keep a phone from paying 3x the fill rate",
+        "continuous rotation with no prefers-reduced-motion branch"
+      ]
+    }
   }
 }
