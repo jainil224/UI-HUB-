@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useState } from 'react';
 import { isMobile } from 'react-device-detect';
 import { ArrowUpRight, Check, Copy, ExternalLink, QrCode } from 'lucide-react';
 import {
@@ -8,7 +8,7 @@ import {
     resolvePlayOrigin,
     type PlayOriginSource,
 } from '../../utils/playLinks';
-import { buildQrSvg, toSvgDataUrl } from '../../utils/qr';
+import { AnimatedQrCode } from './AnimatedQrCode';
 
 const STORAGE_KEY = 'uihub:play-origin';
 
@@ -151,14 +151,7 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
         };
     }, [envOrigin, slug]);
 
-    const qr = useMemo(() => {
-        if (state.status !== 'ready') return null;
-        try {
-            return toSvgDataUrl(buildQrSvg(state.url).svg);
-        } catch {
-            return null;
-        }
-    }, [state]);
+    const qrValue = state.status === 'ready' ? state.url : null;
 
     const copyLink = useCallback(async () => {
         if (state.status !== 'ready') return;
@@ -238,12 +231,11 @@ export const ScanToOpenCard = ({ slug, title }: ScanToOpenCardProps) => {
             {state.status === 'ready' && (
                 <div className="mt-3">
                     <div className="flex justify-center rounded-md bg-white p-3">
-                        {qr ? (
-                            <img
-                                src={qr}
-                                width={220}
-                                height={220}
-                                alt={'QR code that opens ' + title + ' full screen on a phone'}
+                        {qrValue ? (
+                            <AnimatedQrCode
+                                value={qrValue}
+                                size={220}
+                                label={'QR code that opens ' + title + ' full screen on a phone'}
                                 className="h-[220px] w-[220px]"
                             />
                         ) : (
