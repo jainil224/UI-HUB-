@@ -5067,6 +5067,112 @@
       ]
     }
   },
+  "holo-ring-button": {
+    "props": [
+      {
+        "name": "label",
+        "type": "string",
+        "default": "\"Get Started\"",
+        "description": "Button label text."
+      },
+      {
+        "name": "icon",
+        "type": "ReactNode",
+        "default": "undefined",
+        "description": "Optional icon rendered before the label (uses currentColor)."
+      },
+      {
+        "name": "image",
+        "type": "string",
+        "default": "undefined",
+        "description": "Optional image URL (SVG/PNG) rendered instead of icon."
+      },
+      {
+        "name": "onClick",
+        "type": "() => void",
+        "default": "undefined",
+        "description": "Click handler for the button."
+      },
+      {
+        "name": "glare",
+        "type": "boolean",
+        "default": "true",
+        "description": "Shows white glare hotspots on the holographic ring."
+      },
+      {
+        "name": "speed",
+        "type": "number",
+        "default": "10",
+        "description": "Seconds for one full ring rotation (minimum 1s)."
+      },
+      {
+        "name": "size",
+        "type": "number",
+        "default": "64",
+        "description": "Button height in px (minimum 40)."
+      },
+      {
+        "name": "paddingX",
+        "type": "number",
+        "default": "size * 0.75",
+        "description": "Horizontal padding in px."
+      },
+      {
+        "name": "buttonColor",
+        "type": "string",
+        "default": "\"#1C1C1F\"",
+        "description": "Base button surface color."
+      },
+      {
+        "name": "textColor",
+        "type": "string",
+        "default": "\"#F4F4F5\"",
+        "description": "Label/icon color."
+      },
+      {
+        "name": "iconSize",
+        "type": "number",
+        "default": "0.36",
+        "description": "Icon size as a share of button height (clamped 0.1-0.8)."
+      },
+      {
+        "name": "className",
+        "type": "string",
+        "default": "undefined",
+        "description": "Additional class names for the button."
+      },
+      {
+        "name": "style",
+        "type": "CSSProperties",
+        "default": "undefined",
+        "description": "Inline style overrides merged onto the button."
+      }
+    ],
+    "vibeMeta": {
+      "behavior": "A single premium pill button wrapped by a continuously rotating holographic spectrum ring border. The ring uses a conic-gradient (blue/cyan/red/magenta/green/gold bands with dark gaps) masked to the button edge and can show white glare hotspots. Hover brightens the surface; press scales down slightly.",
+      "states": {
+        "from": "idle button with rotating spectrum border ring",
+        "to": "hover-brightened / pressed-scaled button with same animated ring"
+      },
+      "cssProperties": [
+        "conic-gradient",
+        "CSS mask (content-box exclude)",
+        "rotate animation",
+        "border-radius",
+        "box-shadow",
+        "prefers-reduced-motion"
+      ],
+      "description": "Single-button adaptation of the Dot Nav Dock holographic ring effect, keeping the visible animated border around one action button.",
+      "libraries": [
+        "react"
+      ],
+      "requirements": [
+        "CSS @keyframes rotation",
+        "prefers-reduced-motion disables animation/transitions",
+        "No external animation libraries"
+      ]
+    }
+  },
   "realism-button": {
     "props": [
       {
