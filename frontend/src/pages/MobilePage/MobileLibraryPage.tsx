@@ -18,7 +18,7 @@ const IPhonePreviewFrame = ({
 }: {
     component: MobileComponentItem | null;
 }) => (
-    <div className="relative mx-auto w-[300px] sm:w-[320px] shrink-0 aspect-[1/2] select-none">
+    <div className="relative mx-auto w-[260px] sm:w-[276px] shrink-0 aspect-[1/2] select-none">
         {/* Base iPhone 17 Pro hardware frame; screen surface is painted by the overlay below */}
         <Iphone17Pro className="h-full w-full drop-shadow-[0_24px_60px_rgba(0,0,0,0.85)]" />
 
@@ -26,7 +26,7 @@ const IPhonePreviewFrame = ({
             Empty screens use a lifted dark gradient instead of pure black so the black
             Dynamic Island silhouette remains readable. */}
         <div
-            className="absolute overflow-y-auto overflow-x-hidden"
+            className="absolute overflow-y-auto overflow-x-hidden custom-scrollbar"
             style={{
                 left: '7.04%',
                 top: '3.2025%',
@@ -111,11 +111,10 @@ const MobileLibraryPage = () => {
                                 <button
                                     type="button"
                                     onClick={() => selectItem(sec.id)}
-                                    className={`w-full rounded-md border-2 px-2.5 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${
-                                        isActive
-                                            ? 'border-white bg-brand-blue text-white shadow-[3px_3px_0px_0px_#000000] translate-x-1'
-                                            : 'border-transparent text-neutral-400 hover:translate-x-1 hover:bg-neutral-800/70 hover:text-white'
-                                    }`}
+                                    className={`w-full rounded-md border-2 px-2.5 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${isActive
+                                        ? 'border-white bg-brand-blue text-white shadow-[3px_3px_0px_0px_#000000] translate-x-1'
+                                        : 'border-transparent text-neutral-400 hover:translate-x-1 hover:bg-neutral-800/70 hover:text-white'
+                                        }`}
                                 >
                                     {sec.title}
                                 </button>
@@ -137,11 +136,10 @@ const MobileLibraryPage = () => {
                                         <button
                                             type="button"
                                             onClick={() => selectItem(item.id)}
-                                            className={`w-full rounded-md border-2 px-2.5 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${
-                                                isActive
-                                                    ? 'border-white bg-brand-blue text-white shadow-[3px_3px_0px_0px_#000000] translate-x-1'
-                                                    : 'border-transparent text-neutral-400 hover:translate-x-1 hover:bg-neutral-800/70 hover:text-white'
-                                            }`}
+                                            className={`w-full rounded-md border-2 px-2.5 py-1.5 text-left text-[11px] font-bold uppercase tracking-wider transition-all duration-150 cursor-pointer ${isActive
+                                                ? 'border-white bg-brand-blue text-white shadow-[3px_3px_0px_0px_#000000] translate-x-1'
+                                                : 'border-transparent text-neutral-400 hover:translate-x-1 hover:bg-neutral-800/70 hover:text-white'
+                                                }`}
                                         >
                                             {item.title}
                                         </button>
@@ -192,7 +190,7 @@ const MobileLibraryPage = () => {
             <div className="mx-auto flex max-w-screen-2xl flex-col lg:flex-row">
                 {/* LEFT SIDEBAR: Component & Docs List */}
                 <aside className="hidden lg:block w-64 shrink-0 border-r-2 border-white/[0.06] px-4 py-8">
-                    <div className="sticky top-[82px] max-h-[calc(100vh-100px)] overflow-y-auto pr-1">
+                    <div className="sticky top-[82px] max-h-[calc(100vh-100px)] overflow-y-auto pr-1 custom-scrollbar">
                         <SidebarContent />
                     </div>
                 </aside>
@@ -254,59 +252,59 @@ const MobileLibraryPage = () => {
                                 </div>
                             </div>
                         </div>
-                    ) : (                        <div className="mx-auto max-w-2xl">
-                            <span className="inline-flex items-center gap-1.5 rounded-sm border border-black bg-brand-blue px-2.5 py-1 font-mono text-[9px] font-black uppercase tracking-widest text-white shadow-[2px_2px_0px_0px_#000000]">
-                                {activeDoc.subtitle}
-                            </span>
-                            <h1
-                                className={
-                                    activeDoc.id === 'introduction'
-                                        ? 'mt-4 text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl'
-                                        : 'mt-4 font-heading text-3xl font-black uppercase tracking-tight text-white sm:text-4xl'
-                                }
-                                style={
-                                    activeDoc.id === 'introduction'
-                                        ? { fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }
-                                        : undefined
-                                }
-                            >
-                                {activeDoc.title}
-                            </h1>
-                            <p className="mt-3 text-sm font-medium leading-relaxed text-neutral-400">
-                                {activeDoc.description}
-                            </p>
+                    ) : (<div className="mx-auto max-w-2xl">
+                        <span className="inline-flex items-center gap-1.5 rounded-sm border border-black bg-brand-blue px-2.5 py-1 font-mono text-[9px] font-black uppercase tracking-widest text-white shadow-[2px_2px_0px_0px_#000000]">
+                            {activeDoc.subtitle}
+                        </span>
+                        <h1
+                            className={
+                                activeDoc.id === 'introduction'
+                                    ? 'mt-4 text-3xl font-bold tracking-[-0.025em] text-white sm:text-4xl'
+                                    : 'mt-4 font-heading text-3xl font-black uppercase tracking-tight text-white sm:text-4xl'
+                            }
+                            style={
+                                activeDoc.id === 'introduction'
+                                    ? { fontFamily: "'Bricolage Grotesque', system-ui, sans-serif" }
+                                    : undefined
+                            }
+                        >
+                            {activeDoc.title}
+                        </h1>
+                        <p className="mt-3 text-sm font-medium leading-relaxed text-neutral-400">
+                            {activeDoc.description}
+                        </p>
 
-                            <div className="mt-10 space-y-10">
-                                {activeDoc.steps.map((step) => (
-                                    <div key={step.number} className="relative pl-10">
-                                        <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-md border-2 border-white bg-brand-blue font-mono text-[11px] font-black text-white shadow-[2px_2px_0px_0px_#000000]">
-                                            {step.number}
-                                        </span>
-                                        <h2 className="font-heading text-lg font-black uppercase tracking-tight text-white">{step.heading}</h2>
-                                        <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
-                                            {step.description}
-                                        </p>
-                                        {step.code ? (
-                                            <div className="mt-4">
-                                                <MobileCodeBox
-                                                    fileName={step.fileName}
-                                                    code={step.code}
-                                                />
-                                            </div>
-                                        ) : null}
-                                    </div>
-                                ))}
-                            </div>
+                        <div className="mt-10 space-y-10">
+                            {activeDoc.steps.map((step) => (
+                                <div key={step.number} className="relative pl-10">
+                                    <span className="absolute left-0 top-0 flex h-7 w-7 items-center justify-center rounded-md border-2 border-white bg-brand-blue font-mono text-[11px] font-black text-white shadow-[2px_2px_0px_0px_#000000]">
+                                        {step.number}
+                                    </span>
+                                    <h2 className="font-heading text-lg font-black uppercase tracking-tight text-white">{step.heading}</h2>
+                                    <p className="mt-1.5 text-sm leading-relaxed text-neutral-400">
+                                        {step.description}
+                                    </p>
+                                    {step.code ? (
+                                        <div className="mt-4">
+                                            <MobileCodeBox
+                                                fileName={step.fileName}
+                                                code={step.code}
+                                            />
+                                        </div>
+                                    ) : null}
+                                </div>
+                            ))}
                         </div>
+                    </div>
                     )}
                 </main>
 
                 {/* RIGHT: Sticky iPhone Device Preview */}
-                <aside className="shrink-0 px-6 py-8 lg:w-[360px] xl:w-[390px] lg:py-10">
-                    <div className="lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto lg:pr-1">
+                <aside className="shrink-0 px-6 py-8 lg:w-[330px] xl:w-[350px] lg:py-6">
+                    <div className="lg:sticky lg:top-[84px] lg:max-h-[calc(100vh-104px)] lg:overflow-y-auto lg:pr-1.5 custom-scrollbar">
                         <IPhonePreviewFrame component={activeComponent} />
                         {activeComponent ? (
-                            <div className="mt-5">
+                            <div className="mt-4">
                                 <ScanToOpenCard
                                     key={activeComponent.id}
                                     slug={activeComponent.id}
