@@ -577,7 +577,7 @@ export default function MagUSD() {
   return (
     <>
       <style>{MAGUSD_STYLES}</style>
-      <div id="top" className="relative flex min-h-screen w-full flex-col justify-between overflow-hidden bg-[#020711] md:h-screen md:min-h-[760px]">
+      <div id="top" className="relative flex min-h-full w-full flex-col justify-between overflow-hidden bg-[#020711] md:min-h-[760px]">
         <AnimatedBackground parallax={parallax.bg} reducedMotion={reducedMotion} />
         <Navigation onSelectAction={setActiveModal} />
         <main className="relative z-20 flex flex-1 flex-col items-center pt-[64px] sm:pt-[84px] md:pt-[101px]">

@@ -367,7 +367,7 @@ const TemplateSimilarRail: React.FC<TemplateSimilarRailProps> = ({
             </aside>
 
             {/* ── Mobile / tablet strip ── */}
-            <div className="w-full shrink-0 border-b-2 border-neutral-800 bg-[#0B0B0D] px-4 py-4 lg:hidden">
+            <div className="order-2 w-full shrink-0 border-t-2 border-neutral-800 bg-[#0B0B0D] px-4 py-4 lg:hidden">
                 <div className="flex items-baseline justify-between gap-3">
                     <span className="font-mono text-[11px] font-black uppercase tracking-[0.2em] text-neutral-200">
                         Similar Templates
@@ -375,6 +375,7 @@ const TemplateSimilarRail: React.FC<TemplateSimilarRailProps> = ({
                     <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">
                         {expanded ? `All ${allRelated.length}` : `Top ${visible.length} of ${allRelated.length}`}
                     </span>
+                    <span className="font-mono text-[9px] font-black uppercase tracking-wider text-[#8FB0FF] sm:hidden">Swipe →</span>
                 </div>
 
                 {expanded ? (
@@ -394,8 +395,8 @@ const TemplateSimilarRail: React.FC<TemplateSimilarRailProps> = ({
                         ))}
                     </div>
                 ) : (
-                    <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1">
-                        <div className="w-[190px] shrink-0 snap-start">
+                    <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
+                        <div className="w-[210px] shrink-0 snap-start sm:w-[230px]">
                             <CurrentTemplateCard
                                 template={template}
                                 viewCount={templateViewCounts[template.id] ?? 0}
@@ -404,7 +405,7 @@ const TemplateSimilarRail: React.FC<TemplateSimilarRailProps> = ({
                         {visible.map((item) => (
                             <div
                                 key={item.template.id}
-                                className="w-[190px] shrink-0 snap-start"
+                                className="w-[210px] shrink-0 snap-start sm:w-[230px]"
                             >
                                 <RelatedCard
                                     item={item}

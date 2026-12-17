@@ -179,7 +179,7 @@ const TemplatesSection = () => {
                                             {/* ── Preview Window ── */}
                                             <div
                                                 onClick={() => navigate(`/templates/${template.id}`)}
-                                                className="relative aspect-[16/9] w-full overflow-hidden cursor-pointer bg-[#101114]"
+                                                className="relative aspect-[16/9] w-full overflow-hidden cursor-pointer bg-[#101114] touch-pan-y"
                                             >
                                                 {/* ── Preview renderer ──
                                          Priority 1: static image (instant, zero CPU)
@@ -204,51 +204,51 @@ const TemplatesSection = () => {
                                                         decoding="async"
                                                     />
                                                 ) : template.id === '2586-labs' ? (
-                                                    <LazyTemplatePreview bgColor="#F8F3E5"><Labs2586 /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#F8F3E5"><Labs2586 /></LazyTemplatePreview></div>
                                                 ) : template.id === 'mood-hero' ? (
-                                                    <LazyTemplatePreview bgColor="#EDE8DE"><MoodHero /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#EDE8DE"><MoodHero /></LazyTemplatePreview></div>
                                                 ) : template.id === 'portfolio-closing' ? (
-                                                    <LazyTemplatePreview bgColor="#0B1014"><PortfolioClosing /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#0B1014"><PortfolioClosing /></LazyTemplatePreview></div>
                                                 ) : template.id === 'tars-protocol' ? (
-                                                    <LazyTemplatePreview bgColor="#ffffff"><TarsHeroArena /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#ffffff"><TarsHeroArena /></LazyTemplatePreview></div>
                                                 ) : template.id === 'split-fuzzy-orb' ? (
-                                                    <LazyTemplatePreview bgColor="#d6c0e3"><SplitFuzzyOrbHero /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#d6c0e3"><SplitFuzzyOrbHero /></LazyTemplatePreview></div>
                                                 ) : template.id === 'segmint-2026' ? (
-                                                    <LazyTemplatePreview bgColor="#0755CE"><SegmintFooter /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#0755CE"><SegmintFooter /></LazyTemplatePreview></div>
                                                 ) : template.id === 'haos-tech-solutions' ? (
-                                                    <LazyTemplatePreview bgColor="#020202"><HaosShowcase /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#020202"><HaosShowcase /></LazyTemplatePreview></div>
                                                 ) : template.id === 'mentality' ? (
-                                                    <LazyTemplatePreview bgColor="#F0F0F0"><MentalityHero /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#F0F0F0"><MentalityHero /></LazyTemplatePreview></div>
                                                 ) : template.id === 'interior-design' ? (
-                                                    <LazyTemplatePreview bgColor="#ffffff"><InteriorDesignShowcase /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#ffffff"><InteriorDesignShowcase /></LazyTemplatePreview></div>
                                                 ) : template.id === 'lumos' ? (
-                                                    <LazyTemplatePreview bgColor="#F1F1F0"><LumosHero /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#F1F1F0"><LumosHero /></LazyTemplatePreview></div>
                                                 ) : template.id === 'loveapp-hero' ? (
-                                                    <LazyTemplatePreview bgColor="#D8D2F8"><LoveAppHero /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#D8D2F8"><LoveAppHero /></LazyTemplatePreview></div>
                                                 ) : template.id === 'heyo-agency-cta' ? (
-                                                    <LazyTemplatePreview bgColor="#F5F5F2"><HeyoAgencyCta /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#F5F5F2"><HeyoAgencyCta /></LazyTemplatePreview></div>
                                                 ) : template.id === 'me-019-au-cabaret' ? (
-                                                    <LazyTemplatePreview bgColor="#EDEDED"><AuCabaretPoster /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#EDEDED"><AuCabaretPoster /></LazyTemplatePreview></div>
                                                 ) : template.id === 'dont-be-greedy' ? (
-                                                    <LazyTemplatePreview bgColor="#050505"><DontBeGreedyFooter /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#050505"><DontBeGreedyFooter /></LazyTemplatePreview></div>
                                                 ) : template.id === 'paipai-kuaishou' ? (
-                                                    <LazyTemplatePreview bgColor="#59D1EA"><PaipaiKuaishou /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#59D1EA"><PaipaiKuaishou /></LazyTemplatePreview></div>
                                                 ) : template.id === 'logo-here' ? (
-                                                    <LazyTemplatePreview bgColor="#ffffff"><LogoHere /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#ffffff"><LogoHere /></LazyTemplatePreview></div>
                                                 ) : template.id === 'sui-overflow' ? (
-                                                    <LazyTemplatePreview bgColor="#F2EFE6"><SuiOverflow /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#F2EFE6"><SuiOverflow /></LazyTemplatePreview></div>
                                                 ) : template.id === 'graphic-designer-portfolio' ? (
-                                                    <LazyTemplatePreview bgColor="#F7F6F2"><GraphicDesignerPortfolio /></LazyTemplatePreview>
+                                                    <div className="pointer-events-none h-full w-full"><LazyTemplatePreview bgColor="#F7F6F2"><GraphicDesignerPortfolio /></LazyTemplatePreview></div>
                                                 ) : template.liveDemoUrl ? (
                                                     <iframe
                                                         src={template.liveDemoUrl}
                                                         title={template.title}
-                                                        className="w-full h-full border-0 select-none"
+                                                        className="pointer-events-none h-full w-full border-0 select-none" tabIndex={-1}
                                                         sandbox="allow-scripts allow-same-origin"
                                                         loading="lazy"
                                                     />
                                                 ) : (
-                                                    <div className={`relative h-full w-full bg-gradient-to-br ${template.previewGradient} p-5 flex flex-col justify-between overflow-hidden`}>
+                                                    <div className={`pointer-events-none relative h-full w-full bg-gradient-to-br ${template.previewGradient} p-5 flex flex-col justify-between overflow-hidden`}>
                                                         <span className="text-xl font-black text-white">{template.title}</span>
                                                     </div>
                                                 )}

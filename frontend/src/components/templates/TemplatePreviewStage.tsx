@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { RotateCcw } from 'lucide-react';
 import { TemplateItem } from '../../data/templatesData';
 import { TEMPLATE_PREVIEWS, TEMPLATE_PREVIEW_BGS, resolvePreviewSource } from './registry';
@@ -10,13 +10,35 @@ import { TEMPLATE_PREVIEWS, TEMPLATE_PREVIEW_BGS, resolvePreviewSource } from '.
  * scaling, lazy-loading and fallback ladder live here once instead of being
  * forked per page.
  *
- * Desktop-only preview: renders on a fixed 1280px desktop canvas and scales it
- * down to fit the container, so the full desktop layout is always visible
- * (never tablet/mobile responsive variants, no raw overflow).
+ * Desktop preview: renders on a fixed 1280px canvas and scales it down to fit.
+ * Phone preview: renders the same template at its real viewport width inside a
+ * 9:16 frame so the native mobile layout is used, not a shrunken desktop scene.
  */
 const CANVAS_WIDTH = 1280;
+const PHONE_MEDIA_QUERY = "(max-width: 639px)";
 
-export const ScaledTemplateScene: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+/**
+ * Phone visitors get a native 9:16 scene rendered at their real viewport width.
+ * Desktop keeps the preserved 1280px canvas and its proportional scale-down.
+ */
+const useIsoLayoutEffect = typeof window === 'undefined' ? useEffect : useLayoutEffect;
+
+const useIsPhoneViewport = (): boolean => {
+    const [isPhone, setIsPhone] = useState(false);
+
+    useIsoLayoutEffect(() => {
+        const query = window.matchMedia(PHONE_MEDIA_QUERY);
+        const update = () => setIsPhone(query.matches);
+        update();
+        query.addEventListener("change", update);
+        return () => query.removeEventListener("change", update);
+    }, []);
+
+    return isPhone;
+};
+
+
+export const ScaledTemplateScene: React.FC<{ children: React.ReactNode; isPhone?: boolean }> = ({ children, isPhone = false }) => {
     const containerRef = useRef<HTMLDivElement>(null);
     const canvasRef = useRef<HTMLDivElement>(null);
     const [scale, setScale] = useState(1);
@@ -28,13 +50,13 @@ export const ScaledTemplateScene: React.FC<{ children: React.ReactNode }> = ({ c
         if (!el) return;
         const update = () => {
             const w = el.clientWidth;
-            if (w > 0) setScale(w / CANVAS_WIDTH);
+            if (w > 0) setScale(isPhone ? 1 : w / CANVAS_WIDTH);
         };
         update();
         const ro = new ResizeObserver(update);
         ro.observe(el);
         return () => ro.disconnect();
-    }, []);
+    }, [isPhone]);
 
     // Track the template's natural (unscaled) height so the outer wrapper
     // keeps the scroll container at the correct scaled height
@@ -53,16 +75,19 @@ export const ScaledTemplateScene: React.FC<{ children: React.ReactNode }> = ({ c
     return (
         <div
             ref={containerRef}
-            className="relative w-full overflow-hidden"
-            style={{ height: canvasHeight * scale }}
+            data-uihub-phone-frame={isPhone ? "" : undefined}
+            className={`relative w-full ${isPhone ? "aspect-[9/16] overflow-y-auto overflow-x-hidden overscroll-contain touch-pan-y" : "overflow-hidden"}`}
+            style={isPhone ? undefined : { height: canvasHeight * scale }}
         >
             <div
                 ref={canvasRef}
-                style={{
-                    width: CANVAS_WIDTH,
-                    transformOrigin: 'top left',
-                    transform: `scale(${scale})`,
-                }}
+                style={isPhone
+                    ? { width: "100%", minHeight: "100%" }
+                    : {
+                        width: CANVAS_WIDTH,
+                        transformOrigin: "top left",
+                        transform: `scale(${scale})`,
+                    }}
             >
                 {children}
             </div>
@@ -93,7 +118,7 @@ export const PreviewImageFallback: React.FC<{
         // Background matches the live branch so the swap to the real component
         // does not flash a different colour.
         <div
-            className={`relative w-[1280px] h-[720px] overflow-hidden ${TEMPLATE_PREVIEW_BGS[template.id] ?? ''}`}
+            className={`relative h-full w-full overflow-hidden sm:h-[720px] sm:w-[1280px] ${TEMPLATE_PREVIEW_BGS[template.id] ?? ''}`}
         >
             {template.previewImage && !imageFailed ? (
                 <img
@@ -243,6 +268,7 @@ export const TemplatePreviewStage: React.FC<TemplatePreviewStageProps> = ({
     fillFullscreen = false,
 }) => {
     const [retryKey, setRetryKey] = useState(0);
+    const isPhone = useIsPhoneViewport();
     const source = resolvePreviewSource(template);
     const mode: PreviewMode =
         source.kind === 'component' ? 'live' : source.kind === 'iframe' ? 'iframe' : 'gradient';
@@ -256,15 +282,15 @@ export const TemplatePreviewStage: React.FC<TemplatePreviewStageProps> = ({
     }, [onRetry]);
 
     return (
-        <div data-uihub-scroll-host className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#0B0B0D]">
+        <div data-uihub-scroll-host className={`min-h-0 flex-1 overflow-y-auto overflow-x-hidden bg-[#0B0B0D] ${fillFullscreen ? 'flex items-center justify-center' : ''}`}>
             {mode === 'live' && (
-                <div className={`relative ${fillFullscreen ? 'h-full min-h-0' : 'min-h-[65vh]'} w-full ${TEMPLATE_PREVIEW_BGS[template.id] ?? ''}`}>
+                <div className={`relative ${fillFullscreen ? 'min-h-0' : 'min-h-0 sm:min-h-[65vh]'} w-full ${TEMPLATE_PREVIEW_BGS[template.id] ?? ''}`}>
                     <PreviewErrorBoundary
                         key={`${template.id}-${resetKey}-${retryKey}`}
                         template={template}
                         onRetry={handleRetry}
                     >
-                        <ScaledTemplateScene key={`${template.id}-${resetKey}`}>
+                        <ScaledTemplateScene key={`${template.id}-${resetKey}`} isPhone={isPhone}>
                             <LazyTemplateRenderer
                                 template={template}
                                 resetKey={resetKey}
@@ -277,7 +303,12 @@ export const TemplatePreviewStage: React.FC<TemplatePreviewStageProps> = ({
             )}
 
             {mode === 'iframe' && (
-                    <div className={`relative ${fillFullscreen ? 'h-full min-h-0' : 'h-[78dvh] min-h-[65vh]'} w-full bg-white`}>
+                    <div
+                    data-uihub-phone-frame={isPhone ? "" : undefined}
+                    className={isPhone
+                        ? "relative aspect-[9/16] w-full overflow-hidden bg-white"
+                        : `relative ${fillFullscreen ? 'h-full min-h-0' : 'h-[56.25vw] min-h-0 sm:h-[78dvh] sm:min-h-[65vh]'} w-full bg-white`}
+                >
                     {isLoadingIframe && (
                         <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-[#0A0A0A]/90">
                             <div className="h-8 w-8 rounded-full border-2 border-[#3D5CFF] border-t-transparent animate-spin" />
@@ -296,7 +327,12 @@ export const TemplatePreviewStage: React.FC<TemplatePreviewStageProps> = ({
             )}
 
             {mode === 'gradient' && (
-                <div className={`flex ${fillFullscreen ? 'h-full min-h-0' : 'min-h-[65vh]'} flex-col items-center justify-center bg-gradient-to-br ${template.previewGradient} p-8 text-center`}>
+                <div
+                    data-uihub-phone-frame={isPhone ? "" : undefined}
+                    className={isPhone
+                        ? `flex aspect-[9/16] w-full flex-col items-center justify-center bg-gradient-to-br ${template.previewGradient} p-6 text-center`
+                        : `flex ${fillFullscreen ? 'h-full min-h-0' : 'min-h-0 sm:min-h-[65vh]'} flex-col items-center justify-center bg-gradient-to-br ${template.previewGradient} p-8 text-center`}
+                >
                     <span className="mb-2 text-3xl font-black">{template.title}</span>
                     <p className="max-w-md text-sm text-neutral-200">{template.description}</p>
                     <p className="mt-6 text-xs text-neutral-600">

@@ -207,19 +207,20 @@ const BuildWithUIHubRail: React.FC<BuildWithUIHubRailProps> = ({ activeSlug }) =
             </aside>
 
             {/* ── Mobile / tablet strip ── */}
-            <div className="w-full shrink-0 border-b-2 border-black bg-[#0B0B0D] px-4 py-4 lg:hidden">
+            <div className="order-2 w-full shrink-0 border-t-2 border-black bg-[#0B0B0D] px-4 py-4 lg:hidden">
                 <div className="flex items-baseline justify-between gap-3">
                     <span className="font-mono text-[11px] font-black uppercase tracking-[0.2em] text-neutral-200">
                         Build with UI HUB
                     </span>
                     <span className="px-1.5 py-0.5 border-2 border-black bg-[#3D5CFF] font-mono text-[10px] font-black uppercase text-white shadow-[2px_2px_0px_0px_#000000]">
-                        {sections.length} {sections.length === 1 ? 'section' : 'sections'}
+                        {sections.length} {sections.length === 1 ? "section" : "sections"}
                     </span>
+                    <span className="font-mono text-[9px] font-black uppercase tracking-wider text-[#8FB0FF] sm:hidden">Swipe →</span>
                 </div>
 
-                <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-2.5 overflow-x-auto px-4 pb-1">
+                <div className="-mx-4 mt-3 flex snap-x snap-mandatory gap-3 overflow-x-auto px-4 pb-1">
                     {sections.map(({ slug, template }) => (
-                        <div key={slug} className="w-[190px] shrink-0 snap-start">
+                        <div key={slug} className="w-[210px] shrink-0 snap-start sm:w-[230px]">
                             <SectionCard
                                 template={template}
                                 isActive={slug === activeSlug}

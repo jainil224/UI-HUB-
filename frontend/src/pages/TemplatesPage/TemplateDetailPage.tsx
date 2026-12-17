@@ -101,6 +101,7 @@ const TemplateDetailPage = () => {
     const [mainPreviewReady, setMainPreviewReady] = useState(false);
 
     const promptMenuRef = useRef<HTMLDivElement>(null);
+    const promptMenuMobileRef = useRef<HTMLDivElement>(null);
     const { canUseTool, reserveCopy, remaining, isPro: canUseAllTools } = usePromptCopyAccess();
 
     // Scroll window to top when template detail page opens or changes, and
@@ -157,7 +158,7 @@ const TemplateDetailPage = () => {
     // Close dropdown on click outside
     useEffect(() => {
         const handleClickOutside = (e: MouseEvent) => {
-            if (promptMenuRef.current && !promptMenuRef.current.contains(e.target as Node)) {
+            if (promptMenuRef.current && !promptMenuRef.current.contains(e.target as Node) && !(promptMenuMobileRef.current && promptMenuMobileRef.current.contains(e.target as Node))) {
                 setPromptMenuOpen(false);
             }
         };
@@ -260,7 +261,7 @@ const TemplateDetailPage = () => {
                     suspendVideos={!mainPreviewReady}
                 />
 
-                <main className="w-full min-w-0 px-4 pb-8 sm:px-6 lg:flex-1 lg:px-9">
+                <main className="order-1 w-full min-w-0 px-4 pb-8 sm:px-6 lg:order-none lg:flex-1 lg:px-9">
                     <div className="mx-auto max-w-[1500px]">
                         <div className="flex min-h-14 flex-wrap items-center justify-between gap-3 py-3">
                             <div className="flex min-w-0 items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-400">
@@ -271,7 +272,7 @@ const TemplateDetailPage = () => {
                                 <span className="truncate text-white">{template.title}</span>
                             </div>
                             <div className="flex items-center gap-2">
-                                <div className="relative" ref={promptMenuRef}>
+                                <div className="relative hidden" ref={promptMenuRef}>
                                     <div className="relative inline-flex items-center justify-center">
                                         <span
                                             aria-hidden="true"
@@ -369,7 +370,7 @@ const TemplateDetailPage = () => {
                         </div>
 
                         <section
-                            className={`${isFullscreen ? 'fixed inset-0 z-[100] flex flex-col bg-[#0A0A0A] p-4 sm:p-6' : 'relative'} overflow-hidden rounded-xl border-2 border-neutral-800 bg-[#0B0B0D] shadow-[6px_6px_0px_0px_#000000]`}
+                            className={`${isFullscreen ? 'fixed inset-0 z-[100] flex flex-col overflow-hidden bg-[#0A0A0A] p-4 sm:p-6' : `relative rounded-xl border-2 border-neutral-800 bg-[#0B0B0D] shadow-[6px_6px_0px_0px_#000000] ${promptMenuOpen ? 'overflow-visible' : 'overflow-hidden'}`}`}
                         >
                             <div className="flex min-h-14 shrink-0 items-center justify-between gap-3 border-b-2 border-neutral-800 bg-[#0A0A0A] px-3 sm:px-4">
                                 <div className="flex items-center gap-1 rounded-md border-2 border-black bg-[#141414] p-1 shadow-[3px_3px_0px_0px_#000000]">
@@ -381,6 +382,64 @@ const TemplateDetailPage = () => {
                                     </button>
                                 </div>
                                 <div className="flex items-center gap-1">
+                                <div className="relative" ref={promptMenuMobileRef}>
+                                    <div className="relative inline-flex items-center justify-center">
+                                        <span
+                                            aria-hidden="true"
+                                            className={`cta-glow pointer-events-none absolute inset-0 rounded-sm blur-[10px] ${promptCopied ? 'bg-emerald-400' : 'bg-brand-blue'}`}
+                                        />
+                                        <span
+                                            aria-hidden="true"
+                                            className={`pointer-events-none absolute inset-0 rounded-sm blur-[2px] ${promptCopied ? 'bg-emerald-300/30' : 'bg-brand-blue/30'}`}
+                                        />
+                                        <MetallicButton
+                                            shape="sm"
+                                            onClick={() => setPromptMenuOpen((open) => !open)}
+                                            label={promptCopied ? 'Prompt Copied' : 'AI Prompt'}
+                                            title="Copy a prompt for an AI coding tool"
+                                            ariaHaspopup="menu"
+                                            ariaExpanded={promptMenuOpen}
+                                            sheenColor="#BFD3FF"
+                                            redFringe={0.4}
+                                            blueFringe={0.5}
+                                        />
+                                    </div>
+                                    {promptMenuOpen && (
+                                        <div className="absolute right-0 top-full z-[80] mt-2 w-56 overflow-hidden rounded-md border-2 border-black bg-[#141414] shadow-[6px_6px_0px_0px_#000000]">
+                                            <div className="border-b-2 border-neutral-800 px-3 py-2 font-mono text-[10px] font-black uppercase tracking-widest text-neutral-400">
+                                                {isBuildingPrompt
+                                                    ? 'Preparing prompt...'
+                                                    : canUseAllTools
+                                                        ? 'Copy prompt for'
+                                                        : `${remaining} of 5 copies left today`}
+                                            </div>
+                                            {PROMPT_OPTIONS.map((option) => {
+                                                const locked = !canUseTool(option.system);
+                                                return (
+                                                    <button
+                                                        key={option.system}
+                                                        type="button"
+                                                        disabled={isBuildingPrompt || locked}
+                                                        title={locked ? 'Available on Pro and above' : undefined}
+                                                        onClick={() => handleCopyPrompt(option.system)}
+                                                        className={`flex w-full items-center justify-between px-3 py-2.5 text-left font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-200 hover:bg-white/[0.06] disabled:hover:bg-transparent ${locked ? 'cursor-not-allowed opacity-40' : 'disabled:opacity-50'}`}
+                                                    >
+                                                        <span className="flex items-center gap-2.5">
+                                                            <img src={option.iconPath} alt="" className={`h-4 w-4 object-contain ${option.system === 'cursor' ? 'brightness-0 invert' : ''}`} />
+                                                            {option.label}
+                                                        </span>
+                                                        {locked ? <Lock size={13} className="text-neutral-500" /> : promptCopied === option.system && <Check size={14} className="text-emerald-400" />}
+                                                    </button>
+                                                );
+                                            })}
+                                            {!canUseAllTools && (
+                                                <div className="border-t-2 border-neutral-800 px-3 py-2 font-mono text-[9px] font-bold uppercase tracking-wider text-neutral-500">
+                                                    Advance / Antigravity / Claude require Pro
+                                                </div>
+                                            )}
+                                        </div>
+                                    )}
+                                </div>
                                     <button
                                         onClick={() => setIsFullscreen((fullscreen) => !fullscreen)}
                                         className="rounded-sm border-2 border-black bg-[#1C1C1C] p-2 text-neutral-400 shadow-[2px_2px_0px_0px_#000000] hover:bg-[#3D5CFF] hover:text-white"

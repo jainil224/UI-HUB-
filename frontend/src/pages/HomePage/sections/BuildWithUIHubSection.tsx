@@ -1,14 +1,19 @@
-import React from 'react';
+import React, { useMemo, useState } from "react";
 import { motion } from 'framer-motion';
 import { useNavigate } from 'react-router-dom';
 import { ArrowRight, Crown, Eye } from 'lucide-react';
 import {
     buildWithUIHubTemplates,
     buildWithUIHubSlugByTemplateId,
-} from '../../../data/templatesData';
+    templateCategories,
+} from "../../../data/templatesData";
 import { isNewComponent } from '../../../utils/componentUtils';
 import { formatViewCount } from '../../../services/templateViews';
-import { useTemplateViewCounts } from '../../../hooks/useTemplateViewCounts';
+import { useTemplateViewCounts } from "../../../hooks/useTemplateViewCounts";
+import CatalogToolbar, { type CatalogSort } from "../../../components/templates/CatalogToolbar";
+import { useIsMobile } from "../../../hooks/use-mobile";
+
+const CATEGORIES: string[] = [...templateCategories];
 
 const SECTION_TITLE = 'Build with UI HUB';
 const SECTION_HINT = 'Section-level layouts';
@@ -26,9 +31,33 @@ const NEW_BADGE_BY_ID: Record<string, { addedAt: string; newBadgeDays?: number }
 
 const BuildWithUIHubSection = () => {
     const navigate = useNavigate();
+    const isMobile = useIsMobile();
+    const [search, setSearch] = useState("");
+    const [category, setCategory] = useState("All");
+    const [sort, setSort] = useState<CatalogSort>("popular");
 
-    const components = buildWithUIHubTemplates;
-    const templateViewCounts = useTemplateViewCounts(components.map((component) => component.id));
+    const allSections = useMemo(() => buildWithUIHubTemplates, []);
+    const templateViewCounts = useTemplateViewCounts(allSections.map((component) => component.id));
+
+    const visibleSections = useMemo(() => {
+        const needle = search.trim().toLowerCase();
+        const filtered = allSections.filter((component) => {
+            const matchesCategory = category === "All" || component.category === category;
+            const matchesSearch =
+                !needle ||
+                component.title.toLowerCase().includes(needle) ||
+                component.category.toLowerCase().includes(needle) ||
+                (component.description ?? "").toLowerCase().includes(needle);
+            return matchesCategory && matchesSearch;
+        });
+        if (sort === "az") return [...filtered].sort((a, b) => a.title.localeCompare(b.title));
+        if (sort === "pro") return [...filtered].sort((a, b) => Number(Boolean(b.isPro)) - Number(Boolean(a.isPro)));
+        return [...filtered].sort(
+            (a, b) => (templateViewCounts[b.id] ?? 0) - (templateViewCounts[a.id] ?? 0),
+        );
+    }, [allSections, category, search, sort, templateViewCounts]);
+
+    const components = visibleSections;
 
     // Cards link to the public section slug, not the master template id, so the
     // URL stays stable if the underlying template is ever renamed.
@@ -65,7 +94,25 @@ const BuildWithUIHubSection = () => {
                     <span className="font-mono text-[10px] uppercase tracking-wider text-neutral-500">— {SECTION_HINT}</span>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 sm:gap-4">
+                <CatalogToolbar
+                    search={search}
+                    onSearchChange={setSearch}
+                    category={category}
+                    categories={CATEGORIES}
+                    onCategoryChange={setCategory}
+                    sort={sort}
+                    onSortChange={setSort}
+                    resultCount={components.length}
+                    noun="section"
+                />
+
+                {components.length === 0 && (
+                    <div className="rounded-lg border-2 border-neutral-800 bg-[#0B0B0D] p-6 text-center font-mono text-[11px] uppercase tracking-wider text-neutral-400">
+                        No sections match your search.
+                    </div>
+                )}
+
+                <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-2 sm:gap-4 lg:grid-cols-3">
                     {components.map((component, idx) => (
                         <motion.div
                             key={component.id}
@@ -78,8 +125,16 @@ const BuildWithUIHubSection = () => {
                             className="group relative flex w-full min-w-0 flex-col rounded-xl border-2 border-neutral-800 bg-[#0B0B0D] overflow-hidden select-none transition-all duration-200 cursor-pointer hover:border-white hover:-translate-y-1 hover:shadow-[6px_6px_0px_0px_#000000]"
                         >
                             {/* ── Preview Window ── */}
-                            <div className="relative aspect-[16/9] w-full overflow-hidden cursor-pointer bg-[#101114]">
-                                {component.previewVideo ? (
+                            <div className="relative aspect-[16/9] w-full overflow-hidden cursor-pointer bg-[#101114] touch-pan-y">
+                                {isMobile && component.previewImage ? (
+                                    <img
+                                        src={component.previewImage}
+                                        alt={`${component.title} preview`}
+                                        loading="lazy"
+                                        decoding="async"
+                                        className="w-full h-full object-cover object-top select-none transition-transform duration-300 group-hover:scale-[1.025]"
+                                    />
+                                ) : component.previewVideo ? (
                                     <video
                                         src={component.previewVideo}
                                         autoPlay
@@ -99,7 +154,7 @@ const BuildWithUIHubSection = () => {
                                         className="w-full h-full object-cover object-top select-none transition-transform duration-300 group-hover:scale-[1.025]"
                                     />
                                 ) : (
-                                    <div className={`relative h-full w-full bg-gradient-to-br ${component.previewGradient} p-5 flex flex-col justify-between overflow-hidden`}>
+                                    <div className={`pointer-events-none relative h-full w-full bg-gradient-to-br ${component.previewGradient} p-5 flex flex-col justify-between overflow-hidden`}>
                                         <span className="text-xl font-black text-white">{component.title}</span>
                                     </div>
                                 )}
@@ -122,9 +177,9 @@ const BuildWithUIHubSection = () => {
                             </div>
 
                             {/* ── Card Footer — mirrors the Templates grid footer ── */}
-                            <div className="flex min-h-12 items-center justify-between gap-3 px-3 py-2.5 border-t-2 border-neutral-800">
+                            <div className="flex min-h-12 flex-col items-stretch justify-between gap-1.5 px-3 py-2.5 border-t-2 border-neutral-800 sm:flex-row sm:items-center sm:gap-3">
                                 <div className="min-w-0">
-                                    <h3 className="font-mono font-black text-[11px] sm:text-xs uppercase tracking-wider text-neutral-300 group-hover:text-white transition-colors truncate leading-tight">
+                                    <h3 className="font-mono font-black text-[12px] sm:text-xs uppercase tracking-wider text-neutral-300 group-hover:text-white transition-colors truncate leading-tight">
                                         {component.title}
                                     </h3>
                                 </div>
