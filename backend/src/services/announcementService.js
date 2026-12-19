@@ -39,7 +39,6 @@ export function getAnnouncementManifest() {
         thirtyDayCount: 73,
         featured: [],
         bannerIds: [],
-        bannerImage: '/assets/component-previews/announcement-banner.gif',
     };
     return cached;
 }
