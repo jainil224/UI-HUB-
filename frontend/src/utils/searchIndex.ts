@@ -15,6 +15,7 @@ export const COMPONENT_CATEGORY_COLORS: Record<string, string> = {
     'image-interaction': '#FB7185',
     'interactive-background': '#2DD4BF',
     'particles-background': '#FACC15',
+    gradient: '#C084FC',
     loader: '#A3E635',
     navbar: '#60A5FA',
     footer: '#F59E0B',

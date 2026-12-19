@@ -249,6 +249,22 @@ export const CATEGORY_SEO: CategorySeo[] = [
         minItemsForIndex: 3,
     },
     {
+        slug: 'gradient',
+        label: 'Gradients',
+        singular: 'Gradient',
+        primaryKeyword: 'gradient animation react',
+        secondaryKeywords: [
+            'animated gradient background react',
+            'gradient mesh animation',
+            'css gradient animation component',
+            'react gradient effect',
+            'animated gradient ui component',
+        ],
+        intro:
+            'Animated gradient components for modern hero sections and UI surfaces: flowing mesh gradients, color-shift backdrops, and motion-rich gradient effects built as real React components. Each component exposes props for colors, speed, and layout so you can match brand palettes without rebuilding the animation. Preview the effect live, then copy the exact source into your project.',
+        minItemsForIndex: 3,
+    },
+    {
         slug: 'particles-background',
         label: 'Particle Backgrounds',
         singular: 'Particle Background',

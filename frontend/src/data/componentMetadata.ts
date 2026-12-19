@@ -3406,7 +3406,101 @@ requirements: ["Canvas 2D", "requestAnimationFrame loop", "ResizeObserver", "Int
             libraries: ["vanilla HTML, CSS and JavaScript (supplied source)", "React iframe wrapper"],
             requirements: ["supplied HTML kept byte-for-byte exact via ?raw import and iframe srcDoc", "N=34 with STEP=360/N, DEAL_S=2.6 and LIFT_S=1.9", "per-card visibility and transform caches to avoid redundant style writes", "pointer capture bridge for library preview takeover", "ResizeObserver and iframe resize notification", "prefers-reduced-motion starts fully revealed", "no npm dependencies"]
         }
-    },    "gradient-ascii": {
+    },    "acoding-mesh-drift-gradient": {
+        props: [
+            { name: "children", type: "React.ReactNode", default: "undefined", description: "Optional content rendered above the animated mesh gradient." },
+            { name: "className", type: "string", default: '""', description: "Additional class names for the outer container." }
+        ],
+        vibeMeta: {
+            behavior: "A fullscreen-triangle WebGL1 fragment shader renders an animated lime-on-black mesh-drift blob gradient with domain warping, cursor swirl interaction, vignette, and grain. Animation runs via requestAnimationFrame and pauses when the tab is hidden.",
+            states: { from: "static dark canvas", to: "continuously animated mesh-drift shader with pointer-reactive swirl" },
+            cssProperties: ["position", "inset", "overflow", "background", "canvas"],
+            description: "Acoding Mesh Drift Gradient is a full-bleed animated WebGL mesh drift gradient background for React hero sections and landing pages. It features lime and black organic blob motion, cursor swirl interaction, grain, vignette, and high-performance shader rendering. SEO-friendly for animated mesh gradient background, WebGL gradient React component, lime hero background, shader gradient landing page, and interactive gradient background.",
+            libraries: ["react"],
+            requirements: ["WebGL1-capable browser", "requestAnimationFrame animation loop", "ResizeObserver for responsive canvas sizing", "Pointer events for cursor swirl interaction"]
+        }
+    },
+    "acoding-gradient-bars": {
+        props: [
+            { name: "numBars", type: "number", default: "7", description: "Number of vertical gradient bars." },
+            { name: "gradientFrom", type: "string", default: '"rgb(255, 60, 0)"', description: "Bottom/start color of each gradient bar." },
+            { name: "gradientTo", type: "string", default: '"transparent"', description: "Top/end color of each gradient bar." },
+            { name: "animationDuration", type: "number", default: "2", description: "Pulse animation duration in seconds." },
+            { name: "backgroundColor", type: "string", default: '"rgb(10, 10, 10)"', description: "Background color behind the bars." },
+            { name: "children", type: "React.ReactNode", default: "undefined", description: "Optional content rendered above the bars." },
+            { name: "className", type: "string", default: '""', description: "Additional class names for the outer section." }
+        ],
+        vibeMeta: {
+            behavior: "Vertical gradient bars are generated across the container with a center-weighted height curve and pulse via a CSS scaleY keyframe animation with staggered delays.",
+            states: { from: "bars at initial scale", to: "bars pulse to 70% of initial scale in alternating rhythm" },
+            cssProperties: ["linear-gradient", "transform", "scaleY", "animation", "flex"],
+            description: "Acoding Gradient Bars is an animated gradient bars background component for React hero sections and landing pages. It renders pulsing vertical gradient columns with configurable color, count, speed, and background for modern SaaS and startup websites. SEO-friendly for animated gradient background, gradient bars React component, hero background animation, and landing page gradient effect.",
+            libraries: ["react"],
+            requirements: ["CSS keyframe animation (inline style tag)", "Responsive full-bleed container"]
+        }
+    },
+    "blue-mesh-gradient-background": {
+        props: [
+            { name: "children", type: "React.ReactNode", default: "undefined", description: "Optional content rendered above the animated mesh gradient." },
+            { name: "className", type: "string", default: '""', description: "Additional class names for the outer container." }
+        ],
+        vibeMeta: {
+            behavior: "A full-bleed WebGL2 canvas renders an animated blue mesh gradient using fractal Brownian motion, sine domain warping, and swirl distortion, continuously redrawing on requestAnimationFrame.",
+            states: { from: "static dark blue container", to: "continuously animated blue mesh/wave gradient shader background" },
+            cssProperties: ["position", "inset", "overflow", "background", "canvas"],
+            description: "Blue Mesh Gradient Background is a full-bleed animated blue mesh gradient for React hero sections and landing pages. It uses a WebGL2 fragment shader with Perlin-style noise, fbm, domain warping, and swirl distortion to create flowing ocean-blue waves. SEO-friendly for searches like animated gradient background, mesh gradient React, blue hero background, WebGL gradient background, and landing page gradient effect.",
+            libraries: ["react"],
+            requirements: ["WebGL2-capable browser", "requestAnimationFrame animation loop", "ResizeObserver for responsive canvas sizing"]
+        }
+    },
+    "corner-grain-gradient": {
+        props: [
+            { name: "speed", type: "number", default: "1", description: "Animation speed for the shader motion." },
+            { name: "scale", type: "number", default: "1", description: "Overall scale of the gradient pattern." },
+            { name: "rotation", type: "number", default: "0", description: "Rotation angle in degrees." },
+            { name: "offsetX", type: "number", default: "0", description: "Horizontal offset of the gradient pattern." },
+            { name: "offsetY", type: "number", default: "0", description: "Vertical offset of the gradient pattern." },
+            { name: "softness", type: "number", default: "0.5", description: "Softness of the gradient edges." },
+            { name: "intensity", type: "number", default: "0.5", description: "Intensity of the gradient colors." },
+            { name: "noise", type: "number", default: "0.25", description: "Noise/grain amount applied over the gradient." },
+            { name: "shape", type: '"corners" | "wave" | "dots" | "truchet" | "ripple" | "blob" | "sphere"', default: '"corners"', description: "Shader shape mode." },
+            { name: "frame", type: "number", default: "2854.5", description: "Frame value used by the shader animation." },
+            { name: "colors", type: "string[]", default: '["#FFFFFF","#FC7819","#FC7819","#FFFFFF"]', description: "Gradient color stops." },
+            { name: "colorBack", type: "string", default: '"#00000000"', description: "Background color behind the gradient." },
+            { name: "className", type: "string", default: '"absolute inset-0 bg-black"', description: "Additional class names for the shader element." },
+            { name: "children", type: "React.ReactNode", default: "undefined", description: "Optional content rendered above the gradient." }
+        ],
+        vibeMeta: {
+            behavior: "A full-bleed @paper-design/shaders-react GrainGradient renders warm corner-lit shader colors with animated grain noise inside a relative black container, optionally layering content above it.",
+            states: { from: "static container before shader paint", to: "animated grain shader gradient with configurable corner glow and noise" },
+            cssProperties: ["position", "inset", "background", "overflow", "z-index"],
+            description: "Corner Grain Gradient is a standalone warm grain shader background for React hero sections and landing pages. It extracts the right-side Paper GrainGradient effect into a reusable full-bleed component with configurable colors, shape, softness, intensity, noise, and motion speed.",
+            libraries: ["react", "@paper-design/shaders-react"],
+            requirements: ["@paper-design/shaders-react GrainGradient", "WebGL-capable browser", "relative/absolute full-bleed container"]
+        }
+    },
+    "acoding-gradient": {
+        props: [
+            { name: "startingGap", type: "number", default: "125", description: "Initial radial gradient width/size percentage." },
+            { name: "Breathing", type: "boolean", default: "false", description: "Enables the breathing expansion/contraction animation." },
+            { name: "gradientColors", type: "string[]", default: '["#0A0A0A","#2979FF","#FF80AB","#FF6D00","#FFD600","#00E676","#3D5AFE"]', description: "Colors used by the radial gradient stops." },
+            { name: "gradientStops", type: "number[]", default: "[35, 50, 60, 70, 80, 90, 100]", description: "Percentage stops for each gradient color (0-100)." },
+            { name: "animationSpeed", type: "number", default: "0.02", description: "Breathing animation speed; lower is slower." },
+            { name: "breathingRange", type: "number", default: "5", description: "How far the gradient expands/contracts while breathing." },
+            { name: "containerStyle", type: "React.CSSProperties", default: "{}", description: "Inline styles applied to the gradient layer." },
+            { name: "containerClassName", type: "string", default: '""', description: "Additional class names for the outer container." },
+            { name: "topOffset", type: "number", default: "0", description: "Extra top offset shaping the radial gradient vertical size." }
+        ],
+        vibeMeta: {
+            behavior: "A full-bleed radial gradient background animates in with a Framer Motion fade/scale entrance and can breathe by expanding and contracting its radial size on a requestAnimationFrame loop.",
+            states: { from: "scaled and faded out on mount", to: "visible animated radial gradient with optional breathing pulse" },
+            cssProperties: ["background", "radial-gradient", "transform", "opacity", "position"],
+            description: "Acoding Gradient is a full-bleed animated radial gradient background for React hero sections. It combines a smooth Framer Motion entrance with a configurable requestAnimationFrame radial-gradient loop, optional breathing motion, and customizable color stops for branded landing pages.",
+            libraries: ["react", "framer-motion"],
+            requirements: ["framer-motion for entrance animation", "requestAnimationFrame loop for gradient breathing", "gradientColors and gradientStops arrays must be same length", "absolute-positioned container for full-bleed background"]
+        }
+    },
+    "gradient-ascii": {
         props: [
             { name: "colors", type: "string[]", default: "['#1e3fd8', '#f6f8ff', '#a5d8ff', '#38bdf8']", description: "Gradient ramp, capped at eight colours and converted to Lab space in JavaScript before shader interpolation." },
             { name: "shape", type: "'horizon' | 'pinch' | 'rise' | 'eclipse'", default: "'horizon'", description: "Field generator used by the fragment shader." },

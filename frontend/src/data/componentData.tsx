@@ -115,6 +115,11 @@ const TradingCandles = React.lazy(() => import('../components/ui/TradingCandles'
 const TradingCandle = React.lazy(() => import('../components/ui/TradingCandle'));
 const Acodibg = React.lazy(() => import('../components/ui/Acodibg'));
 const Acoding = React.lazy(() => import('../components/ui/Acoding'));
+const AcodingGradient = React.lazy(() => import('../components/ui/AcodingGradient'));
+const CornerGrainGradient = React.lazy(() => import('../components/ui/CornerGrainGradient'));
+const BlueMeshGradientBackground = React.lazy(() => import('../components/ui/BlueMeshGradientBackground'));
+const AcodingGradientBars = React.lazy(() => import('../components/ui/AcodingGradientBars'));
+const AcodingMeshDriftGradient = React.lazy(() => import('../components/ui/AcodingMeshDriftGradient'));
 const RingImage = React.lazy(() => import('../components/ui/RingImage'));
 const DealWheel = React.lazy(() => import('../components/ui/DealWheel').then(m => ({ default: m.DealWheel })));
 const GradientASCII = React.lazy(() => import('../components/ui/GradientASCII'));
@@ -2690,7 +2695,7 @@ const AwwwardsNavPreview: React.FC = () => {
 export type ComponentItem = {
     id: string;
     title: string;
-    category: "text" | "text-scroll" | "effect" | "background" | "button" | "cursor" | "3d" | "custom" | "scroll" | "image-interaction" | "interactive-background" | "particles-background" | "loader" | "navbar" | "footer" | "form" | "space";
+    category: "text" | "text-scroll" | "effect" | "background" | "gradient" | "button" | "cursor" | "3d" | "custom" | "scroll" | "image-interaction" | "interactive-background" | "particles-background" | "loader" | "navbar" | "footer" | "form" | "space";
     preview: (props?: any) => React.ReactNode;
     code: string;
     vibePrompt: string;
@@ -2846,6 +2851,11 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'trading-candle': TradingCandle,
     'acodibg': Acodibg,
     'acoding': Acoding,
+    'acoding-gradient': AcodingGradient,
+    'corner-grain-gradient': CornerGrainGradient,
+    'blue-mesh-gradient-background': BlueMeshGradientBackground,
+    'acoding-gradient-bars': AcodingGradientBars,
+    'acoding-mesh-drift-gradient': AcodingMeshDriftGradient,
     'ring-image': RingImage,
     'deal-wheel': DealWheel,
     'gradient-ascii': GradientASCII,
@@ -16032,7 +16042,148 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         vibePrompt: `Build a single self-contained HTML document titled Reelwall. Inline React 19, ReactDOM and Motion into one module script; no external assets. The page uses a paper #f4f2ec background with an absolutely positioned fixed stage and a zero-size .rig at the centre. Sixteen cards are placed around a 3D ring with radius 460 in the intro and 1800 when revealed, perspective 1000, tilt -22deg easing to 0, roll -20deg easing to 0, and scale .52 rising to 2.3. Each 270x480 card has a front and back face with a generated SVG cover encoded as a data URI; covers use four deterministic motifs (rings, diagonal stripes, arch, radial rays) from a 24-title list such as Studio Loop, Night Market and Salt & Light. An intro loader preloads all sixteen covers with a 12s timeout, animates the progress counter 0 to 100, then reveals the ring with staggered opacity and clip-path transitions. Once revealed, the ring auto-rotates at 14 degrees per second with a spring-damped angle/velocity model; pointer drag, wheel and arrow keys add to the target angle, with a 45-degree snap on arrow keys and inertial flick on release. Cards nearest the front camera become live, applying an alternating 7s CSS drift to the front image and glitching the Loading Reels caption every 3.2s. Include a Skip intro button, reduced-motion fallback, hidden scroll, touch-action:none on the stage, focus-visible outlines, and fixed chrome with a Reelwall wordmark, Work/Studio/Contact links, the headline Moving pictures, dealt in a ring., and the hint Drag, swipe or scroll to turn the ring.`,
     },
 
-    // ---- Gradient ASCII -----------------------------------------------
+    // ---- Acoding Mesh Drift Gradient ----------------------------------------
+    {
+        id: "acoding-mesh-drift-gradient",
+        title: "Acoding Mesh Drift Gradient",
+        category: "gradient",
+        addedAt: "2026-12-19",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "An animated lime-on-black WebGL mesh drift gradient background with organic blob motion, cursor swirl interaction, film grain, and vignette. A premium shader hero background for React landing pages and SaaS websites.",
+        preview: () => (
+            <div className="w-full h-full min-h-[420px] relative overflow-hidden bg-[#0A0A0A]">
+                <AcodingMeshDriftGradient />
+                <div className="pointer-events-none relative z-10 flex h-full min-h-[420px] flex-col items-center justify-center px-6 text-center">
+                    <p className="font-mono text-[10px] font-black uppercase tracking-[0.35em] text-lime-200/70">WebGL Shader</p>
+                    <h3 className="mt-4 max-w-[560px] font-heading text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
+                        Acoding Mesh Drift
+                    </h3>
+                    <p className="mt-4 max-w-[440px] text-sm leading-relaxed text-white/70">
+                        Lime mesh drift shader with cursor swirl for bold hero sections.
+                    </p>
+                </div>
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Create a React + TypeScript AcodingMeshDriftGradient component that renders a full-bleed animated WebGL1 mesh-drift gradient background. Use a fullscreen triangle, a fragment shader with packed uniforms (u_colors, u_scene, u_shape, u_surface, u_finish, u_transform, u_space, u_cursor), fbm/noise domain warping, blob palette shading, cursor swirl interaction, vignette and grain post-processing. Animate with requestAnimationFrame, cap DPR at 2, pause when tab is hidden, handle resize with ResizeObserver, and clean up GL resources on unmount. Render optional children above the canvas.",
+    },
+
+    // ---- Acoding Gradient Bars ----------------------------------------------
+    {
+        id: "acoding-gradient-bars",
+        title: "Acoding Gradient Bars",
+        category: "gradient",
+        addedAt: "2026-12-19",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "An animated gradient bars background with rhythmic pulsing vertical columns, warm glow color, and configurable bar count for modern hero sections, landing pages, and SaaS websites. Built for React with pure CSS animation.",
+        preview: () => (
+            <div className="w-full h-full min-h-[420px] relative overflow-hidden bg-[#0a0a0a]">
+                <AcodingGradientBars numBars={15} gradientFrom="rgb(231, 98, 252)" gradientTo="transparent" animationDuration={2} backgroundColor="rgb(10, 10, 10)">
+                    <div className="pointer-events-none flex flex-col items-center justify-center px-6 text-center">
+                        <p className="font-mono text-[10px] font-black uppercase tracking-[0.35em] text-fuchsia-100/60">Animated Gradient</p>
+                        <h3 className="mt-4 max-w-[560px] font-heading text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
+                            Acoding Gradient Bars
+                        </h3>
+                        <p className="mt-4 max-w-[440px] text-sm leading-relaxed text-white/70">
+                            Pulsing vertical gradient bars for bold hero backgrounds.
+                        </p>
+                    </div>
+                </AcodingGradientBars>
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Create a React + TypeScript AcodingGradientBars component that renders a full-bleed animated vertical gradient bars background. Generate numBars columns with a centered height curve, apply a bottom-to-top linear gradient (gradientFrom to gradientTo), and animate each bar with a CSS scaleY pulse using staggered delays. Expose props for numBars, gradientFrom, gradientTo, animationDuration, backgroundColor, className, and children. Keep it self-contained (inline keyframes), responsive, and render children above the bars.",
+    },
+
+    // ---- Blue Mesh Gradient Background --------------------------------------
+    {
+        id: "blue-mesh-gradient-background",
+        title: "Blue Mesh Gradient Background",
+        category: "gradient",
+        addedAt: "2026-12-19",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "An animated blue mesh gradient background powered by WebGL2 shaders. Flowing ocean-blue waves, swirl distortion, and fractal noise create a premium hero background for SaaS landing pages, startup websites, and modern React UI.",
+        preview: () => (
+            <div className="w-full h-full min-h-[420px] relative overflow-hidden bg-[#00122a]">
+                <BlueMeshGradientBackground />
+                <div className="pointer-events-none relative z-10 flex h-full min-h-[420px] flex-col items-center justify-center px-6 text-center">
+                    <p className="font-mono text-[10px] font-black uppercase tracking-[0.35em] text-sky-100/70">WebGL Gradient</p>
+                    <h3 className="mt-4 max-w-[560px] font-heading text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
+                        Blue Mesh Gradient
+                    </h3>
+                    <p className="mt-4 max-w-[440px] text-sm leading-relaxed text-sky-50/75">
+                        Animated blue shader mesh for modern hero sections and landing pages.
+                    </p>
+                </div>
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Create a React + TypeScript BlueMeshGradientBackground component that renders a full-bleed animated blue mesh gradient using WebGL2. Build a fragment shader with Perlin/fbm noise, sine domain warping, swirl distortion, and a 20-step blue palette. Draw a full-screen quad on a canvas, animate with requestAnimationFrame, handle container resize with ResizeObserver + DPR clamping, and clean up WebGL resources on unmount. Accept optional children and className and render children above the canvas.",
+    },
+
+    // ---- Corner Grain Gradient ---------------------------------------------
+    {
+        id: "corner-grain-gradient",
+        title: "Corner Grain Gradient",
+        category: "gradient",
+        addedAt: "2026-12-19",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "A warm corner-lit grain shader gradient background built with @paper-design/shaders-react. Features soft orange corner glow, film-grain noise, and fully configurable shape, colors, speed, and intensity for premium hero sections.",
+        preview: () => (
+            <div className="w-full h-full min-h-[420px] relative overflow-hidden bg-black">
+                <CornerGrainGradient />
+                <div className="pointer-events-none relative z-10 flex h-full min-h-[420px] flex-col items-start justify-end p-8 sm:p-10">
+                    <p className="font-mono text-[10px] font-black uppercase tracking-[0.35em] text-white/55">Shader Gradient</p>
+                    <h3 className="mt-3 max-w-[520px] font-heading text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
+                        Corner Grain Gradient
+                    </h3>
+                    <p className="mt-4 max-w-[420px] text-sm leading-relaxed text-white/70">
+                        Warm grain-lit corners with cinematic depth for modern landing pages.
+                    </p>
+                </div>
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Create a React + TypeScript CornerGrainGradient component that renders a full-bleed grain shader background using @paper-design/shaders-react GrainGradient. Expose props for speed, scale, rotation, offsetX, offsetY, softness, intensity, noise, shape, frame, colors, colorBack, and className. Default to a warm corner-lit orange palette (colors ['#FFFFFF','#FC7819','#FC7819','#FFFFFF'], colorBack '#00000000', shape 'corners', noise 0.25). Render the shader as an absolute layer inside a relative black container and optionally render children above it.",
+    },
+
+    // ---- Acoding Gradient --------------------------------------------------
+    {
+        id: "acoding-gradient",
+        title: "Acoding Gradient",
+        category: "gradient",
+        addedAt: "2026-12-19",
+        newBadgeDays: 120,
+        isPremium: false,
+        isFullBleed: true,
+        description: "A customizable animated radial gradient background with a subtle breathing effect, cinematic entrance animation, and configurable color stops for hero sections and modern landing pages.",
+        preview: () => (
+            <div className="w-full h-full min-h-[420px] relative overflow-hidden bg-[#0A0A0A]">
+                <AcodingGradient />
+                <div className="relative z-10 flex h-full min-h-[420px] flex-col items-center justify-center px-6 text-center">
+                    <p className="font-mono text-[10px] font-black uppercase tracking-[0.35em] text-white/60">Gradient Motion</p>
+                    <h3 className="mt-4 max-w-[520px] font-heading text-4xl font-black uppercase leading-[0.95] tracking-tight text-white sm:text-5xl">
+                        Acoding Gradient
+                    </h3>
+                    <p className="mt-4 max-w-[420px] text-sm leading-relaxed text-white/70">
+                        A breathing radial gradient hero background built for modern UI.
+                    </p>
+                </div>
+            </div>
+        ),
+        code: "",
+        vibePrompt: "Create a React + TypeScript AcodingGradient component that renders a full-bleed animated radial gradient background. Use framer-motion for a smooth entrance (fade + scale) and requestAnimationFrame to animate a radial gradient with configurable startingGap, breathing range/speed, color stops, and topOffset. Keep it self-contained, respect the provided props, and render children/content above the gradient with pointer-safe layering.",
+    },
+
+    // ---- Gradient ASCII -----------------------------------------------------
     {
         id: "gradient-ascii",
         title: "Gradient ASCII",
@@ -16091,7 +16242,7 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
     {
         id: "flowing-blue-background",
         title: "Flowing Blue Background",
-        category: "background",
+        category: "gradient",
         addedAt: "2026-11-29",
         newBadgeDays: 120,
         isPremium: false,
@@ -16181,7 +16332,7 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
     {
         id: "cosmic-rosette",
         title: "Cosmic Rosette",
-        category: "interactive-background",
+        category: "gradient",
         addedAt: "2026-12-14",
         newBadgeDays: 120,
         description: "A raw-WebGL rosette nebula: seven octaves of fbm noise are domain-warped twice into filament ribbons, lit by a toggleable core and a mid/accent/outer three-stop ring, then wrapped in a dust mask and spun on the spot. Every control - core, four colours, detail, brightness, speed, rotation - is a live uniform, and the canvas clears to transparent so the stage behind it is the night sky.",
