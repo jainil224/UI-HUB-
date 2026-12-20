@@ -10,7 +10,7 @@ Premium React component platform, AI coding toolkit, MCP server, and CLI built a
 
 > The frontend is the canonical source of truth for catalog data. Generated MCP payloads are derived from it.
 
-## Table of Contents --
+## Table of Contents
 
 1. [Overview](#1-overview)
 2. [Demo: Build with UI HUB](#2-demo-build-with-ui-hub)
