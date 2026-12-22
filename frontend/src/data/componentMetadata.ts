@@ -3662,4 +3662,25 @@ requirements: ["Canvas 2D", "requestAnimationFrame loop", "ResizeObserver", "Int
             requirements: ["React 19", "WebGL 1 with alpha and premultipliedAlpha; if the context cannot be created the component renders nothing", "no animation library - one GLSL fragment shader drawn on a full-screen quad", "a positioned parent with real width and height, since the canvas fills 100% x 100% of it", "devicePixelRatio capped at 2 to keep a phone from paying 3x the fill rate", "continuous rotation with no prefers-reduced-motion branch"],
         },
     },
+
+    "smoke-wind-footer": {
+        props: [
+            { name: "height", type: "number | string", default: "760", description: "Stage height in px (number) or any CSS length string; the WebGL canvas fills this area." },
+            { name: "heading", type: "string", default: '"Build stunning interfaces with UI HUB."', description: "Large CTA headline rendered above the smoke stage." },
+            { name: "cta", type: "string", default: '"Explore components on UI HUB."', description: "Supporting line under the heading." },
+            { name: "email", type: "string", default: '"uihub.design@gmail.com"', description: "Contact address shown in the connect column and used as the newsletter placeholder." },
+            { name: "columns", type: "FooterColumn[]", default: "DEFAULT_COLUMNS", description: "Footer link columns with a title and an array of { label, href } links." },
+            { name: "onSubscribe", type: "(email: string) => void", default: "undefined", description: "Called with the submitted newsletter email; when omitted the form just confirms locally." },
+            { name: "className", type: "string", default: "undefined", description: "Optional class applied to the footer root." },
+        ],
+        vibeMeta: {
+            behavior: "A full-bleed footer whose WebGL fluid simulation continuously forms the word UIHUB out of drifting smoke; pointer movement injects a wind gust that scatters the smoke, which then curls and re-forms into the wordmark. A headline, animated subscribe pill, link columns and legal row sit above the canvas. Reduced-motion users get a static wordmark with no simulation loop.",
+            states: { from: "smoke settling into the UIHUB wordmark over the dark stage", to: "a pointer gust blowing the letters apart before they curl back and reform" },
+            cssProperties: ["full-bleed WebGL canvas", "fluid advection with curl noise", "pointer-driven wind force", "smoke mask from an offscreen text texture", "container-query responsive link columns", "animated subscribe pill", "prefers-reduced-motion static fallback"],
+            description: "A UI HUB-branded footer with a WebGL smoke simulation that writes UIHUB, reacts to pointer wind and reforms, plus CTA, newsletter pill, link columns and legal row.",
+            libraries: ["react"],
+            requirements: ["React 18+", "WebGL 1 with float/half-float textures for the fluid buffers; falls back to a static wordmark if unsupported", "no animation library - a GLSL fluid solver driven by requestAnimationFrame", "a positioned parent with real width and height; stage defaults to 760px tall", "devicePixelRatio capped to keep phones from paying extra fill rate", "prefers-reduced-motion respected"],
+        },
+    },
+
 };

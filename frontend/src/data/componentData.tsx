@@ -169,6 +169,7 @@ const VenusAnimation = React.lazy(() => import('../components/ui/VenusAnimation'
 const UranusAnimation = React.lazy(() => import('../components/ui/UranusAnimation'));
 const MarsAnimation = React.lazy(() => import('../components/ui/MarsAnimation'));
 const JupiterAnimation = React.lazy(() => import('../components/ui/JupiterAnimation'));
+const SmokeWindFooter = React.lazy(() => import('../components/ui/SmokeWindFooter'));
 
 
 
@@ -2863,6 +2864,7 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'gradient-orb': GradientOrb,
     'super-mario': SuperMario,
     'terminal-ui': TerminalUI,
+    'smoke-wind-footer': SmokeWindFooter,
 
     'otp-code-input': OtpCodeInput,
     'password-strength-meter': PasswordStrengthMeter,
@@ -16322,6 +16324,23 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         preview: () => (
             <div className="h-full w-full overflow-hidden bg-[#f3f3f1]">
                 <TunnelScroll compact />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "",
+    },
+
+    // -- Smoke Wind Footer ----------------------------------------------------
+    {
+        id: "smoke-wind-footer",
+        title: "Smoke Wind Footer",
+        category: "footer",
+        addedAt: "2026-12-20",
+        newBadgeDays: 120,
+        description: "A UI HUB-branded footer with a full-bleed WebGL smoke simulation that forms the word 'UIHUB', reacts to pointer wind, re-forms after a gust, and respects reduced-motion. Includes a CTA heading, newsletter subscribe pill, footer link columns, and legal row.",
+        preview: () => (
+            <div className="w-full min-h-[380px]">
+                <SmokeWindFooter height={520} />
             </div>
         ),
         code: "",

@@ -282,6 +282,7 @@ const CATEGORY_MAP: Record<string, string> = {
   "fluid-type": "text",
   "coding": "scroll",
   "tunnel-scroll": "image-interaction",
+  "smoke-wind-footer": "footer",
   "cosmic-rosette": "gradient"
 };
 
@@ -479,6 +480,7 @@ const DEPENDENCIES_MAP: Record<string, string[]> = {
   'fluid-type': ["react","framer-motion"],
   'coding': ["react","framer-motion"],
   'tunnel-scroll': ["react","framer-motion"],
+  'smoke-wind-footer': ["react"],
   'cosmic-rosette': ["react"],
 };
 
