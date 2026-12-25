@@ -9,6 +9,7 @@ export interface LegalSection {
     id: string;
     heading: string;
     body: string[];
+    extra?: React.ReactNode;
 }
 
 export const LegalSectionBlock: React.FC<{ section: LegalSection; index: number }> = ({ section, index }) => (
@@ -33,6 +34,7 @@ export const LegalSectionBlock: React.FC<{ section: LegalSection; index: number 
                 </p>
             ))}
         </div>
+        {section.extra && <div className="mt-6">{section.extra}</div>}
     </motion.div>
 );
 

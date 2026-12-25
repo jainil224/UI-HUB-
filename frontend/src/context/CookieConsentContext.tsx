@@ -45,18 +45,17 @@ export const useCookieConsent = () => useContext(CookieConsentContext);
 /**
  * Mirrors the cookie preferences onto Google's Consent Mode v2 signals.
  *
- * `ad_storage`, `ad_user_data` and `ad_personalization` follow the third-party
- * preference, which is what gates Google AdSense. They must NOT follow the
- * analytics preference: tying them to `analytics` would serve personalized ads
- * to a visitor who accepted analytics but refused third-party cookies, and would
- * drop ad_storage to 'denied' for someone who accepted ads but refused analytics.
+ * No advertising integration is active on UI HUB, so the three ad signals
+ * always stay denied (including after a legacy `thirdParty: true` preference).
+ * Only `analytics_storage` follows the visitor's analytics consent, and
+ * withdrawal immediately sends `denied` back to Google.
  *
- * The mapping itself lives in `buildConsentSignals` so it can be unit tested.
+ * `buildConsentSignals` remains the single mapping so it stays unit tested.
  */
-const updateGtagConsent = (analyticsAllowed: boolean, thirdPartyAllowed: boolean): void => {
+const updateGtagConsent = (analyticsAllowed: boolean): void => {
     if (typeof window === 'undefined') return;
 
-    const consent = buildConsentSignals(analyticsAllowed, thirdPartyAllowed);
+    const consent = buildConsentSignals(analyticsAllowed, false);
     window.dataLayer = window.dataLayer || [];
 
     const gtag = window.gtag;
@@ -68,8 +67,8 @@ const updateGtagConsent = (analyticsAllowed: boolean, thirdPartyAllowed: boolean
     window.dataLayer.push({ event: 'consent_update', consent });
 };
 
-const applyConsent = (analyticsAllowed: boolean, thirdPartyAllowed: boolean): void => {
-    updateGtagConsent(analyticsAllowed, thirdPartyAllowed);
+const applyConsent = (analyticsAllowed: boolean): void => {
+    updateGtagConsent(analyticsAllowed);
 
     if (analyticsAllowed) {
         enableAnalytics();
@@ -89,7 +88,6 @@ interface StoredConsent {
     status: CookieConsentStatus;
     prefs: CookiePreferences;
     analytics: boolean;
-    thirdParty: boolean;
 }
 
 let storedConsent: StoredConsent | null = null;
@@ -101,7 +99,6 @@ const readStoredConsent = (): StoredConsent => {
         status: getConsent(),
         prefs,
         analytics: prefs.analytics,
-        thirdParty: prefs.thirdParty,
     };
     return storedConsent;
 };
@@ -114,12 +111,11 @@ export const CookieConsentProvider: React.FC<{ children: React.ReactNode }> = ({
 
     useEffect(() => {
         /**
-         * `index.html` sends Consent Mode v2 defaults with every ad signal denied.
-         * Those defaults are only a starting point: without replaying the saved
-         * decision here, a returning visitor who already accepted ads would stay
-         * at denied and get downgraded to limited ads.
+         * `index.html` sends Consent Mode v2 defaults with all signals denied.
+         * Replay the saved analytics decision so a returning visitor who already
+         * consented is not stuck at the default denied state.
          */
-        applyConsent(initial.analytics, initial.thirdParty);
+        applyConsent(initial.analytics);
 
         if (initial.status === 'unknown') {
             const timer = setTimeout(() => setShowBanner(true), 800);
@@ -127,19 +123,13 @@ export const CookieConsentProvider: React.FC<{ children: React.ReactNode }> = ({
         }
     }, [initial]);
 
-    /**
-     * Ads removed.
-     */
-    useEffect(() => {
-    }, []);
-
     const acceptAll = useCallback(() => {
         const next = savePreferences({ ...ALLOW_ALL });
         setConsent(next);
         setStatus(next);
         setPrefs({ ...ALLOW_ALL });
         setShowBanner(false);
-        applyConsent(true, true);
+        applyConsent(true);
     }, []);
 
     const rejectNonEssential = useCallback(() => {
@@ -148,7 +138,7 @@ export const CookieConsentProvider: React.FC<{ children: React.ReactNode }> = ({
         setStatus(next);
         setPrefs({ ...ESSENTIAL_ONLY });
         setShowBanner(false);
-        applyConsent(false, false);
+        applyConsent(false);
     }, []);
 
     const savePreference = useCallback((nextPrefs: CookiePreferences) => {
@@ -157,7 +147,7 @@ export const CookieConsentProvider: React.FC<{ children: React.ReactNode }> = ({
         setStatus(next);
         setPrefs({ ...nextPrefs });
         setShowBanner(false);
-        applyConsent(nextPrefs.analytics, nextPrefs.thirdParty);
+        applyConsent(nextPrefs.analytics);
     }, []);
 
     const resetPreference = useCallback(() => {
@@ -165,7 +155,7 @@ export const CookieConsentProvider: React.FC<{ children: React.ReactNode }> = ({
         setStatus('unknown');
         setPrefs({ ...ESSENTIAL_ONLY });
         setShowBanner(true);
-        applyConsent(false, false);
+        applyConsent(false);
     }, []);
 
     return (

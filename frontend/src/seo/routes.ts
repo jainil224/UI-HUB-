@@ -164,7 +164,7 @@ const STATIC_ROUTES: { path: string; title: string; description: string; h1: str
         path: '/cookies',
         title: clampTitle(`Cookie Settings Preferences & Policy | ${SITE_NAME}`),
         description: clampDescription(
-            'Manage your cookie preferences and consent settings for UI HUB. Control essential, functional, performance and analytics cookies.',
+            'Manage your cookie and browser storage preferences and consent settings for UI HUB. Control functional and analytics storage, view the inventory and withdraw consent at any time.',
         ),
         h1: 'Cookie Settings',
         changefreq: 'yearly',

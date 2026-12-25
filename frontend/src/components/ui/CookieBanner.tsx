@@ -31,10 +31,9 @@ const CookieBanner: React.FC = () => {
                                         WE VALUE YOUR PRIVACY
                                     </p>
                                     <p className="text-xs sm:text-sm text-neutral-400 font-medium leading-relaxed mt-0.5">
-                                        We use cookies to improve your browsing experience, analyze site traffic,
-                                        and keep you signed in. Ads still appear either way — without third-party
-                                        cookies they are limited and non-personalized. You can choose which cookies
-                                        to allow. Read our{' '}
+                                        We use essential storage to keep you signed in and remember your consent.
+                                        With your permission, we also use analytics and theme preferences. You can
+                                        change or withdraw your choice at any time. Read our{' '}
                                         <Link to="/cookies" className="text-brand-blue font-black uppercase tracking-wider text-[11px] hover:text-white transition-colors underline underline-offset-2">
                                             Cookie Settings
                                         </Link>{' '}
@@ -43,19 +42,27 @@ const CookieBanner: React.FC = () => {
                                 </div>
                             </div>
 
-                            <div className="flex items-center gap-3 shrink-0">
+                            <div className="flex flex-wrap items-center gap-2.5 shrink-0 w-full lg:w-auto">
                                 <button
+                                    type="button"
                                     onClick={rejectNonEssential}
-                                    className="inline-flex items-center justify-center px-4 py-2.5 border-2 border-white bg-brand-surface text-white text-[11px] font-black uppercase tracking-widest brutal-shadow-black hover:bg-brand-surface-alt hover:-translate-y-0.5 transition-all"
+                                    className="inline-flex items-center justify-center px-4 py-2.5 min-h-[42px] border-2 border-white bg-brand-surface text-white text-[11px] font-black uppercase tracking-widest brutal-shadow-black hover:bg-brand-surface-alt hover:-translate-y-0.5 transition-all"
                                 >
-                                    Essential Only
+                                    Reject Optional
                                 </button>
                                 <button
+                                    type="button"
                                     onClick={acceptAll}
-                                    className="inline-flex items-center justify-center px-5 py-2.5 bg-brand-blue text-white border-2 border-black text-[11px] font-black uppercase tracking-widest brutal-shadow-white hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all"
+                                    className="inline-flex items-center justify-center px-4 py-2.5 min-h-[42px] bg-brand-blue text-white border-2 border-black text-[11px] font-black uppercase tracking-widest brutal-shadow-white hover:translate-x-0.5 hover:translate-y-0.5 hover:shadow-none transition-all"
                                 >
                                     Accept All
                                 </button>
+                                <Link
+                                    to="/cookies?customize=1#manage-preferences"
+                                    className="inline-flex items-center justify-center px-4 py-2.5 min-h-[42px] bg-brand-surface-alt text-white border-2 border-brand-blue text-[11px] font-black uppercase tracking-widest brutal-shadow-blue hover:-translate-y-0.5 transition-all"
+                                >
+                                    Customize Preferences
+                                </Link>
                             </div>
                         </div>
                     </div>
