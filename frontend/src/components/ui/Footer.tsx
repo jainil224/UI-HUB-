@@ -1,9 +1,9 @@
 ﻿import React from 'react';
-import { Github, Linkedin, Instagram, ArrowUpRight, Zap, CircleDot, ArrowUp, Sparkles } from 'lucide-react';
+import { Github, Linkedin, Instagram, ArrowUpRight, Zap, CircleDot, ArrowUp, Sparkles, Copyright } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import Logo from './Logo';
 import PixelDrift from './PixelDrift';
-import { CATEGORY_SEO } from '../../seo/taxonomy';
+import { AI_TOOL_GUIDES, aiToolPath } from '../../data/aiToolGuides';
 
 const navigateLinks = [
     { to: '/', label: 'Home' },
@@ -13,17 +13,16 @@ const navigateLinks = [
     { to: '/favorites', label: 'Favorites' },
 ];
 
-const resourceLinks = [
-    { href: 'https://github.com/jainil224/UI-HUB-', label: 'GitHub Repo' },
-    { href: 'https://github.com/jainil224/UI-HUB-/issues', label: 'Report a Bug' },
-    { href: 'https://github.com/jainil224', label: 'Author' },
+const categoryLinks = [
+    { to: '/library', label: 'Web Components' },
+    { to: '/mobile', label: 'Mobile App Components' },
+    { to: '/templates', label: 'Templates' },
+    { to: '/build-with-ui-hub', label: 'Build with UI HUB' },
 ];
 
-// Community submissions live at /components/custom, which is intentionally
-// noindex, so it is excluded from the crawlable category column.
-const categoryLinks = CATEGORY_SEO.filter((category) => category.slug !== 'custom').map((category) => ({
-    to: `/components/${category.slug}`,
-    label: category.label,
+const aiToolLinks = AI_TOOL_GUIDES.map((guide) => ({
+    to: aiToolPath(guide.slug),
+    label: guide.name,
 }));
 
 const utilityLinks = [
@@ -41,10 +40,10 @@ const socials = [
 
 const Footer = () => (
     <footer className="w-full bg-brand-bg relative overflow-hidden">
-        {/* â”€â”€ Accent seam â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ---- Accent seam ---- */}
         <div className="h-1 w-full bg-gradient-to-r from-brand-blue via-brand-yellow to-brand-blue" />
 
-        {/* â”€â”€ Ambient backdrop: graph grid + bottom glow â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ---- Ambient backdrop: graph grid + bottom glow ---- */}
         <div
             className="absolute inset-0 pointer-events-none"
             style={{
@@ -60,11 +59,11 @@ const Footer = () => (
             style={{ background: 'radial-gradient(ellipse at 50% 115%, rgba(61,92,255,0.16), transparent 60%)' }}
         />
 
-        {/* â”€â”€ One unified content block â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        {/* ---- One unified content block ---- */}
         <div className="relative z-10 max-w-7xl mx-auto px-6">
             <div className="pt-14 pb-8 grid grid-cols-1 lg:grid-cols-12 gap-12 lg:gap-8">
                 {/* Brand */}
-                <div className="lg:col-span-4 flex flex-col gap-5">
+                <div className="lg:col-span-3 flex flex-col gap-5">
                     <Link to="/" className="flex items-center gap-2.5 group w-fit">
                         <span className="flex items-center justify-center w-11 h-11 bg-white border-2 border-black rounded-sm brutal-shadow-blue shrink-0 group-hover:-translate-y-0.5 transition-transform">
                             <Logo className="w-7 h-7" />
@@ -76,7 +75,7 @@ const Footer = () => (
 
                     <p className="text-neutral-400 text-sm leading-relaxed max-w-sm font-medium">
                         A premium UI component platform with 100+ cinematic components,
-                        AI-powered prompts, and 3D experiences â€” built for developers who
+                        AI-powered prompts, and 3D experiences built for developers who
                         refuse to settle for ordinary.
                     </p>
 
@@ -114,29 +113,53 @@ const Footer = () => (
                     <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-t border-neutral-800/60 pt-5 mt-1">
                         <p className="flex items-center gap-2 text-[11px] font-mono font-bold tracking-wider text-neutral-400">
                             <span className="w-1.5 h-1.5 rounded-full bg-[#00FF88] animate-pulse" />
-                            Â© 2026 UI HUB â€” BUILT FOR VIBE CODERS.
+                            <Copyright size={12} className="text-brand-blue shrink-0" aria-label="Copyright" />
+                            <span>2026 UI HUB</span>
+                            <span className="text-neutral-600">BUILT FOR VIBE CODERS.</span>
                         </p>
                     </div>
                 </div>
 
                 {/* Link columns */}
-                <div className="lg:col-span-8 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10 lg:pl-12">
+                <div className="lg:col-span-9 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 lg:gap-x-6 lg:pl-8">
                     {/* Categories */}
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-3">
                         <h4 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white border-b border-neutral-800 pb-3">
                             <span className="w-2 h-2 rounded-full bg-brand-blue border border-black" />
                             Categories
                         </h4>
-                        <ul className="flex flex-col gap-2.5">
+                        <ul className="flex flex-col gap-2">
                             {categoryLinks.map(({ to, label }) => (
                                 <li key={to}>
                                     <Link
                                         to={to}
-                                        className="group flex items-center gap-1.5 w-fit text-sm font-bold text-neutral-400 hover:text-white hover:translate-x-1 transition-all"
+                                        className="group flex items-center gap-1.5 w-fit text-xs font-semibold text-neutral-400 hover:text-white hover:translate-x-0.5 transition-all"
                                     >
                                         <span className="w-0 group-hover:w-2 h-px bg-brand-blue transition-all" />
                                         {label}
                                         <ArrowUpRight size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
+                                    </Link>
+                                </li>
+                            ))}
+                        </ul>
+                    </div>
+
+                    {/* AI Tools - each AI name links directly to its prompt guide */}
+                    <div className="flex flex-col gap-3">
+                        <h4 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white border-b border-neutral-800 pb-3">
+                            <span className="w-2 h-2 rounded-full bg-[#FF529A] border border-black" />
+                            AI Tools
+                        </h4>
+                        <ul className="flex flex-col gap-2">
+                            {aiToolLinks.map(({ to, label }) => (
+                                <li key={to}>
+                                    <Link
+                                        to={to}
+                                        className="group flex items-center gap-1.5 w-fit text-xs font-semibold text-neutral-400 hover:text-white hover:translate-x-0.5 transition-all"
+                                    >
+                                        <span className="w-0 group-hover:w-1.5 h-px bg-[#FF529A] transition-all" />
+                                        {label}
+                                        <ArrowUpRight size={11} className="opacity-0 group-hover:opacity-100 transition-opacity" />
                                     </Link>
                                 </li>
                             ))}
@@ -144,17 +167,17 @@ const Footer = () => (
                     </div>
 
                     {/* Navigate */}
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-3">
                         <h4 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white border-b border-neutral-800 pb-3">
                             <span className="w-2 h-2 rounded-full bg-brand-blue border border-black" />
                             Navigate
                         </h4>
-                        <ul className="flex flex-col gap-2.5">
+                        <ul className="flex flex-col gap-2">
                             {navigateLinks.map(({ to, label }) => (
                                 <li key={to}>
                                     <Link
                                         to={to}
-                                        className="group flex items-center gap-1.5 w-fit text-sm font-bold text-neutral-400 hover:text-white hover:translate-x-1 transition-all"
+                                        className="group flex items-center gap-1.5 w-fit text-xs font-semibold text-neutral-400 hover:text-white hover:translate-x-0.5 transition-all"
                                     >
                                         <span className="w-0 group-hover:w-2 h-px bg-brand-blue transition-all" />
                                         {label}
@@ -165,42 +188,18 @@ const Footer = () => (
                         </ul>
                     </div>
 
-                    {/* Resources */}
-                    <div className="flex flex-col gap-4">
-                        <h4 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white border-b border-neutral-800 pb-3">
-                            <span className="w-2 h-2 rounded-full bg-brand-yellow border border-black" />
-                            Resources
-                        </h4>
-                        <ul className="flex flex-col gap-2.5">
-                            {resourceLinks.map(({ href, label }) => (
-                                <li key={label}>
-                                    <a
-                                        href={href}
-                                        target="_blank"
-                                        rel="noopener noreferrer"
-                                        className="group flex items-center gap-1.5 w-fit text-sm font-bold text-neutral-400 hover:text-white hover:translate-x-1 transition-all"
-                                    >
-                                        <span className="w-0 group-hover:w-2 h-px bg-brand-yellow transition-all" />
-                                        {label}
-                                        <ArrowUpRight size={12} className="opacity-0 group-hover:opacity-100 transition-opacity" />
-                                    </a>
-                                </li>
-                            ))}
-                        </ul>
-                    </div>
-
                     {/* Legal */}
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-3">
                         <h4 className="flex items-center gap-2 text-[11px] font-black uppercase tracking-widest text-white border-b border-neutral-800 pb-3">
                             <span className="w-2 h-2 rounded-full bg-[#00FF88] border border-black" />
                             Legal
                         </h4>
-                        <ul className="flex flex-col gap-2.5">
+                        <ul className="flex flex-col gap-2">
                             {utilityLinks.map(({ label, to, dot }) => (
                                 <li key={to}>
                                     <Link
                                         to={to}
-                                        className="group flex items-center gap-1.5 w-fit text-sm font-bold text-neutral-400 hover:text-white hover:translate-x-1 transition-all"
+                                        className="group flex items-center gap-1.5 w-fit text-xs font-semibold text-neutral-400 hover:text-white hover:translate-x-0.5 transition-all"
                                     >
                                         <span className={`w-0 group-hover:w-2 h-px ${dot} transition-all`} />
                                         {label}
@@ -226,9 +225,9 @@ const Footer = () => (
             </div>
         </div>
 
-        {/* â”€â”€ Giant particle wordmark + legal row, fused as one â”€â”€â”€â”€â”€ */}
+        {/* ---- Giant particle wordmark ---- */}
         <div className="relative select-none cursor-crosshair">
-            {/* Back to top â€” sits on the seam */}
+            {/* Back to top - sits on the seam */}
             <button
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
                 aria-label="Back to top"

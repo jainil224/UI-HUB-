@@ -36,7 +36,6 @@ const sections: LegalSection[] = [
         heading: 'Cookies and Analytics',
         body: [
             'We use cookies and similar technologies to keep you signed in, remember preferences, and understand how the Service is used.',
-            'We use Google Analytics (measurement ID G-QS3XBQBLW8) to collect aggregated usage statistics. You can learn more in our Cookie Settings page and disable non-essential cookies in your browser.',
             'We use Google AdSense to display advertising. Google and its partners may use cookies or similar technologies to serve and measure ads based on your prior visits to this and other websites. You can opt out of personalised advertising at Google Ads Settings, or opt out of third-party vendor cookies at aboutads.info.',
         ],
     },
