@@ -37,7 +37,7 @@ async function main() {
         endpoint: typeof flags.endpoint === 'string' ? flags.endpoint : undefined,
         apiKey: typeof flags.key === 'string' ? flags.key : undefined,
     });
-    const needsKey = !['login', 'config', 'logout'].includes(command);
+    const needsKey = !['login', 'config', 'logout', 'mcp', 'init'].includes(command);
     if (needsKey && !cfg.apiKey) {
         throw new CliError('AUTH_ERROR', 'No UI HUB API key found. Authenticate first: "ui-hub login" — or set UI_HUB_API_KEY.', EXIT.AUTH);
     }

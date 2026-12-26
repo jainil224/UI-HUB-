@@ -44,13 +44,13 @@ server-side by the existing MCP server (`mcp-server/`).
 
 ## Install & Run
 
-The CLI is published to npm as **`ui-hub-cli`** and runs with **Node ≥ 18.18** (native `fetch`, zero runtime deps).
+The CLI is distributed as a zero-dependency tarball via GitHub Releases as **`ui-hub-cli`** and runs with **Node ≥ 18.18** (native `fetch`, zero runtime deps).
 
-### Install from npm (recommended)
+### Install from GitHub Releases (recommended)
 
 ```bash
-npx ui-hub-cli --help              # run without installing
-npm install -g ui-hub-cli          # install globally → the `ui-hub` command
+npx --yes https://github.com/jainil224/UI-HUB-/releases/download/cli-v0.1.1/ui-hub-cli-0.1.1.tgz --help              # run without installing
+npm install -g https://github.com/jainil224/UI-HUB-/releases/download/cli-v0.1.1/ui-hub-cli-0.1.1.tgz          # install globally → the `ui-hub` command
 ui-hub --help                      # available after global install
 ```
 
@@ -58,7 +58,7 @@ After a global install you get two commands (`ui-hub` and `ui-hub-cli`), which b
 
 ### Run from the repository
 
-The CLI also ships in this repo under `cli/`. If you cloned the project instead of installing from npm:
+The CLI also ships in this repo under `cli/`. If you cloned the project instead of installing from a Release:
 
 #### Build once
 
@@ -91,7 +91,7 @@ node cli/dist/cli.js search "cursor"
 npm run cli:dev -- --help
 ```
 
-> The CLI is published on npm as `ui-hub-cli`. New versions ship automatically — `npx ui-hub-cli@latest` always gets the newest build.
+> The CLI is distributed through GitHub Releases (zero runtime dependencies). Each release publishes a versioned tarball at the URL above. Bump the version in the URL to pick up a newer release.
 
 ---
 

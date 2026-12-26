@@ -23,6 +23,7 @@ export function printHelp(commands: Record<string, Command>): void {
   out('');
   out('Examples:');
   out('  ui-hub login');
+  out('  ui-hub mcp init');
   out('  ui-hub search "pricing card"');
   out('  ui-hub behavior "magnetic pull on hover"');
   out('  ui-hub show spotlight-cards');

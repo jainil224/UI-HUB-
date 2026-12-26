@@ -30,7 +30,7 @@ export const login = {
     async run(ctx, args) {
         let key = strFlag(args.flags, 'key');
         if (!key)
-            key = await promptHidden('UI HUB API key (create one at ui-hub.onrender.com/dashboard/mcp): ');
+            key = await promptHidden('UI HUB API key (create one at https://www.uihub.codes/dashboard/mcp): ');
         if (!key)
             usage('No API key provided.');
         const client = new McpClient(ctx.endpoint, key);

@@ -112,4 +112,4 @@ export const AGENT_MAP: Record<AgentId, AgentConfig> = AGENTS.reduce(
 );
 
 export const CYCLE_DURATION_MS = 4000;
-export const INIT_COMMAND = 'npx ui-hub-cli mcp init';
+export const INIT_COMMAND = 'npx --yes https://github.com/jainil224/UI-HUB-/releases/download/cli-v0.1.1/ui-hub-cli-0.1.1.tgz mcp init';

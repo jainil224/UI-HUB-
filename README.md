@@ -389,8 +389,8 @@ MCP tools cover component search, full catalog listing, component source retriev
 CLI installation and examples:
 
 ```powershell
-npx ui-hub-cli --help
-npm install -g ui-hub-cli
+npx --yes https://github.com/jainil224/UI-HUB-/releases/download/cli-v0.1.1/ui-hub-cli-0.1.1.tgz --help
+npm install -g https://github.com/jainil224/UI-HUB-/releases/download/cli-v0.1.1/ui-hub-cli-0.1.1.tgz
 ui-hub search "particle sun hero"
 ui-hub code flowing-blue-background
 ui-hub use target-cursor

@@ -20,6 +20,7 @@ import { animation } from './animation.js';
 import { behavior } from './behavior.js';
 import { useCommand } from './use.js';
 import { whoami } from './whoami.js';
+import { mcp } from './mcp-cmd.js';
 
 export const commands: Record<string, Command> = {
   login,
@@ -36,4 +37,6 @@ export const commands: Record<string, Command> = {
   behavior,
   use: useCommand,
   whoami,
+  mcp,
+  init: mcp,
 };

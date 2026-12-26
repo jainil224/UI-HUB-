@@ -44,7 +44,7 @@ async function main(): Promise<void> {
     apiKey: typeof flags.key === 'string' ? flags.key : undefined,
   });
 
-  const needsKey = !['login', 'config', 'logout'].includes(command!);
+  const needsKey = !['login', 'config', 'logout', 'mcp', 'init'].includes(command!);
   if (needsKey && !cfg.apiKey) {
     throw new CliError(
       'AUTH_ERROR',
