@@ -5,7 +5,7 @@ import { FlowingBlueBackground } from '../ui/FlowingBlueBackground';
 
 type ActivePanel = 'components' | 'pricing' | 'quickstart' | 'command' | null;
 
-const CLI_SNIPPET = 'npm run ui-hub -- --help';
+const CLI_SNIPPET = 'npx --yes @uihub1/cli@latest login';
 
 const COMPONENT_ITEMS = [
   {
@@ -232,8 +232,8 @@ export default function FlowingBlueKineticHero({ className = '' }: FlowingBlueKi
           <div className="mx-auto flex flex-wrap items-center justify-center gap-3">
             <div className="flex min-h-[44px] items-center gap-3 rounded-xl border border-white/12 bg-[#07090d]/95 px-4 py-2.5 shadow-[0_12px_36px_rgba(0,0,0,0.5)]">
               <code className="fbk-mono text-xs sm:text-[13px] whitespace-nowrap">
-                <span className="text-white">npm run ui-hub -- </span>
-                <span className="text-slate-400">--help</span>
+                <span className="text-white">npx --yes @uihub1/cli@latest </span>
+                <span className="text-slate-400">login</span>
               </code>
               <button
                 type="button"
@@ -349,7 +349,7 @@ export default function FlowingBlueKineticHero({ className = '' }: FlowingBlueKi
 
                   <div className="mt-5 divide-y divide-white/10 border-t border-white/10">
                     {COMPONENT_ITEMS.map((item) => {
-                      const cmd = `npx ui-hub add ${item.slug}`;
+                      const cmd = `npx --yes @uihub1/cli@latest use ${item.slug}`;
                       return (
                         <div key={item.slug} className="flex items-center justify-between gap-4 py-3.5">
                           <div>
@@ -462,7 +462,7 @@ export default function FlowingBlueKineticHero({ className = '' }: FlowingBlueKi
                           key={item.slug}
                           type="button"
                           onClick={() => {
-                            handleCopyCommand(`npx ui-hub add ${item.slug}`, item.slug);
+                            handleCopyCommand(`npx --yes @uihub1/cli@latest use ${item.slug}`, item.slug);
                           }}
                           className="flex w-full items-center justify-between rounded-lg px-3 py-2.5 text-left text-sm text-slate-200 transition-colors hover:bg-white/[0.06] hover:text-white cursor-pointer"
                         >

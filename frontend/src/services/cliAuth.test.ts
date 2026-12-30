@@ -7,6 +7,7 @@ import {
   ensureCsrf,
   extractUserCodeFromSearch,
   hasUserCodeParam,
+  isDirectConnectMode,
   isValidUserCode,
   lookupUserCodeRequest,
   normalizeUserCodeInput,
@@ -69,6 +70,15 @@ describe('cliAuth pure helpers', () => {
     expect(extractUserCodeFromSearch('?user_code=')).toBeNull();
     expect(hasUserCodeParam('?user_code=bad')).toBe(true);
     expect(hasUserCodeParam('?next=/dashboard')).toBe(false);
+  });
+
+  it('detects direct-connect mode only from exact connect=1 flag', () => {
+    expect(isDirectConnectMode('?user_code=ABCD-EFGH&connect=1')).toBe(true);
+    expect(isDirectConnectMode('?connect=1&user_code=ABCD-EFGH')).toBe(true);
+    expect(isDirectConnectMode('?user_code=ABCD-EFGH')).toBe(false);
+    expect(isDirectConnectMode('?connect=true')).toBe(false);
+    expect(isDirectConnectMode('?connect=2')).toBe(false);
+    expect(isDirectConnectMode('')).toBe(false);
   });
   it('resolves API base from env override, dev default, or same-origin prod', () => {
     expect(resolveCliAuthApiBase({ VITE_CLI_AUTH_API_BASE: 'https://api.example.com/api/cli/auth/', DEV: false })).toBe('https://api.example.com/api/cli/auth');

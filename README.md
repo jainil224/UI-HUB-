@@ -391,16 +391,16 @@ MCP tools cover component search, full catalog listing, component source retriev
 One command. Any component.
 
 ```powershell
-npx --yes ui-hub-cli@latest login                # or omit login: protected reads auto-start browser login
-npx --yes ui-hub-cli@latest whoami
-npx --yes ui-hub-cli@latest search "particle sun hero"
-npx --yes ui-hub-cli@latest use target-cursor --dry-run
-npx --yes ui-hub-cli@latest mcp init              # config once for your editor; MCP runtime is hosted
+npx --yes @uihub1/cli@latest login                # or omit login: protected reads auto-start browser login
+npx --yes @uihub1/cli@latest whoami
+npx --yes @uihub1/cli@latest search "particle sun hero"
+npx --yes @uihub1/cli@latest use target-cursor --dry-run
+npx --yes @uihub1/cli@latest mcp init              # config once for your editor; MCP runtime is hosted
 ```
 
 Config - run once (`mcp init` writes editor settings for the hosted `https://www.uihub.codes/api/mcp`). Runtime - hosted (no local stdio server to start). Browser approval happens at `https://www.uihub.codes/cli/auth`; no secret token to copy or paste. Use `ui-hub login --paste` for SSH/headless terminals.
 
-> `ui-hub-cli@0.1.1` is npm-ready but **not yet published to npm** (`npm view ui-hub-cli` returns 404). Until publish, install locally from this checkout: `cd cli && npm install && npm run build && npm install -g .`, or use `npm run build:cli` then `npm run ui-hub -- --help`. No Git clone or GitHub release URL is required. Full guide: [docs/cli.md](./docs/cli.md).
+> Published live: `@uihub1/cli@0.1.1`. Direct Connect for `mcp init` is implemented in this checkout for `0.1.2`; install locally with `cd cli && npm install && npm run build && npm install -g .` until `0.1.2` is published. Full guide: [docs/cli.md](./docs/cli.md).
 
 Data sync contract after any frontend catalog or source edit:
 

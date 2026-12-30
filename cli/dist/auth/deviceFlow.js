@@ -121,12 +121,15 @@ export async function runBrowserDeviceFlow(options) {
         const verificationUri = isSecureOrLocalUrl(device.verification_uri)
             ? device.verification_uri.replace(/\/+$/, '')
             : fallbackVerifyUri;
-        const completeUrl = isSecureOrLocalUrl(device.verification_uri_complete)
+        const baseCompleteUrl = isSecureOrLocalUrl(device.verification_uri_complete)
             ? device.verification_uri_complete
             : `${verificationUri}?user_code=${encodeURIComponent(device.user_code)}`;
+        const completeUrl = options.connectMode
+            ? `${baseCompleteUrl}${baseCompleteUrl.includes('?') ? '&' : '?'}connect=1`
+            : baseCompleteUrl;
         errLog('UI HUB');
         errLog('');
-        errLog('Sign in to use your UI HUB account.');
+        errLog(options.connectMode ? 'Connect UI HUB to your AI editor.' : 'Sign in to use your UI HUB account.');
         errLog('');
         let openedBrowser = false;
         if (!pasteOnly) {

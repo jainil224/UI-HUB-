@@ -8753,8 +8753,8 @@ Live Demo Reference: https://ai.studio/apps/643b2fb6-eba3-44db-8ec4-a8628c2ffba8
       'Reuses the existing FlowingBlueBackground WebGL shader as a full-bleed, unchanged background layer (no dark scrims, vignette, or blur overlays); flow speed is controlled live via the Quick Start panel.',
       'Floating centered navbar (UI-HUB glowing orb wordmark, Pricing/Components buttons, command-search button, fullscreen toggle) with Cmd/Ctrl+K shortcut and Escape-to-close.',
       'Monumental editorial headline: "UI-HUB\'s" kicker, "KINETIC / COMPONENTS" in Outfit display, and "For React & Tailwind" serif sub-label with subtle motion entrance (respects prefers-reduced-motion).',
-      'Bottom CLI dock showing `npm run ui-hub -- --help` with one-click copy feedback, paired with a glowing blue "Quick Start" primary CTA.',
-      'Interactive modal panels: Quick Start (copy CLI + 0.25x/0.5x/1.0x flow speed switcher wired to FlowingBlueBackground), Components (copy npx ui-hub add <slug>), Pricing (Open Core / All-Access), and Command search (filter + copy).',
+      'Bottom CLI dock showing `npx --yes @uihub1/cli@latest login` with one-click copy feedback, paired with a glowing blue "Quick Start" primary CTA.',
+      'Interactive modal panels: Quick Start (copy CLI + 0.25x/0.5x/1.0x flow speed switcher wired to FlowingBlueBackground), Components (copy npx --yes @uihub1/cli@latest use <slug>), Pricing (Open Core / All-Access), and Command search (filter + copy).',
       'Preview-safe adaptation: fixed 720px stage, scoped Outfit/Cormorant Garamond/JetBrains Mono font loading, absolute modal overlay, and fullscreen scoped to the hero root.',
     ],
     promptPreview: `Build a full-viewport (h-dvh w-screen overflow-hidden) React + TypeScript + Tailwind CSS v4 hero section for UI-HUB layered directly over an existing full-bleed FlowingBlueBackground WebGL shader component (do NOT add dark scrims, vignette overlays, or blur layers over the background canvas so the flowing blue wave remains 100% crisp and visible).
@@ -8767,9 +8767,9 @@ Navbar (centered max-w-[660px]): rounded-2xl border border-white/[0.08] bg-[#121
 
 Headline (center): motion.div entrance (opacity/y 10 -> 0, duration 0.5 ease [0.16,1,0.3,1], respects reduced motion). Kicker "UI-HUB's" (Cormorant Garamond). H1 "KINETIC / COMPONENTS" (Outfit, clamp 2.8rem-5.65rem, 700 uppercase, tracking -0.04em, leading 0.94, #f2f4f8, drop shadow). Sub-label "For React & Tailwind" (Cormorant Garamond).
 
-Bottom dock: CLI pill (bg #07090d/95 border white/12 rounded-xl) showing "npm run ui-hub -- --help" with copy button (Copy->Check sky-400 for 1800ms). Quick Start button (bg #007bff, hover #1a8cff, glow shadow) opens quickstart modal.
+Bottom dock: CLI pill (bg #07090d/95 border white/12 rounded-xl) showing "npx --yes @uihub1/cli@latest login" with copy button (Copy->Check sky-400 for 1800ms). Quick Start button (bg #007bff, hover #1a8cff, glow shadow) opens quickstart modal.
 
-Interactive modal overlay (absolute inset-0 z-20 bg-black/60 backdrop-blur-sm; card max-w-lg bg #0b0d12/95 border sky-300/20 rounded-2xl). Panels: Quick Start (copy CLI + 0.25x/0.5x/1.0x flow speed switcher wired to FlowingBlueBackground speed), Components (Flowing Blue Hero/flowing-hero, Floating Command Bar/floating-nav, CLI Action Dock/cli-dock with copy "npx ui-hub add <slug>"), Pricing (Open Core $0 / All-Access $79 selectable, continue to Quick Start), Command (autofocused search filters components, click copies slug). Close on backdrop/Escape/X. Keep FlowingBlueBackground unchanged.`,
+Interactive modal overlay (absolute inset-0 z-20 bg-black/60 backdrop-blur-sm; card max-w-lg bg #0b0d12/95 border sky-300/20 rounded-2xl). Panels: Quick Start (copy CLI + 0.25x/0.5x/1.0x flow speed switcher wired to FlowingBlueBackground speed), Components (Flowing Blue Hero/flowing-hero, Floating Command Bar/floating-nav, CLI Action Dock/cli-dock with copy "npx --yes @uihub1/cli@latest use <slug>"), Pricing (Open Core $0 / All-Access $79 selectable, continue to Quick Start), Command (autofocused search filters components, click copies slug). Close on backdrop/Escape/X. Keep FlowingBlueBackground unchanged.`,
   },
 ];
 

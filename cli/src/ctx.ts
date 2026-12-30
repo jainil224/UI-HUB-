@@ -1,4 +1,5 @@
 import type { McpClient } from './mcp.js';
+import type { DeviceFlowOptions, DeviceFlowResult } from './auth/deviceFlow.js';
 
 export interface Ctx {
   client: McpClient;
@@ -10,4 +11,5 @@ export interface Ctx {
   signal?: AbortSignal;
   credentialSource?: string;
   storeBackend?: string;
+  deviceFlowImpl?: (options: DeviceFlowOptions) => Promise<DeviceFlowResult>;
 }

@@ -94,6 +94,8 @@ function cleanEnv(configDir: string, extra: Record<string, string | undefined> =
   env.APPDATA = join(tmpRoot, 'appdata');
   env.XDG_CONFIG_HOME = join(tmpRoot, 'xdg');
   env.UI_HUB_CONFIG_DIR = configDir;
+  env.UI_HUB_HOME = join(tmpRoot, 'home');
+  env.UI_HUB_SKIP_CLAUDE_CODE = '1';
   env.UI_HUB_NO_AUTO_LOGIN = '1';
   env.UI_HUB_DISABLE_OS_KEYSTORE = '1';
   for (const [k, v] of Object.entries(extra)) {
@@ -198,11 +200,20 @@ test('end-to-end against localhost mock: login --key -> whoami -> usage -> mcp i
   assert.equal(JSON.parse(us.stdout).usage.today, 3);
 
   // 5. mcp init never leaks uh_cli_ session token
-  const mcpJ = await runSub(['mcp', 'init', ...endpointFlag, '--json'], cfg);
+  const mcpJ = await runSub(['mcp', 'init', '--print', ...endpointFlag, '--json'], cfg);
   assert.equal(mcpJ.code, 0);
   assert.equal(mcpJ.stdout.includes(SESSION_TOKEN), false);
   assert.equal(mcpJ.stdout.includes('uh_cli_'), false);
   assert.equal(JSON.parse(mcpJ.stdout).key, 'YOUR_UI_HUB_API_KEY');
+
+  // 5b. direct-connect mode writes real config without leaking the session token
+  const mcpConnect = await runSub(['mcp', 'init', '--all', ...endpointFlag, '--json'], cfg);
+  assert.equal(mcpConnect.code, 0, `mcp connect stderr=${mcpConnect.stderr}`);
+  assert.equal(mcpConnect.stdout.includes(SESSION_TOKEN), false);
+  const connectJson = JSON.parse(mcpConnect.stdout);
+  assert.equal(connectJson.connected, true);
+  assert.equal(connectJson.authType, 'cli_session');
+  assert.ok(Array.isArray(connectJson.updated) && connectJson.updated.length > 0);
 
   // 6. code -o refuses overwrite in non-TTY without --force; --dry-run and --force succeed; stdout is pure JSON
   const outFile = join(work, 'NeonButton.tsx');

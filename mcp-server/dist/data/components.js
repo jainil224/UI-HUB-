@@ -242,6 +242,8 @@ const CATEGORY_MAP = {
     "jupiter-animation": "space",
     "venom-button": "button",
     "spider-button": "button",
+    "holo-ring-button": "button",
+    "realism-button": "button",
     "earth": "space",
     "svg-particle": "particles-background",
     "scroll-text-reveal": "text-scroll",
@@ -252,14 +254,21 @@ const CATEGORY_MAP = {
     "trading-candle": "effect",
     "acodibg": "effect",
     "ring-image": "image-interaction",
+    "acoding-mesh-drift-gradient": "gradient",
+    "acoding-gradient-bars": "gradient",
+    "blue-mesh-gradient-background": "gradient",
+    "corner-grain-gradient": "gradient",
+    "acoding-gradient": "gradient",
     "gradient-ascii": "particles-background",
     "deal-wheel": "image-interaction",
     "terminal-ui": "loader",
-    "flowing-blue-background": "background",
+    "flowing-blue-background": "gradient",
     "acoding": "scroll",
     "fluid-type": "text",
     "coding": "scroll",
-    "tunnel-scroll": "image-interaction"
+    "tunnel-scroll": "image-interaction",
+    "smoke-wind-footer": "footer",
+    "cosmic-rosette": "gradient"
 };
 // id -> common dependencies
 const DEPENDENCIES_MAP = {
@@ -430,6 +439,8 @@ const DEPENDENCIES_MAP = {
     'jupiter-animation': ["react"],
     'venom-button': ["react"],
     'spider-button': ["react"],
+    'holo-ring-button': ["react"],
+    'realism-button': ["react"],
     'earth': ["react"],
     'svg-particle': ["react", "three"],
     'scroll-text-reveal': ["react", "framer-motion"],
@@ -440,6 +451,11 @@ const DEPENDENCIES_MAP = {
     'trading-candle': ["react", "framer-motion"],
     'acodibg': ["react", "framer-motion"],
     'ring-image': ["react", "framer-motion"],
+    'acoding-mesh-drift-gradient': ["react"],
+    'acoding-gradient-bars': ["react"],
+    'blue-mesh-gradient-background': ["react"],
+    'corner-grain-gradient': ["react"],
+    'acoding-gradient': ["react"],
     'gradient-ascii': ["react", "three"],
     'deal-wheel': ["react", "framer-motion"],
     'terminal-ui': ["react"],
@@ -448,6 +464,8 @@ const DEPENDENCIES_MAP = {
     'fluid-type': ["react", "framer-motion"],
     'coding': ["react", "framer-motion"],
     'tunnel-scroll': ["react", "framer-motion"],
+    'smoke-wind-footer': ["react"],
+    'cosmic-rosette': ["react"],
 };
 function humanizeId(id) {
     return id

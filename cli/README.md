@@ -4,7 +4,7 @@ One command. Any component.
 
 The UI HUB CLI searches components, templates and animations, pulls copy-paste-ready source into your project, signs you in through your browser on your normal UI HUB account, and connects AI editors to the hosted MCP server. No runtime package to ship.
 
-`npm package ui-hub-cli` - `Node 18+` - `Next.js, Vite and any React + Tailwind app`
+`npm package @uihub1/cli` - `Node 18+` - `Next.js, Vite and any React + Tailwind app`
 
 ## Quick start
 
@@ -14,38 +14,38 @@ Set up your terminal
 Signs in once per machine through `https://www.uihub.codes/cli/auth`. No token to copy or paste.
 
 ```bash
-npx --yes ui-hub-cli@latest login
+npx --yes @uihub1/cli@latest login
 ```
 
 Or skip login and run a command
 Protected reads auto-start browser login when you are signed out.
 
 ```bash
-npx --yes ui-hub-cli@latest search "pricing card"
+npx --yes @uihub1/cli@latest search "pricing card"
 ```
 
 Pull one component
 Source lands in your project as plain files you own; `--dry-run` previews first.
 
 ```bash
-npx --yes ui-hub-cli@latest use spotlight-cards --dry-run
-npx --yes ui-hub-cli@latest use spotlight-cards
+npx --yes @uihub1/cli@latest use spotlight-cards --dry-run
+npx --yes @uihub1/cli@latest use spotlight-cards
 ```
 
 Connect your editor
 
 ```bash
-npx --yes ui-hub-cli@latest mcp init
+npx --yes @uihub1/cli@latest mcp init
 ```
 
-> **Availability note**: `ui-hub-cli` is npm-ready (`ui-hub-cli@0.1.1`, zero runtime dependencies) but **not yet published to npm** (`npm view ui-hub-cli` returns 404). The npm commands above are the target user-facing install contract; they work as soon as the package is published. Before publish, run from a local checkout with `cd cli && npm install && npm run build && npm install -g .` (see [Install](#install)). No Git clone or GitHub release URL is required.
+> **Publish status**: `@uihub1/cli@0.1.1` is published on npm and live via `npx --yes @uihub1/cli@latest`. Direct Connect for `mcp init` is implemented in this checkout for `0.1.2`; run `0.1.2` from a local checkout with `cd cli && npm install && npm run build && npm install -g .` until `0.1.2` is published.
 
 ## Install
 
 Install globally (recommended once published):
 
 ```bash
-npm install -g ui-hub-cli
+npm install -g @uihub1/cli
 ui-hub --help
 ui-hub version
 ```
@@ -53,8 +53,8 @@ ui-hub version
 Run without a global install:
 
 ```bash
-npx --yes ui-hub-cli@latest --help
-npx --yes ui-hub-cli@latest whoami
+npx --yes @uihub1/cli@latest --help
+npx --yes @uihub1/cli@latest whoami
 ```
 
 From a local checkout of this repository (works right now, before npm publish):
@@ -74,14 +74,14 @@ Hand it to your agent.
 Config - run once
 
 ```bash
-npx --yes ui-hub-cli@latest mcp init
+npx --yes @uihub1/cli@latest mcp init
 ```
 
-Prints ready-to-paste MCP config blocks for Cursor / Windsurf / Antigravity (`.cursor/mcp.json`), Claude Desktop, Claude Code and OpenAI Codex, pointing at the hosted endpoint `https://www.uihub.codes/api/mcp`. Run it once per machine, add the block to your editor settings, then restart the editor. Aliases: `ui-hub mcp setup`, `ui-hub mcp config`, `ui-hub init`.
+Opens a one-click browser Connect page, then writes the working credential into your AI editor MCP configs automatically (`.bak` backup, `0600` permissions). Aliases: `ui-hub mcp setup`, `ui-hub init`. Use `--print` for legacy copy-paste config blocks.
 
 Runtime - hosted
 
-The MCP server is **hosted** at `https://www.uihub.codes/api/mcp`. There is no local stdio process to start or keep running: once configured, your editor connects over HTTP and starts calling tools automatically. `mcp init` never embeds browser session tokens (`uh_cli_...`) into editor configs; it emits `YOUR_UI_HUB_API_KEY`, which you can replace with a `uh_live_...` key from `/dashboard/mcp`.
+The MCP server is **hosted** at `https://www.uihub.codes/api/mcp`. There is no local stdio process to start or keep running: once configured, your editor connects over HTTP and starts calling tools automatically. Direct Connect stores a 30-day `uh_cli_` browser session in editor configs (revocable via `ui-hub logout`), never echoes it to stdout/stderr, and supports `--dry-run`, `--all`, `--no-browser`/`--paste`, `--key <uh_live_...>`, and `--json` (redacted). Legacy static snippets are available with `mcp init --print` or `mcp config`.
 
 ## Reference
 

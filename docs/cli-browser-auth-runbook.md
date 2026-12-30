@@ -10,7 +10,7 @@ Operational guide for deploying, configuring, verifying, and rolling back CLI br
 - Browser approval page: `https://www.uihub.codes/cli/auth`
 - Default MCP endpoint (CLI and `/token` response): `https://www.uihub.codes/api/mcp`
 - Default CLI auth API base: `https://www.uihub.codes/api/cli/auth`
-- Target npm install contract: `npx --yes ui-hub-cli@latest ...` and `npm install -g ui-hub-cli` (package `ui-hub-cli@0.1.1` is npm-ready but unpublished; verify with `npm view ui-hub-cli`). Until publish, install from a local checkout: `cd cli && npm install && npm run build && npm install -g .`.
+- Live npm contract: `npx --yes @uihub1/cli@latest ...` and `npm install -g @uihub1/cli`. `@uihub1/cli@0.1.1` is published; `0.1.2` adds `mcp init` Direct Connect in this checkout and requires publish before `npx ...@latest` picks it up.
 
 Important routing facts verified in repository configuration:
 
@@ -175,7 +175,7 @@ Frontend admin/dashboard API base resolution:
 
 Nothing in this change set is deployed automatically. No git commit, git push, branch switch, Vercel deploy, Render un-suspend, GitHub Release publish, or npm publish was performed.
 
-> **Current production state observed during implementation**: `https://ui-hub-mcp.onrender.com` and `https://ui-hub.onrender.com` return Render "Service Suspended"; `https://ui-hub-backend-mcp.onrender.com` returns Render 404. Live `https://www.uihub.codes/api/cli/auth/health` cannot serve CLI auth until a deployment carrying this code and valid `MONGODB_URI` + Firebase Admin credentials is live.
+> **Current production state observed during implementation**: `https://ui-hub-mcp.onrender.com` and `https://ui-hub.onrender.com` return Render "Service Suspended" because the Render free-trial limit was reached; per Jainil Patel, the services auto-resume at the trial/billing reset on the 1st. `https://ui-hub-backend-mcp.onrender.com` returns Render 404. Live `https://www.uihub.codes/api/cli/auth/health` cannot serve CLI auth until a deployment carrying this code and valid `MONGODB_URI` + Firebase Admin credentials is live.
 
 ### Option A - Vercel unified deployment (recommended: same origin `https://www.uihub.codes` for page, auth API, and `/api/mcp`)
 
@@ -207,7 +207,7 @@ Vercel deploy procedure:
    - Note: `frontend` full `npm test` has one known pre-existing failure in `src/seo/seo.test.ts:139` (home title copy mismatch, unrelated to CLI auth). `npx vitest run src/services/cliAuth.test.ts src/routing/vercelRouting.test.ts` passes.
 3. With explicit approval, commit on a branch, push, and deploy (or use Vercel dashboard redeploy of the merged commit).
 4. Run the section 6 verification commands, then section 7 Definition of Done browser test.
-5. Publishing the CLI to npm (`cd cli && npm publish`) or bumping to `0.1.2` and updating `INIT_COMMAND` in `frontend/src/data/mcpAgents.ts` plus docs is a separate release action that requires explicit user authorization. Until then, `npm view ui-hub-cli` returns 404 and the previously published GitHub `cli-v0.1.1` asset predates browser login; install locally from the checkout with `cd cli && npm install && npm run build && npm install -g .`.
+5. Publishing `0.1.2` to npm (`cd cli && npm publish`) is a separate release action that requires explicit user authorization. `INIT_COMMAND` in `frontend/src/data/mcpAgents.ts` is already `npx --yes @uihub1/cli@latest mcp init`; until `0.1.2` is published, that command resolves `0.1.1` static snippets.
 
 ### Option B - Standalone `mcp-server` on Render / VPS (dedicated MCP + CLI auth host)
 
@@ -437,9 +437,9 @@ Rollback must never break `/mcp`, `/api/mcp`, `uh_live_` keys, website login, `u
 - Backward compatibility in the new CLI is bidirectional for `uh_live_` users:
   - `--key` / `--api-key` and `UI_HUB_API_KEY` behave as before (never trigger auto-login).
   - `resolveConfig` precedence and `keyLabel` strings are unchanged (covered by `config.test.ts`).
-  - `mcp init` and alias `init` keep the copy-paste flow (for `uh_cli_` sessions they emit `YOUR_UI_HUB_API_KEY` placeholder rather than embedding session tokens; for `uh_live_` keys they embed the key as before).
+  - `mcp init --print` and `mcp config` keep the legacy copy-paste flow (`YOUR_UI_HUB_API_KEY` placeholder for `uh_cli_` sessions; `uh_live_` keys embedded as before). Default `mcp init` performs Direct Connect and writes real credentials.
   - `--json` error envelope stays `{ error, message }` on pure stdout and exit codes `0/1/2/3` are unchanged (`130` is new for Ctrl+C only).
-- `INIT_COMMAND` in `frontend/src/data/mcpAgents.ts` was intentionally left unchanged (`npx --yes .../ui-hub-cli-0.1.1.tgz mcp init`), so homepage copy-paste flow is unaffected by rollback.
+- `INIT_COMMAND` in `frontend/src/data/mcpAgents.ts` is `npx --yes @uihub1/cli@latest mcp init`; rollback to published `0.1.1` restores static snippet behavior on the homepage.
 
 ### Post-rollback verification
 
@@ -488,7 +488,7 @@ Verified in source and tests (mock-only in automated tests):
 - **Browser isolation**: browser never receives or handles `uh_cli_` tokens. Browser POSTs require `Origin` allowlist + CSRF double-submit cookie/header (timing-safe compare); `zod` `.strict()` rejects unknown fields; `verifyIdToken` via Firebase Admin + fail-closed `assertAccountActive` (`users` suspension flags).
 - **Redirect and HTTPS safety**: `/cli/auth` reads only `user_code` from query (`redirect`/`next`/`returnTo` ignored); `CLI_VERIFICATION_URI` rejects query/hash/userinfo and non-HTTPS outside localhost; server `requireHttpsOutsideLocal` (`426`) and CLI HTTPS-only checks outside localhost.
 - **Atomic transitions**: `findOneAndUpdate` status filters guard approve/deny/cancel and `approved -> exchanged`; replayed `device_code` returns `invalid_grant` (`code_replay` event).
-- **OS credential storage**: Windows DPAPI (CurrentUser) via PowerShell stdin; macOS Keychain via `/usr/bin/security -i` stdin (`ui-hub-cli`/`default`); Linux `secret-tool` stdin; `0600` fallback (`0700` dir) refuses git projects and warns on stderr; `config.json` stores `{ endpoint }` only; `mcp init` never embeds `uh_cli_` tokens.
+- **OS credential storage**: Windows DPAPI (CurrentUser) via PowerShell stdin; macOS Keychain via `/usr/bin/security -i` stdin (`ui-hub-cli`/`default`); Linux `secret-tool` stdin; `0600` fallback (`0700` dir) refuses git projects and warns on stderr; `config.json` stores `{ endpoint }` only; `mcp init --print` never embeds `uh_cli_` tokens; default Direct Connect writes them to editor configs only (0600) and never echoes them.
 - **Safe writes and auto-login**: `use`, `code -o`, `template source -o` refuse overwrite without `--force`/`--yes` or TTY consent, support `--dry-run`, write atomically. Auto-login never runs in CI/non-TTY/`UI_HUB_NO_AUTO_LOGIN=1`/`--key`/`UI_HUB_API_KEY` and never retries writes, `isError`, `SCOPE_INSUFFICIENT`, 429, network, or 5xx/`-32003`.
 - **SEO / noindex**: meta `noindex, nofollow`, `X-Robots-Tag: noindex, nofollow`, omitted from `sitemap.xml`, crawlable (not disallowed in `robots.txt`).
 

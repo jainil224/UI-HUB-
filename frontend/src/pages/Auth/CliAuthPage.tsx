@@ -39,6 +39,7 @@ import {
     denyCliRequest,
     extractUserCodeFromSearch,
     hasUserCodeParam,
+    isDirectConnectMode,
     isValidUserCode,
     lookupUserCodeRequest,
     normalizeUserCodeInput,
@@ -78,6 +79,7 @@ export default function CliAuthPage() {
 
     const initialUrlCode = extractUserCodeFromSearch(location.search);
     const invalidUrlCode = hasUserCodeParam(location.search) && !initialUrlCode;
+    const directConnect = isDirectConnectMode(location.search);
 
     const [code, setCode] = useState<string>(initialUrlCode || '');
     const [codeInput, setCodeInput] = useState<string>(initialUrlCode || '');
@@ -102,6 +104,7 @@ export default function CliAuthPage() {
     const [needsReauth, setNeedsReauth] = useState(false);
 
     const lookupSeq = useRef(0);
+    const autoApprovedRef = useRef(false);
 
     const rawTier = String(profile?.planTier || profile?.status || '').toUpperCase();
     const tierLabel =
@@ -111,11 +114,11 @@ export default function CliAuthPage() {
               ? 'PRO'
               : (planType || 'free').toUpperCase();
 
-    const runLookup = useCallback(async (targetCode: string) => {
+    const runLookup = useCallback(async (targetCode: string): Promise<LookupResponse | null> => {
         const normalized = normalizeUserCodeInput(targetCode);
         if (!isValidUserCode(normalized)) {
             setLookup(null);
-            return;
+            return null;
         }
         const seq = ++lookupSeq.current;
         setLookupLoading(true);
@@ -123,15 +126,16 @@ export default function CliAuthPage() {
         setActionError('');
         try {
             const res = await lookupUserCodeRequest(normalized);
-            if (seq !== lookupSeq.current) return;
+            if (seq !== lookupSeq.current) return null;
             setLookup(res);
             setSelectedScopes(res.scope_ids);
             setSecondsLeft(Math.max(0, res.expires_in_seconds));
             setNeedsReauth(false);
             const kind = terminalKindFromStatus(res.status);
             if (kind) setTerminal(kind);
+            return res;
         } catch (err) {
-            if (seq !== lookupSeq.current) return;
+            if (seq !== lookupSeq.current) return null;
             setLookup(null);
             const kind = terminalKindFromError(err);
             if (kind) {
@@ -139,6 +143,7 @@ export default function CliAuthPage() {
             } else {
                 setLookupError(err instanceof Error ? err.message : 'Could not verify this code. Try again.');
             }
+            return null;
         } finally {
             if (seq === lookupSeq.current) setLookupLoading(false);
         }
@@ -189,7 +194,8 @@ export default function CliAuthPage() {
         try {
             await signInWithPopup(auth, new GoogleAuthProvider());
             setNeedsReauth(false);
-            if (code) await runLookup(code);
+            const lookedUp = code ? await runLookup(code) : null;
+            await maybeAutoApproveDirectConnect(lookedUp);
         } catch (err: any) {
             if (err?.code === 'auth/popup-blocked') {
                 setAuthError('Popup blocked. Please allow popups for this site to sign in with Google.');
@@ -232,7 +238,8 @@ export default function CliAuthPage() {
             setPassword('');
             setConfirmPassword('');
             setNeedsReauth(false);
-            if (code) await runLookup(code);
+            const lookedUp = code ? await runLookup(code) : null;
+            await maybeAutoApproveDirectConnect(lookedUp);
         } catch (err: any) {
             setAuthError(formatAuthError(err?.message || '') || 'Authentication failed. Check your credentials.');
         } finally {
@@ -263,6 +270,46 @@ export default function CliAuthPage() {
             return;
         }
         setActionError(err instanceof Error ? err.message : fallback);
+    };
+
+    const completeDirectConnect = async (idToken: string, scopes: string[]) => {
+        if (!code || actionLoading || terminal) return;
+        setActionLoading('approve');
+        setActionError('');
+        try {
+            const res = await approveCliRequest(code, scopes, idToken);
+            setTerminal(terminalKindFromStatus(res.status) || 'approved');
+        } catch (err) {
+            await handleDecisionError(err, 'Could not connect your AI editor. Try again.');
+        } finally {
+            setActionLoading(null);
+        }
+    };
+
+    const maybeAutoApproveDirectConnect = async (targetLookup: LookupResponse | null = lookup) => {
+        if (!directConnect || !code || !targetLookup || terminal || actionLoading || autoApprovedRef.current) return;
+        if (terminalKindFromStatus(targetLookup.status)) return;
+        const current = auth.currentUser;
+        if (!current) return;
+        autoApprovedRef.current = true;
+        try {
+            const idToken = await current.getIdToken(true);
+            await completeDirectConnect(idToken, targetLookup.scope_ids);
+        } catch {
+            autoApprovedRef.current = false;
+        }
+    };
+
+    useEffect(() => {
+        if (directConnect && lookup && user && !authContextLoading && !terminal && !actionLoading) {
+            void maybeAutoApproveDirectConnect(lookup);
+        }
+    }, [directConnect, lookup, user, authContextLoading, terminal, actionLoading]);
+
+    const handleConnectClick = async () => {
+        if (!user || !lookup || !code || actionLoading || terminal) return;
+        const idToken = await user.getIdToken(true);
+        await completeDirectConnect(idToken, lookup.scope_ids);
     };
 
     const handleApproveClick = async () => {
@@ -310,6 +357,7 @@ export default function CliAuthPage() {
         setAuthError('');
         setCodeNotice('');
         setNeedsReauth(false);
+        autoApprovedRef.current = false;
     };
 
     const toggleScope = (scopeId: string) => {
@@ -337,14 +385,21 @@ export default function CliAuthPage() {
         if (terminal === 'approved') {
             return (
                 <>
-                    <AuthHeader title="CONNECTED" subtitle="UI HUB CLI connected successfully." />
+                    <AuthHeader
+                        title="CONNECTED"
+                        subtitle={directConnect ? 'Your AI editor is connected to UI HUB.' : 'UI HUB CLI connected successfully.'}
+                    />
                     <div className="mt-4 rounded-[10px] border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm leading-relaxed text-emerald-100">
                         <div className="flex items-start gap-3">
                             <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-300" />
                             <div>
-                                <p className="font-medium text-white">UI HUB CLI connected successfully.</p>
+                                <p className="font-medium text-white">
+                                    {directConnect ? 'UI HUB is connected to your AI editor.' : 'UI HUB CLI connected successfully.'}
+                                </p>
                                 <p className="mt-1.5 text-white/75">
-                                    Return to your terminal. You can now use UI HUB.
+                                    {directConnect
+                                        ? 'Return to your terminal. Your editor MCP config has been updated automatically.'
+                                        : 'Return to your terminal. You can now use UI HUB.'}
                                 </p>
                             </div>
                         </div>
@@ -497,7 +552,12 @@ export default function CliAuthPage() {
 
             {!terminal && lookup && !authContextLoading && user ? (
                 <>
-                    <AuthHeader title="CONNECT CLI?" subtitle="UI HUB CLI wants to access your UI HUB account." />
+                    <AuthHeader
+                        title={directConnect ? 'CONNECT YOUR AI EDITOR' : 'CONNECT CLI?'}
+                        subtitle={directConnect
+                            ? 'One click connects UI HUB to your terminal and AI editor.'
+                            : 'UI HUB CLI wants to access your UI HUB account.'}
+                    />
                     <div className="mt-3 rounded-[10px] border border-white/15 bg-white/[0.04] p-3.5">
                         <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0">
@@ -529,17 +589,26 @@ export default function CliAuthPage() {
                         </div>
                     </div>
 
-                    <div className="mt-3 space-y-2">
-                        <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-white/50">Permissions requested</p>
-                        {lookup.scopes.map((scope) => (
-                            <div key={scope.id} className="rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2">
-                                <AuthCheckbox checked={selectedScopes.includes(scope.id)} onChange={() => toggleScope(scope.id)}>
-                                    <span className="block text-[13px] font-medium text-white">{scope.label}</span>
-                                    <span className="mt-0.5 block text-[11px] leading-snug text-white/50">{scope.description}</span>
-                                </AuthCheckbox>
-                            </div>
-                        ))}
-                    </div>
+                    {directConnect ? (
+                        <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2.5">
+                            <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-white/50">Permissions granted</p>
+                            <p className="mt-1 text-[12px] leading-relaxed text-white/75">
+                                {lookup.scopes.map((s) => s.label).join(', ')}
+                            </p>
+                        </div>
+                    ) : (
+                        <div className="mt-3 space-y-2">
+                            <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-white/50">Permissions requested</p>
+                            {lookup.scopes.map((scope) => (
+                                <div key={scope.id} className="rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2">
+                                    <AuthCheckbox checked={selectedScopes.includes(scope.id)} onChange={() => toggleScope(scope.id)}>
+                                        <span className="block text-[13px] font-medium text-white">{scope.label}</span>
+                                        <span className="mt-0.5 block text-[11px] leading-snug text-white/50">{scope.description}</span>
+                                    </AuthCheckbox>
+                                </div>
+                            ))}
+                        </div>
+                    )}
 
                     <AnimatePresence>
                         {actionError ? (
@@ -552,12 +621,12 @@ export default function CliAuthPage() {
                     <div className="mt-3">
                         <button
                             type="button"
-                            onClick={handleApproveClick}
+                            onClick={directConnect ? handleConnectClick : handleApproveClick}
                             disabled={!!actionLoading}
                             className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-white/40 bg-white text-[14px] font-medium text-black transition-colors hover:bg-white/85 disabled:cursor-not-allowed disabled:opacity-60"
                         >
                             {actionLoading === 'approve' ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
-                            <span>Approve connection</span>
+                            <span>{directConnect ? 'Connect' : 'Approve connection'}</span>
                         </button>
                         <button
                             type="button"
@@ -574,7 +643,12 @@ export default function CliAuthPage() {
 
             {!terminal && lookup && !authContextLoading && !user ? (
                 <>
-                    <AuthHeader title="CONNECT CLI" subtitle="Sign in to your UI HUB account to review and approve CLI access." />
+                    <AuthHeader
+                        title={directConnect ? 'CONNECT YOUR AI EDITOR' : 'CONNECT CLI'}
+                        subtitle={directConnect
+                            ? 'Sign in once to connect UI HUB to your terminal and AI editor.'
+                            : 'Sign in to your UI HUB account to review and approve CLI access.'}
+                    />
 
                     <div className="mt-3 rounded-[10px] border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs text-white/70">
                         <div className="flex items-center justify-between">
@@ -601,7 +675,7 @@ export default function CliAuthPage() {
                     </AnimatePresence>
 
                     <div className="mt-3">
-                        <AuthSocialButton label="Continue with Google" icon={GoogleIcon} onClick={handleGoogleSignIn} loading={socialLoading === 'google'} />
+                        <AuthSocialButton label={directConnect ? 'Connect with Google' : 'Continue with Google'} icon={GoogleIcon} onClick={handleGoogleSignIn} loading={socialLoading === 'google'} />
                     </div>
 
                     <div className="my-3">
@@ -614,7 +688,7 @@ export default function CliAuthPage() {
                         {authMode === 'signup' ? (
                             <AuthField id="cli-confirm-password" name="confirmPassword" label="CONFIRM PASSWORD" type="password" icon={<Lock size={16} />} value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" required />
                         ) : null}
-                        <AuthSubmit label={authMode === 'signin' ? 'Sign in and continue' : 'Create account and continue'} loading={authLoading} />
+                        <AuthSubmit label={directConnect ? (authMode === 'signin' ? 'Sign in and connect' : 'Create account and connect') : (authMode === 'signin' ? 'Sign in and continue' : 'Create account and continue')} loading={authLoading} />
                     </form>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/60">

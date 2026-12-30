@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runCli } from '../src/cli.js';
@@ -23,11 +23,14 @@ function jsonRes(status: number, body: unknown): Response {
 }
 
 async function withEnv<T>(fn: () => Promise<T>): Promise<T> {
-  const keys = ['UI_HUB_CONFIG_DIR', 'UI_HUB_DISABLE_OS_KEYSTORE', 'UI_HUB_NO_AUTO_LOGIN', 'UI_HUB_API_KEY', 'UI_HUB_ENDPOINT', 'UI_HUB_AUTH_URL'];
+  const keys = ['UI_HUB_CONFIG_DIR', 'UI_HUB_HOME', 'APPDATA', 'UI_HUB_SKIP_CLAUDE_CODE', 'UI_HUB_DISABLE_OS_KEYSTORE', 'UI_HUB_NO_AUTO_LOGIN', 'UI_HUB_API_KEY', 'UI_HUB_ENDPOINT', 'UI_HUB_AUTH_URL'];
   const prev: Record<string, string | undefined> = {};
   for (const k of keys) prev[k] = process.env[k];
   const tmp = mkdtempSync(join(tmpdir(), 'uihub-cmd-test-'));
   process.env.UI_HUB_CONFIG_DIR = tmp;
+  process.env.UI_HUB_HOME = tmp;
+  process.env.APPDATA = tmp;
+  process.env.UI_HUB_SKIP_CLAUDE_CODE = '1';
   process.env.UI_HUB_DISABLE_OS_KEYSTORE = '1';
   process.env.UI_HUB_NO_AUTO_LOGIN = '1';
   delete process.env.UI_HUB_API_KEY;
@@ -284,12 +287,12 @@ test('mcp init never embeds uh_cli_ session tokens in human or --json output', a
     const sessToken = 'uh_cli_sessionTokenMustNeverLeak123456';
     const fakeClient = { listTools: async () => ({ tools: [{ name: 'search_components' }] }) } as unknown as McpClient;
 
-    const human = await capture(() => mcp.run(ctxFor(sessToken, false, fakeClient), { pos: ['init'], flags: {} }));
+    const human = await capture(() => mcp.run(ctxFor(sessToken, false, fakeClient), { pos: ['init'], flags: { print: true } }));
     assert.equal(human.stdout.includes(sessToken), false);
     assert.equal(human.stdout.includes('uh_cli_'), false);
     assert.ok(human.stdout.includes('YOUR_UI_HUB_API_KEY'));
 
-    const js = await capture(() => mcp.run(ctxFor(sessToken, true, fakeClient), { pos: ['init'], flags: { json: true } }));
+    const js = await capture(() => mcp.run(ctxFor(sessToken, true, fakeClient), { pos: ['init'], flags: { print: true, json: true } }));
     assert.equal(js.stdout.includes(sessToken), false);
     assert.equal(js.stdout.includes('uh_cli_'), false);
     const parsed = JSON.parse(js.stdout);
@@ -300,7 +303,7 @@ test('mcp init never embeds uh_cli_ session tokens in human or --json output', a
 
     // Legacy uh_live_ behavior preserved
     const live = 'uh_live_1234567890abcdefghijkl';
-    const lj = await capture(() => mcp.run(ctxFor(live, true, fakeClient), { pos: ['init'], flags: { json: true } }));
+    const lj = await capture(() => mcp.run(ctxFor(live, true, fakeClient), { pos: ['init'], flags: { print: true, json: true } }));
     const lp = JSON.parse(lj.stdout);
     assert.equal(lp.key, live.slice(0, 12) + '...' + live.slice(-4));
     assert.equal(lp.cursor.mcpServers['ui-hub'].headers.Authorization, `Bearer ${live}`);
@@ -348,5 +351,87 @@ test('login --key and --api-key validate via MCP listTools, save to store, clear
     } finally {
       globalThis.fetch = origFetch;
     }
+  });
+});
+test('mcp init direct-connect opens connect=1 URL and writes real editor config without echoing the token', async () => {
+  await withEnv(async () => {
+    const token = 'uh_cli_directConnectSecretToken9876';
+    const fakeClient = { listTools: async () => ({ tools: [{ name: 'search_components' }] }) } as unknown as McpClient;
+    let seenConnect = false;
+    let seenPasteOnly = false;
+    const ctx = {
+      ...ctxFor(undefined, false, fakeClient),
+      deviceFlowImpl: async (opts: any) => {
+        seenConnect = opts.connectMode === true;
+        seenPasteOnly = opts.pasteOnly === true;
+        return {
+          token,
+          authType: 'cli_session',
+          mcpEndpoint: ENDPOINT,
+          sessionId: 'sess-direct',
+          scopes: ['components:read'],
+          storageBackend: 'file',
+          user: { uid: 'u1', email: 'u1@example.com', name: 'User One' },
+          tier: 'PRO',
+          expiresIn: 2592000,
+          expiresAt: Date.now() + 2592000000,
+          userCode: 'ABCD-EFGH',
+          verificationUri: 'https://www.uihub.codes/cli/auth',
+          openedBrowser: true,
+        };
+      },
+    };
+
+    const cap = await capture(() => mcp.run(ctx, { pos: ['init'], flags: {} }));
+    assert.equal(seenConnect, true);
+    assert.equal(seenPasteOnly, false);
+    const cfgPath = join(process.env.UI_HUB_HOME!, '.cursor', 'mcp.json');
+    assert.equal(existsSync(cfgPath), true);
+    const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));
+    assert.equal(cfg.mcpServers['ui-hub'].headers.Authorization, `Bearer ${token}`);
+    assert.equal(cap.stdout.includes(token), false);
+    assert.equal(cap.stderr.includes(token), false);
+    assert.ok(cap.stdout.includes('UI HUB MCP connected.'));
+    assert.equal(existsSync(`${cfgPath}.bak`), false);
+
+    const existing = JSON.parse(readFileSync(cfgPath, 'utf8'));
+    existing.mcpServers['other-server'] = { url: 'https://example.com/mcp' };
+    writeFileSync(cfgPath, JSON.stringify(existing, null, 2));
+
+    const cap2 = await capture(() => mcp.run(ctxFor(token, true, fakeClient), { pos: ['init'], flags: { json: true } }));
+    assert.equal(existsSync(`${cfgPath}.bak`), true);
+    const cfg2 = JSON.parse(readFileSync(cfgPath, 'utf8'));
+    assert.equal(cfg2.mcpServers['other-server'].url, 'https://example.com/mcp');
+    assert.equal(cfg2.mcpServers['ui-hub'].headers.Authorization, `Bearer ${token}`);
+    assert.equal(cap2.stdout.includes(token), false);
+    const parsed2 = JSON.parse(cap2.stdout);
+    assert.equal(parsed2.connected, true);
+    assert.equal(parsed2.authType, 'cli_session');
+  });
+});
+
+test('mcp init --dry-run writes nothing and preserves codex TOML sections', async () => {
+  await withEnv(async () => {
+    const token = 'uh_cli_dryRunSecretToken12345';
+    const fakeClient = { listTools: async () => ({ tools: [{ name: 'search_components' }] }) } as unknown as McpClient;
+    const home = process.env.UI_HUB_HOME!;
+
+    const dry = await capture(() => mcp.run(ctxFor(token, false, fakeClient), { pos: ['init'], flags: { 'dry-run': true, all: true } }));
+    assert.equal(existsSync(join(home, '.cursor', 'mcp.json')), false);
+    assert.equal(existsSync(join(home, '.codex', 'config.toml')), false);
+    assert.equal(dry.stdout.includes(token), false);
+    assert.ok(dry.stdout.includes('[dry-run]'));
+
+    mkdirSync(join(home, '.codex'), { recursive: true });
+    const tomlPath = join(home, '.codex', 'config.toml');
+    writeFileSync(tomlPath, '[mcp_servers.other]\nurl = "https://example.com"\n');
+    const cap = await capture(() => mcp.run(ctxFor(token, false, fakeClient), { pos: ['init'], flags: {} }));
+    assert.equal(cap.stdout.includes(token), false);
+    const toml = readFileSync(tomlPath, 'utf8');
+    assert.ok(toml.includes('[mcp_servers.other]'));
+
+    assert.ok(toml.includes('[mcp_servers.ui-hub]'));
+    assert.ok(toml.includes(`Bearer ${token}`));
+    assert.equal(existsSync(`${tomlPath}.bak`), true);
   });
 });

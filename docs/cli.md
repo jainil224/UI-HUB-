@@ -4,7 +4,7 @@ One command. Any component.
 
 The UI HUB CLI searches components, templates, and animations, pulls copy-paste-ready source into your project, signs you in through your browser on your normal UI HUB account, and connects AI editors to the hosted MCP server. No runtime package to ship.
 
-`npm package ui-hub-cli` - `Node 18+` - `Next.js, Vite and any React + Tailwind app`
+`npm package @uihub1/cli` - `Node 18+` - `Next.js, Vite and any React + Tailwind app`
 
 The CLI is a **thin client** of the existing UI HUB backend and MCP server (`mcp-server/`):
 
@@ -12,7 +12,7 @@ The CLI is a **thin client** of the existing UI HUB backend and MCP server (`mcp
 - **Browser login and account status**: OAuth 2.0 Device Authorization Grant (RFC 8628) + PKCE S256 against `https://www.uihub.codes/api/cli/auth` with browser approval at `https://www.uihub.codes/cli/auth`.
 - **Credentials**: scoped `uh_cli_...` browser sessions (default 30-day expiry, revocable) for terminal use, or `uh_live_...` API keys for CI and editor MCP configs. There is no separate CLI user database.
 
-Package: `ui-hub-cli` (`0.1.1`) - bins: `ui-hub`, `ui-hub-cli` - Node.js `>=18.18` - zero runtime npm dependencies.
+Package: `@uihub1/cli` (`0.1.2` release candidate) - bins: `ui-hub`, `ui-hub-cli` - Node.js `>=18.18` - zero runtime npm dependencies.
 
 ## Quick start
 
@@ -22,40 +22,40 @@ Set up your terminal
 Signs in once per machine through `https://www.uihub.codes/cli/auth`. No token to copy or paste.
 
 ```bash
-npx --yes ui-hub-cli@latest login
+npx --yes @uihub1/cli@latest login
 ```
 
 Or skip login and run a command
 Protected reads auto-start browser login when you are signed out.
 
 ```bash
-npx --yes ui-hub-cli@latest search "pricing card"
+npx --yes @uihub1/cli@latest search "pricing card"
 ```
 
 Pull one component
 Source lands in your project as plain files you own; `--dry-run` previews first.
 
 ```bash
-npx --yes ui-hub-cli@latest use spotlight-cards --dry-run
-npx --yes ui-hub-cli@latest use spotlight-cards
+npx --yes @uihub1/cli@latest use spotlight-cards --dry-run
+npx --yes @uihub1/cli@latest use spotlight-cards
 ```
 
 Verify your session
 
 ```bash
-npx --yes ui-hub-cli@latest whoami
-npx --yes ui-hub-cli@latest usage
-npx --yes ui-hub-cli@latest doctor
+npx --yes @uihub1/cli@latest whoami
+npx --yes @uihub1/cli@latest usage
+npx --yes @uihub1/cli@latest doctor
 ```
 
-> **Availability note**: `ui-hub-cli` is npm-ready (`ui-hub-cli@0.1.1`, zero runtime dependencies) but **not yet published to npm** (`npm view ui-hub-cli` returns 404). The npm commands above are the target user-facing install contract; they work as soon as the package is published. Before publish, install locally from this checkout with `cd cli && npm install && npm run build && npm install -g .`, then replace `npx --yes ui-hub-cli@latest` with `ui-hub` (see [Install](#install)). No Git clone or GitHub release URL is required.
+> **Publish status**: `@uihub1/cli@0.1.1` is published on npm and live via `npx --yes @uihub1/cli@latest`. Direct Connect for `mcp init` is implemented in this checkout for `0.1.2`; run `0.1.2` from a local checkout with `cd cli && npm install && npm run build && npm install -g .` until `0.1.2` is published.
 
 ## Install
 
 Install globally (recommended once published):
 
 ```bash
-npm install -g ui-hub-cli
+npm install -g @uihub1/cli
 ui-hub --help
 ui-hub version
 ```
@@ -63,8 +63,8 @@ ui-hub version
 Run without a global install:
 
 ```bash
-npx --yes ui-hub-cli@latest --help
-npx --yes ui-hub-cli@latest whoami
+npx --yes @uihub1/cli@latest --help
+npx --yes @uihub1/cli@latest whoami
 ```
 
 From a local checkout of this repository (works right now, before npm publish):
@@ -103,14 +103,14 @@ Hand it to your agent.
 Config - run once
 
 ```bash
-npx --yes ui-hub-cli@latest mcp init
+npx --yes @uihub1/cli@latest mcp init
 ```
 
-Prints ready-to-paste MCP config blocks for Cursor / Windsurf / Antigravity (`.cursor/mcp.json`), Claude Desktop, Claude Code and OpenAI Codex, pointing at the hosted endpoint `https://www.uihub.codes/api/mcp`. Run it once per machine, add the block to your editor settings, then restart the editor. Aliases: `ui-hub mcp setup`, `ui-hub mcp config`, `ui-hub init`.
+Opens a one-click browser Connect page, then writes the working credential into your AI editor MCP configs automatically (`.bak` backup, `0600` permissions). Aliases: `ui-hub mcp setup`, `ui-hub init`. Use `--print` for legacy copy-paste config blocks.
 
 Runtime - hosted
 
-The MCP server is **hosted** at `https://www.uihub.codes/api/mcp`. There is no local stdio process to start or keep running: once configured, your editor connects over HTTP and starts calling tools automatically. `mcp init` never embeds browser session tokens (`uh_cli_...`) into editor configs; it emits `YOUR_UI_HUB_API_KEY`, which you can replace with a `uh_live_...` key from `/dashboard/mcp`.
+The MCP server is **hosted** at `https://www.uihub.codes/api/mcp`. There is no local stdio process to start or keep running: once configured, your editor connects over HTTP and starts calling tools automatically. Direct Connect stores a 30-day `uh_cli_` browser session in editor configs (revocable via `ui-hub logout`), never echoes it to stdout/stderr, and supports `--dry-run`, `--all`, `--no-browser`/`--paste`, `--key <uh_live_...>`, and `--json` (redacted). Legacy static snippets are available with `mcp init --print` or `mcp config`.
 
 ## Table of Contents
 
@@ -267,10 +267,10 @@ ui-hub login --help         # same as help login
 
 ### `mcp init` (alias `init`)
 
-Prints ready-to-paste MCP config blocks for Cursor/Windsurf, Claude Desktop, Claude Code, and OpenAI Codex at `https://www.uihub.codes/api/mcp`, verifying `tools/list` when a credential is present.
+Connects through the browser (`connect=1`) and writes a working MCP credential into detected AI editor configs at `https://www.uihub.codes/api/mcp`, with a one-time `.bak` backup and `0600` permissions. Never echoes the credential to stdout/stderr or `--json`.
 
-- `uh_live_` API keys are embedded in the blocks and masked in `key` (`uh_live_xxxx...zzzz`).
-- Browser session tokens (`uh_cli_...`) are **never** embedded in editor MCP configs: blocks use `YOUR_UI_HUB_API_KEY` so you can substitute a `uh_live_` key from `/dashboard/mcp`. CLI commands themselves use your browser session automatically.
+- Flags: `--no-browser`/`--paste`, `--dry-run`, `--all`, `--key <uh_live_...>`, `--json` (redacted).
+- `mcp init --print` (or `mcp config`) prints legacy copy-paste blocks with `YOUR_UI_HUB_API_KEY` when no `uh_live_` key is available; it never embeds `uh_cli_` tokens.
 
 ## Safe file writes
 
@@ -293,7 +293,7 @@ ui-hub whoami [--json]
 ui-hub usage  [--json]
 ui-hub doctor [--json]
 ui-hub config [set-endpoint <url> | logout] [--json]
-ui-hub mcp init [--json] [--endpoint <url>] [--key <uh_live_...>]   # alias: ui-hub init
+ui-hub mcp init [--no-browser|--paste] [--dry-run] [--all] [--print] [--key <uh_live_...>] [--json]   # alias: ui-hub init
 ui-hub help [--all | <command>]   |  ui-hub version
 
 ui-hub search [query] [--kind components|templates|animations] [--category <cat>]
@@ -323,7 +323,7 @@ Global options: `--json`, `--endpoint <url>`, `--key <key>` (alias `--api-key`),
 | `usage` | Real backend plan, UTC-day usage, remaining quota, reset time, permissions | `--json` |
 | `doctor` | Runtime, version, config, keystore probe, auth API, backend, MCP health, auth status, project | `--json` |
 | `config` | Show/set endpoint or log out | `set-endpoint <url>`, `logout` |
-| `mcp init` / `init` | Print editor MCP blocks; verify `tools/list` | `--endpoint`, `--key`, `--json` |
+| `mcp init` / `init` | Browser Connect + write working editor MCP config (`--print` = static blocks) | `--no-browser`/`--paste`, `--dry-run`, `--all`, `--print`, `--endpoint`, `--key`, `--json` |
 | `search [query]` | Search components (default), templates, or animations | `--kind`, `--category`, `--framework`, `--styling`, `--tags`, `--premium`/`--free`, `--json` |
 | `show <id>` | Component metadata, code (if plan allows), deps, usage | `--json` |
 | `code <id>` | Print component source or write with `-o` | `-o`/`--output`, `--framework`, `--styling`, `--dry-run`, `--force`/`--yes`, `--json` |

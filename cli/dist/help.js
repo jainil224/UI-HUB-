@@ -77,7 +77,7 @@ export function printFullHelp(commands) {
     out('  Shows project root, framework, package manager, and missing packages on stderr.');
     out('  Never overwrites an existing file without --force/--yes or interactive confirmation.');
     out('  Supports --dry-run to preview without writing. Writes use atomic temp+rename.');
-    out('  Note: mcp init embeds only uh_live_ keys; browser sessions use YOUR_UI_HUB_API_KEY placeholder.');
+    out('  Note: "mcp init" connects in your browser and writes real credentials into editor configs (0600 + .bak). Use "mcp init --print" for static snippets with a placeholder.');
     out('');
     out('Environment variables:');
     out('  UI_HUB_API_KEY             API key (uh_live_...) for CI / non-interactive runs');

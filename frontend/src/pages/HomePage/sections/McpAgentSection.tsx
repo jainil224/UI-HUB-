@@ -130,7 +130,7 @@ const McpAgentSection = () => {
               type="button"
               onClick={handleCopyCli}
               aria-label="Copy install command"
-              className="group flex w-full max-w-[440px] items-center justify-between gap-4 rounded-lg border-2 border-neutral-700 bg-black px-4 py-3.5 text-left shadow-[4px_4px_0px_0px_#000000] transition-all duration-200 hover:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue cursor-pointer"
+              className="group flex w-full max-w-[520px] items-center justify-between gap-4 rounded-lg border-2 border-neutral-700 bg-black px-4 py-3.5 text-left shadow-[4px_4px_0px_0px_#000000] transition-all duration-200 hover:border-brand-blue focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-blue cursor-pointer"
             >
               <span className="flex min-w-0 items-center font-mono text-xs sm:text-[13px] font-bold tracking-tight">
                 <Terminal className="mr-2.5 h-4 w-4 shrink-0 text-brand-yellow" aria-hidden="true" />

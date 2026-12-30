@@ -33,6 +33,15 @@ export function extractUserCodeFromSearch(search: string): string | null {
   }
 }
 
+/** Direct-connect mode is signaled only by the exact `connect=1` flag from the CLI. */
+export function isDirectConnectMode(search: string): boolean {
+  try {
+    return new URLSearchParams(search || '').get('connect') === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function hasUserCodeParam(search: string): boolean {
   try {
     return new URLSearchParams(search || '').has('user_code');
