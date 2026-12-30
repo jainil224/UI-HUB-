@@ -42,6 +42,8 @@ export const DEFAULT_ALLOWED_ORIGINS = Object.freeze([
     'http://localhost:5173',
     'http://localhost:3000',
     'http://localhost:3001',
+    'http://localhost:4175',
+    'http://127.0.0.1:4175',
     // New primary domain
     'https://www.uihub.codes',
     'https://uihub.codes',

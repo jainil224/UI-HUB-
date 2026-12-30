@@ -1,4 +1,4 @@
-/**
+﻿/**
  * CORS policy for the web API (backend/src/server.js).
  *
  * Why this file exists
@@ -40,6 +40,8 @@ export const DEFAULT_ALLOWED_ORIGINS = Object.freeze([
   // Local development servers
   'http://localhost:5173',
   'http://localhost:3000',
+  'http://localhost:4175',
+  'http://127.0.0.1:4175',
   // Production
   'https://ui-hub-design.vercel.app',
   'https://uihub.codes',
@@ -85,8 +87,15 @@ export function parseOriginList(value) {
  * @returns {string[]}
  */
 export function resolveAllowedOrigins(env = process.env) {
+  const localE2E = String(env.LOCAL_E2E_MODE || '').toLowerCase() === 'true';
+  const localE2EOrigins = localE2E ? [
+    'http://localhost:4175',
+    'http://127.0.0.1:4175',
+    'http://localhost:5055',
+    'http://127.0.0.1:5055',
+  ] : [];
   return Array.from(
-    new Set([...DEFAULT_ALLOWED_ORIGINS, ...parseOriginList(env.ALLOWED_ORIGINS)]),
+    new Set([...DEFAULT_ALLOWED_ORIGINS, ...localE2EOrigins, ...parseOriginList(env.ALLOWED_ORIGINS)]),
   );
 }
 

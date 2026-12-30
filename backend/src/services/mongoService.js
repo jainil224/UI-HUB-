@@ -1,4 +1,4 @@
-import { MongoClient } from 'mongodb';
+﻿import { MongoClient } from 'mongodb';
 import dotenv from 'dotenv';
 
 dotenv.config();
@@ -12,6 +12,29 @@ const hostFromUri = (u) => {
     return m ? m[1] : (u.replace(/^mongodb(\+srv)?:\/\//, '').split('/')[0] || u);
   } catch {
     return u;
+  }
+};
+
+const isLoopbackHost = (host) => {
+  const clean = String(host || '').toLowerCase().replace(/^\[|\]$/g, '');
+  return clean === 'localhost' || clean === '127.0.0.1' || clean === '::1' || clean.startsWith('localhost:') || clean.startsWith('127.0.0.1:') || clean.startsWith('[::1]:');
+};
+
+export const assertSafeLocalMongoConfig = (env = process.env) => {
+  if (String(env.LOCAL_E2E_MODE || '').toLowerCase() !== 'true') return;
+  const configuredUri = env.MONGODB_URI || '';
+  const configuredDb = env.MONGODB_DB || '';
+  const host = hostFromUri(configuredUri);
+  const hostWithoutPort = host.split(':')[0].replace(/^\[|\]$/g, '').toLowerCase();
+  const loopback = hostWithoutPort === 'localhost' || hostWithoutPort === '127.0.0.1' || hostWithoutPort === '::1';
+  if (!configuredUri) {
+    throw new Error('[LOCAL_E2E_MODE] MONGODB_URI is required and must point to a local loopback MongoDB.');
+  }
+  if (!loopback || /mongodb\.net|\.mongo\.cosmos\.azure\.com|srv/i.test(configuredUri)) {
+    throw new Error(`[LOCAL_E2E_MODE] Refusing non-local MongoDB host "${host}". Use mongodb://127.0.0.1:27017/uihub_cli_dev.`);
+  }
+  if (configuredDb !== 'uihub_cli_dev') {
+    throw new Error(`[LOCAL_E2E_MODE] Refusing MongoDB database "${configuredDb || '(unset)'}". Use MONGODB_DB=uihub_cli_dev.`);
   }
 };
 
@@ -51,6 +74,7 @@ export const resetClient = async () => {
  * @returns {Promise<MongoClient>}
  */
 export const getClient = async () => {
+  assertSafeLocalMongoConfig();
   if (isClientAlive()) return client;
 
   if (client) {

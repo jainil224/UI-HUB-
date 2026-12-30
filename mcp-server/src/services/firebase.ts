@@ -1,9 +1,29 @@
-import admin from 'firebase-admin';
+﻿import admin from 'firebase-admin';
 import config from '../config/env.js';
 import { getCollection } from './mongo.js';
 
 const TIER_CACHE_TTL_MS = 30_000;
 const tierCache = new Map<string, { tier: 'FREE' | 'PRO' | 'ELITE' | 'ADMIN'; expiresAt: number }>();
+
+function isLocalE2E(): boolean {
+  return String(process.env.LOCAL_E2E_MODE || '').toLowerCase() === 'true';
+}
+
+function assertSafeLocalE2EFirebaseConfig(): void {
+  if (!isLocalE2E()) return;
+  const host = String(process.env.FIREBASE_AUTH_EMULATOR_HOST || '').trim().split(':')[0].toLowerCase();
+  const projectId = String(config.firebase.projectId || process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || '').trim();
+  const loopback = host === '127.0.0.1' || host === 'localhost' || host === '::1';
+  if (!loopback) {
+    throw new Error('[LOCAL_E2E_MODE] FIREBASE_AUTH_EMULATOR_HOST must point to localhost/127.0.0.1.');
+  }
+  if (projectId !== 'demo-uihub-local') {
+    throw new Error(`[LOCAL_E2E_MODE] Refusing Firebase project "${projectId || '(unset)'}". Use demo-uihub-local.`);
+  }
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) {
+    throw new Error('[LOCAL_E2E_MODE] FIREBASE_SERVICE_ACCOUNT_JSON must not be set.');
+  }
+}
 
 export class FirebaseService {
   private static instance: FirebaseService;
@@ -27,6 +47,14 @@ export class FirebaseService {
     // Reuse existing initialized Firebase Admin app if available
     if (admin.apps && admin.apps.length > 0) {
       this.app = admin.app();
+      return this.app;
+    }
+
+    assertSafeLocalE2EFirebaseConfig();
+    if (isLocalE2E()) {
+      const projectId = config.firebase.projectId || process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || 'demo-uihub-local';
+      this.app = admin.initializeApp({ projectId });
+      console.log('[MCP Firebase] Initialized in LOCAL_E2E_MODE with Auth emulator project:', projectId);
       return this.app;
     }
 

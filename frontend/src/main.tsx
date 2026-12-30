@@ -1,4 +1,4 @@
-import {StrictMode} from 'react';
+﻿import {StrictMode} from 'react';
 import {createRoot} from 'react-dom/client';
 import App from './App.tsx';
 import './index.css';
@@ -17,9 +17,20 @@ const FALLBACK_FIREBASE_CONFIG = {
   measurementId: "G-53XSLNNV98"
 };
 
+const LOCAL_E2E_FIREBASE_CONFIG = {
+  apiKey: "demo-uihub-local-api-key",
+  authDomain: "localhost",
+  projectId: "demo-uihub-local",
+  storageBucket: "demo-uihub-local.appspot.com",
+  messagingSenderId: "000000000000",
+  appId: "1:000000000000:web:localdemo",
+};
+
 const startApp = async () => {
-  // 1. Initialize with fallback immediately to unblock rendering
-  initFirebase(FALLBACK_FIREBASE_CONFIG);
+  const localE2E = String((import.meta as any).env?.VITE_LOCAL_E2E_MODE || '').toLowerCase() === 'true';
+
+  // 1. Initialize with local-e2e or fallback config to unblock rendering
+  initFirebase(localE2E ? LOCAL_E2E_FIREBASE_CONFIG : FALLBACK_FIREBASE_CONFIG);
 
   // 2. Render immediately
   const root = createRoot(document.getElementById('root')!);
@@ -29,7 +40,11 @@ const startApp = async () => {
     </StrictMode>,
   );
 
-  // 3. Try to fetch fresh config in background (silent update)
+  // 3. Try to fetch fresh config in background (silent update) - never in local E2E mode.
+  if (localE2E) {
+    console.log('[LOCAL_E2E_MODE] Using demo-uihub-local Firebase config and local emulators; skipping remote config fetch.');
+    return;
+  }
   try {
     const controller = new AbortController();
     const timeoutId = setTimeout(() => controller.abort(), 3000); // 3s timeout for background fetch

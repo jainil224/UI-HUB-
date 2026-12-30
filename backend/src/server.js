@@ -20,6 +20,32 @@ import { buildCorsOptions } from './config/corsPolicy.js';
 dotenv.config();
 console.log('Environment variables loaded from .env');
 
+// ── LOCAL_E2E_MODE fail-closed guard ───────────────────────────────────────
+const localE2EMode = String(process.env.LOCAL_E2E_MODE || '').toLowerCase() === 'true';
+if (localE2EMode) {
+  const mongoUri = String(process.env.MONGODB_URI || '');
+  const mongoDb = String(process.env.MONGODB_DB || '');
+  const projectId = String(process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || process.env.NEXT_PUBLIC_FIREBASE_PROJECT_ID || '');
+  const emulatorHost = String(process.env.FIREBASE_AUTH_EMULATOR_HOST || '').trim();
+  const emulatorHostOnly = emulatorHost.split(':')[0].toLowerCase();
+  const emulatorPort = emulatorHost.split(':')[1];
+  const hostMatch = mongoUri.match(/@([^\/?#]+)/) || mongoUri.match(/^mongodb(?:\+srv)?:\/\/([^\/?#]+)/i);
+  const mongoHost = (hostMatch ? hostMatch[1] : '').split(':')[0].replace(/^\[|\]$/g, '').toLowerCase();
+  const mongoLoopback = mongoHost === 'localhost' || mongoHost === '127.0.0.1' || mongoHost === '::1';
+  const emulatorLoopback = emulatorHostOnly === 'localhost' || emulatorHostOnly === '127.0.0.1' || emulatorHostOnly === '::1';
+  const failures = [];
+  if (!mongoUri) failures.push('MONGODB_URI is required');
+  if (!mongoLoopback || /mongodb\.net|\.mongo\.cosmos\.azure\.com|mongodb\+srv/i.test(mongoUri)) failures.push('MONGODB_URI must use a loopback MongoDB host');
+  if (mongoDb !== 'uihub_cli_dev') failures.push('MONGODB_DB must be uihub_cli_dev');
+  if (projectId !== 'demo-uihub-local') failures.push('Firebase project must be demo-uihub-local');
+  if (!emulatorLoopback || emulatorPort !== '9099') failures.push('FIREBASE_AUTH_EMULATOR_HOST must point to 127.0.0.1:9099');
+  if (process.env.FIREBASE_SERVICE_ACCOUNT_JSON) failures.push('FIREBASE_SERVICE_ACCOUNT_JSON must not be set');
+  if (failures.length > 0) throw new Error('[LOCAL_E2E_MODE] Refusing to start: ' + failures.join('; '));
+  console.log('[LOCAL_E2E_MODE] Fail-closed checks PASS (loopback MongoDB uihub_cli_dev, demo-uihub-local emulator 127.0.0.1:9099, production sync disabled).');
+}
+// ───────────────────────────────────────────────────────────────────────────
+
+
 // ── SMTP Boot Check ─────────────────────────────────────────────────────────
 // Immediately log email config so Render logs show if email will work.
 const _smtpUser = process.env.BREVO_SMTP_USER || process.env.SMTP_USER;
@@ -180,13 +206,17 @@ if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
     console.log(`Server is running on port ${PORT}`);
     console.log(`Local:   http://localhost:${PORT}`);
     console.log(`Network: http://0.0.0.0:${PORT}`);
-    syncAllComponentsToMongo().catch((err) =>
-      console.error('[Startup] Component sync notice:', err.message)
-    );
-    ensureProfileIndexes().catch((err) =>
-      console.error('[Startup] Profile index notice:', err.message)
-    );
-    startUserSyncWorker();
+    if (!localE2EMode) {
+      syncAllComponentsToMongo().catch((err) =>
+        console.error('[Startup] Component sync notice:', err.message)
+      );
+      ensureProfileIndexes().catch((err) =>
+        console.error('[Startup] Profile index notice:', err.message)
+      );
+      startUserSyncWorker();
+    } else {
+      console.log('[LOCAL_E2E_MODE] ComponentSync, profile index bootstrap, and SyncWorker/user registration monitor are disabled.');
+    }
   });
 
   server.on('error', async (err) => {
@@ -210,10 +240,12 @@ if (process.env.NODE_ENV !== 'production' || !process.env.VERCEL) {
   });
 } else {
   // Vercel runs the exported app as a serverless function, without app.listen().
-  syncAllComponentsToMongo().catch((err) =>
-    console.error('[Startup] Component sync notice:', err.message)
-  );
-  ensureProfileIndexes().catch((err) =>
-    console.error('[Startup] Profile index notice:', err.message)
-  );
+  if (!localE2EMode) {
+    syncAllComponentsToMongo().catch((err) =>
+      console.error('[Startup] Component sync notice:', err.message)
+    );
+    ensureProfileIndexes().catch((err) =>
+      console.error('[Startup] Profile index notice:', err.message)
+    );
+  }
 }

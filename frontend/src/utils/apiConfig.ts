@@ -34,6 +34,7 @@ export interface ApiEnv {
   PROD?: boolean;
   VITE_API_URL?: string;
   VITE_API_BASE_URL?: string;
+  VITE_LOCAL_E2E_MODE?: string;
 }
 
 export interface ApiLocation {
@@ -146,6 +147,19 @@ export function resolveApiBaseUrl(env: ApiEnv, loc?: ApiLocation): string {
     return '';
   }
 
+  // Local E2E mode: honor an explicitly configured loopback API URL.
+  if (String(env.VITE_LOCAL_E2E_MODE || '').toLowerCase() === 'true') {
+    const validated = validateApiUrl(configuredRaw);
+    if (isUrlInvalid(validated)) {
+      throw new Error('[LOCAL_E2E_MODE] VITE_API_URL must be an absolute loopback URL.');
+    }
+    const parsed = new URL(validated.url);
+    if (!['localhost', '127.0.0.1', '[::1]'].includes(parsed.hostname.toLowerCase())) {
+      throw new Error('[LOCAL_E2E_MODE] VITE_API_URL must point to localhost/127.0.0.1.');
+    }
+    return validated.url;
+  }
+
   // Local development.
   if (loc) {
     const { protocol, hostname, port, origin } = loc;
@@ -178,6 +192,7 @@ export const getApiBaseUrl = (): string => {
       PROD: import.meta.env.PROD,
       VITE_API_URL: import.meta.env.VITE_API_URL,
       VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
+      VITE_LOCAL_E2E_MODE: import.meta.env.VITE_LOCAL_E2E_MODE,
     },
     loc
   );

@@ -1,5 +1,5 @@
-import { initializeApp, FirebaseApp } from "firebase/app";
-import { getAuth, Auth, setPersistence, browserLocalPersistence } from "firebase/auth";
+﻿import { initializeApp, FirebaseApp } from "firebase/app";
+import { connectAuthEmulator, getAuth, Auth, setPersistence, browserLocalPersistence } from "firebase/auth";
 import { getStorage, FirebaseStorage } from "firebase/storage";
 import { getAnalytics, setAnalyticsCollectionEnabled, Analytics } from "firebase/analytics";
 import { isAnalyticsAllowed } from "../utils/cookieUtils";
@@ -18,6 +18,16 @@ export const initFirebase = (config: any) => {
     
     app = initializeApp(config);
     auth = getAuth(app);
+
+    if (typeof window !== 'undefined') {
+        const localE2E = String((import.meta as any).env?.VITE_LOCAL_E2E_MODE || '').toLowerCase() === 'true';
+        const emulatorHost = String((import.meta as any).env?.VITE_FIREBASE_AUTH_EMULATOR_HOST || '').trim();
+        if (localE2E && emulatorHost) {
+            const url = emulatorHost.startsWith('http') ? emulatorHost : `http://${emulatorHost}`;
+            connectAuthEmulator(auth, url, { disableWarnings: true });
+            console.log('[Auth] Connected to Firebase Auth emulator:', url);
+        }
+    }
     
     // Set local persistence to ensure user session survives redirects and browser reloads
     if (typeof window !== 'undefined') {
@@ -29,9 +39,10 @@ export const initFirebase = (config: any) => {
     storage = getStorage(app);
     
     if (typeof window !== 'undefined') {
-        // Skip Analytics on mobile to avoid Android's "wants to access other apps" popup
+        const localE2EForAnalytics = String((import.meta as any).env?.VITE_LOCAL_E2E_MODE || '').toLowerCase() === 'true';
+        // Skip Analytics on mobile and in local E2E mode to avoid external network calls
         const isMobile = /Android|iPhone|iPad|iPod|webOS|BlackBerry|IEMobile|Opera Mini/i.test(navigator.userAgent);
-        if (!isMobile && isAnalyticsAllowed()) {
+        if (!isMobile && !localE2EForAnalytics && isAnalyticsAllowed()) {
             try {
                 analytics = getAnalytics(app);
             } catch (e) {
