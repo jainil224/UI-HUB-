@@ -33,6 +33,31 @@ export const template = {
             if (!second)
                 usage('ui-hub template source <templateId>');
             const res = await ctx.client.callTool('get_template_source', { templateId: second });
+            const source = res?.source;
+            const sourceText = typeof source === 'string' ? source : source ? JSON.stringify(source, null, 2) : '';
+            const output = strFlag(args.flags, 'output') ?? strFlag(args.flags, 'o');
+            if (output) {
+                if (!source) {
+                    if (ctx.json) {
+                        printJson({ ok: false, templateId: second, error: 'NO_SOURCE', message: 'No source attached to this template.' });
+                        process.exitCode = 1;
+                        return;
+                    }
+                    usage(`No source attached to template "${second}".`);
+                }
+                const result = await writeCodeFile(output, sourceText, {
+                    force: boolFlag(args.flags, 'force'),
+                    yes: boolFlag(args.flags, 'yes'),
+                    dryRun: boolFlag(args.flags, 'dry-run'),
+                    requiredDependencies: res?.dependencies,
+                });
+                if (ctx.json) {
+                    printJson({ ok: true, templateId: second, path: result.path, written: result.written, dryRun: result.dryRun, dependencies: result.dependencies });
+                    return;
+                }
+                out(result.dryRun ? yellow('Dry run complete - no files written.') : green(`Saved source to ${result.path}`));
+                return;
+            }
             if (ctx.json) {
                 printJson(res);
                 return;
@@ -43,22 +68,13 @@ export const template = {
             if (res?.description)
                 out(String(res.description));
             out('');
-            const source = res?.source;
-            if (!source) {
+            if (!sourceText) {
                 out(dim('No source attached to this template.'));
                 return;
             }
-            const sourceText = typeof source === 'string' ? source : JSON.stringify(source, null, 2);
-            const output = strFlag(args.flags, 'output') ?? strFlag(args.flags, 'o');
-            if (output) {
-                writeCodeFile(output, sourceText);
-                out(green(`Saved source to ${output}`));
-            }
-            else {
-                process.stdout.write(sourceText);
-                if (!sourceText.endsWith('\n'))
-                    process.stdout.write('\n');
-            }
+            process.stdout.write(sourceText);
+            if (!sourceText.endsWith('\n'))
+                process.stdout.write('\n');
             return;
         }
         if (!sub)

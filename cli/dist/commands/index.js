@@ -12,6 +12,8 @@ import { behavior } from './behavior.js';
 import { useCommand } from './use.js';
 import { whoami } from './whoami.js';
 import { mcp } from './mcp-cmd.js';
+import { usageCommand } from './usage.js';
+import { doctor } from './doctor.js';
 export const commands = {
     login,
     logout,
@@ -27,6 +29,8 @@ export const commands = {
     behavior,
     use: useCommand,
     whoami,
+    usage: usageCommand,
+    doctor,
     mcp,
     init: mcp,
 };

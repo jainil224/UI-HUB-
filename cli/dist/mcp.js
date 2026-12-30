@@ -1,7 +1,7 @@
 import { CliError, EXIT } from './errors.js';
 /**
  * Minimal MCP Streamable HTTP client (JSON-RPC 2.0).
- * Speaks directly to the UI HUB MCP server, e.g. https://ui-hub-mcp.onrender.com/mcp.
+ * Speaks directly to the UI HUB MCP server, e.g. https://www.uihub.codes/api/mcp.
  */
 export class McpClient {
     endpoint;
@@ -44,6 +44,10 @@ export class McpClient {
         if (res.status === 401 || res.status === 403) {
             throw authError(await readBodyText(res));
         }
+        if (res.status === 429) {
+            const detail = await readBodyText(res);
+            throw new CliError('RATE_LIMITED', `MCP usage limit reached.${detail ? ` ${detail}` : ''}`, EXIT.TOOL);
+        }
         if (!res.ok) {
             const detail = await readBodyText(res);
             throw new CliError('HTTP_ERROR', `Request to ${this.endpoint} failed with HTTP ${res.status}.${detail ? ` ${detail}` : ''}`, EXIT.TOOL);
@@ -55,9 +59,15 @@ export class McpClient {
         }
         if (json.error) {
             const err = json.error;
+            const msg = err.message ?? 'Unknown MCP error';
             if (err.code === -32001)
-                throw authError(err.message ?? 'Unauthorized');
-            throw new CliError('JSONRPC_ERROR', err.message ?? 'Unknown MCP error', EXIT.TOOL);
+                throw authError(msg);
+            if (err.code === -32029)
+                throw new CliError('RATE_LIMITED', msg, EXIT.TOOL);
+            if (err.code === -32003) {
+                throw new CliError('AUTH_SERVICE_UNAVAILABLE', `Authentication service temporarily unavailable. ${msg}`, EXIT.TOOL);
+            }
+            throw new CliError('JSONRPC_ERROR', msg, EXIT.TOOL);
         }
         if (json.result === undefined) {
             throw new CliError('BAD_RESPONSE', 'The MCP response was missing a result.', EXIT.TOOL);
@@ -90,7 +100,7 @@ function unwrapToolResult(result) {
     return data;
 }
 function authError(detail) {
-    const hint = 'Check that your API key starts with uh_live_ and has not been revoked. Run "ui-hub login" to re-authenticate.';
+    const hint = 'For API keys, check that it starts with uh_live_ and has not been revoked. For browser sessions, run "ui-hub login" to sign in again.';
     return new CliError('AUTH_ERROR', `Authentication failed. ${hint}${detail ? ` Server said: ${truncate(detail)}` : ''}`, EXIT.AUTH);
 }
 async function readBodyText(res) {

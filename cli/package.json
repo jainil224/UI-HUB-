@@ -1,5 +1,5 @@
 {
-  "name": "ui-hub-cli",
+  "name": "@uihub1/cli",
   "version": "0.1.1",
   "description": "UI HUB CLI - search, inspect, and pull UI HUB components, templates, and animations from the terminal",
   "keywords": [
@@ -39,7 +39,7 @@
   "scripts": {
     "build": "tsc -p tsconfig.json",
     "dev": "tsx src/cli.ts",
-    "test": "node --import tsx --test tests/config.test.ts tests/mcp.test.ts tests/args.test.ts tests/output.test.ts tests/prompt.test.ts",
+    "test": "node --import tsx --test tests/config.test.ts tests/mcp.test.ts tests/args.test.ts tests/output.test.ts tests/prompt.test.ts tests/auth.test.ts tests/storage.test.ts tests/deviceFlow.test.ts tests/cliAutoLogin.test.ts tests/commands.test.ts tests/files.test.ts tests/subprocess.test.ts",
     "prepublishOnly": "npm run build"
   },
   "devDependencies": {

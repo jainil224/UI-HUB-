@@ -1,13 +1,16 @@
 import { usage } from '../errors.js';
 import { dim, green, out, printJson } from '../output.js';
-const MCP_ENDPOINT = 'https://ui-hub-mcp.onrender.com/mcp';
+export const MCP_ENDPOINT = 'https://www.uihub.codes/api/mcp';
+const KEY_PLACEHOLDER = 'YOUR_UI_HUB_API_KEY';
+function isLiveKey(key) {
+    return Boolean(key && key.startsWith('uh_live_'));
+}
 function redact(key) {
-    if (!key)
-        return 'YOUR_UI_HUB_API_KEY';
-    if (key.startsWith('uh_live_') && key.length > 16) {
+    if (!isLiveKey(key))
+        return KEY_PLACEHOLDER;
+    if (key.length > 16)
         return key.slice(0, 12) + '...' + key.slice(-4);
-    }
-    return 'YOUR_UI_HUB_API_KEY';
+    return KEY_PLACEHOLDER;
 }
 function configBlocks(endpoint, key) {
     const auth = `Bearer ${key}`;
@@ -38,8 +41,8 @@ export const mcp = {
             usage(`Unknown mcp subcommand "${sub}". Use: ui-hub mcp init`);
         }
         const endpoint = ctx.endpoint || MCP_ENDPOINT;
-        const key = ctx.apiKey || 'YOUR_UI_HUB_API_KEY';
-        // Verify connectivity/key when a real key is present.
+        const sessionCredential = Boolean(ctx.apiKey && !isLiveKey(ctx.apiKey));
+        const keyForBlocks = isLiveKey(ctx.apiKey) ? ctx.apiKey : KEY_PLACEHOLDER;
         let toolCount = null;
         let verified = false;
         if (ctx.apiKey) {
@@ -52,7 +55,7 @@ export const mcp = {
                 // Still print config; verification is best-effort.
             }
         }
-        const blocks = configBlocks(endpoint, key);
+        const blocks = configBlocks(endpoint, keyForBlocks);
         if (ctx.json) {
             printJson({ ok: true, verified, toolCount, key: redact(ctx.apiKey), ...blocks });
             return;
@@ -73,6 +76,12 @@ export const mcp = {
         out('OpenAI Codex (~/.codex/config.toml):');
         out(blocks.codex);
         out('');
-        out(dim('Tip: run "ui-hub login" first to embed your real key. Dashboard: https://www.uihub.codes/dashboard/mcp'));
+        if (sessionCredential) {
+            out(dim('Browser session active: CLI commands use it automatically. Editor MCP configs use YOUR_UI_HUB_API_KEY.'));
+            out(dim('Replace YOUR_UI_HUB_API_KEY with a uh_live_ key from https://www.uihub.codes/dashboard/mcp.'));
+        }
+        else {
+            out(dim('Tip: run "ui-hub login" first to embed your real key. Dashboard: https://www.uihub.codes/dashboard/mcp'));
+        }
     },
 };

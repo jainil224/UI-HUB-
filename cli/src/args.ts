@@ -1,6 +1,9 @@
 import { usage } from './errors.js';
 
-const BOOLEAN_FLAGS = new Set(['json', 'help', 'version', 'premium', 'free']);
+const BOOLEAN_FLAGS = new Set([
+  'json', 'help', 'version', 'premium', 'free',
+  'paste', 'manual', 'no-browser', 'dry-run', 'force', 'yes', 'all',
+]);
 
 export interface ParsedArgs {
   pos: string[];

@@ -3,6 +3,7 @@ export const EXIT = {
   TOOL: 1,
   USAGE: 2,
   AUTH: 3,
+  CANCELLED: 130,
 } as const;
 
 export class CliError extends Error {

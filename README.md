@@ -378,33 +378,29 @@ The MCP server exposes UI HUB to MCP-compatible assistants such as Cursor, Claud
 Endpoints:
 
 ```text
-Production: https://ui-hub-mcp.onrender.com/mcp
+Production: https://www.uihub.codes/api/mcp
 Local:      http://localhost:3001/mcp
 ```
 
-Authentication uses a UI HUB API key in the Authorization Bearer header. Keys are managed from `/dashboard/mcp`.
+MCP clients authenticate with a `uh_live_` API key in the Authorization Bearer header. Keys are managed from `/dashboard/mcp`.
 
 MCP tools cover component search, full catalog listing, component source retrieval, template search and retrieval, animation search and code, category listing, and dependency lookup. Premium source remains locked for free-tier keys.
 
-CLI installation and examples:
+## UI HUB CLI
+
+One command. Any component.
 
 ```powershell
-npx --yes https://github.com/jainil224/UI-HUB-/releases/download/cli-v0.1.1/ui-hub-cli-0.1.1.tgz --help
-npm install -g https://github.com/jainil224/UI-HUB-/releases/download/cli-v0.1.1/ui-hub-cli-0.1.1.tgz
-ui-hub search "particle sun hero"
-ui-hub code flowing-blue-background
-ui-hub use target-cursor
+npx --yes ui-hub-cli@latest login                # or omit login: protected reads auto-start browser login
+npx --yes ui-hub-cli@latest whoami
+npx --yes ui-hub-cli@latest search "particle sun hero"
+npx --yes ui-hub-cli@latest use target-cursor --dry-run
+npx --yes ui-hub-cli@latest mcp init              # config once for your editor; MCP runtime is hosted
 ```
 
-From this repository:
+Config - run once (`mcp init` writes editor settings for the hosted `https://www.uihub.codes/api/mcp`). Runtime - hosted (no local stdio server to start). Browser approval happens at `https://www.uihub.codes/cli/auth`; no secret token to copy or paste. Use `ui-hub login --paste` for SSH/headless terminals.
 
-```powershell
-npm run build:cli
-npm run ui-hub -- --help
-npm run ui-hub -- login
-npm run ui-hub -- search "cursor background"
-npm run ui-hub -- categories
-```
+> `ui-hub-cli@0.1.1` is npm-ready but **not yet published to npm** (`npm view ui-hub-cli` returns 404). Until publish, install locally from this checkout: `cd cli && npm install && npm run build && npm install -g .`, or use `npm run build:cli` then `npm run ui-hub -- --help`. No Git clone or GitHub release URL is required. Full guide: [docs/cli.md](./docs/cli.md).
 
 Data sync contract after any frontend catalog or source edit:
 
