@@ -31,6 +31,16 @@ const SENSITIVE_PARAM_NAMES = new Set([
     'sessionid',
     'jwt',
     'bearer',
+    'device_code',
+    'devicecode',
+    'user_code',
+    'usercode',
+    'code_verifier',
+    'codeverifier',
+    'verifier',
+    'code_challenge',
+    'codechallenge',
+    'csrf_token',
 ]);
 function stripControlAndAngles(input) {
     // Remove control chars and angle brackets. Removing angle brackets guarantees
@@ -51,6 +61,8 @@ export function redactText(input) {
     text = text
         // UI HUB API keys
         .replace(/\buh_live_[A-Za-z0-9._-]+/g, 'uh_live_***REDACTED***')
+        // UI HUB CLI session tokens
+        .replace(/\buh_cli_[A-Za-z0-9._-]+/g, 'uh_cli_***REDACTED***')
         // Generic bearer tokens
         .replace(/\bBearer\s+[A-Za-z0-9._-]+/gi, 'Bearer ***REDACTED***')
         // Anything that looks like an Authorization header
@@ -64,7 +76,7 @@ export function redactText(input) {
         // PEM private keys
         .replace(/-----BEGIN[^-]+-----[\s\S]*?-----END[^-]+-----/g, '***REDACTED KEY***');
     // password / token / secret style assignments
-    text = text.replace(/(password|passwd|pwd|secret|token|api[_-]?key|apikey|client_secret)\s*[:=]\s*("[^"]*"|'[^']*'|[^\s,;]+)/gi, '$1=***REDACTED***');
+    text = text.replace(/(password|passwd|pwd|secret|token|api[_-]?key|apikey|client_secret|code_verifier|device_code|code_challenge)\s*[:=]\s*("[^"]*"|'[^']*'|[^\s,;]+)/gi, '$1=***REDACTED***');
     text = stripControlAndAngles(text).trim();
     return text.length > MAX_TEXT_LEN ? `${text.slice(0, MAX_TEXT_LEN)}…` : text;
 }

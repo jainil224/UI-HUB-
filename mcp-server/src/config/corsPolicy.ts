@@ -138,6 +138,8 @@ export function buildCorsOptions(options: BuildCorsOptions = {}): CorsOptions {
       'MCP-Protocol-Version',
       'MCP-Session-Id',
       'Mcp-Session-Id',
+      'X-CSRF-Token',
+      'x-csrf-token',
     ],
     exposedHeaders: ['Mcp-Session-Id', 'MCP-Session-Id'],
   };

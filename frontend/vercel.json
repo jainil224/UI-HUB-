@@ -21,9 +21,22 @@
           "value": "public, max-age=2592000"
         }
       ]
+    },
+    {
+      "source": "/cli/auth",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
+    {
+      "source": "/cli/auth",
+      "destination": "/index.html"
+    },
     {
       "source": "/__/auth/:path*",
       "destination": "https://ui-hub-3fe3d.firebaseapp.com/__/auth/:path*"

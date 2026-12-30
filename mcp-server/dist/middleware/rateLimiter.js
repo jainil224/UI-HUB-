@@ -7,7 +7,7 @@ import { hashValue } from '../services/redaction.js';
 import { recordFailure } from '../services/diagnosticsService.js';
 const SECONDS_IN_DAY = 24 * 60 * 60;
 /** Next UTC midnight in epoch ms — the moment the daily counter rolls over. */
-function nextUtcMidnightMs(now = Date.now()) {
+export function nextUtcMidnightMs(now = Date.now()) {
     const d = new Date(now);
     return Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate() + 1);
 }
@@ -111,7 +111,7 @@ function getRedis() {
 }
 // In-memory fallback store when Redis is unavailable
 const memoryStore = new Map();
-function limitForTier(cfg, user) {
+export function limitForTier(cfg, user) {
     if (user.tier === 'ELITE' || user.tier === 'ADMIN')
         return Number.MAX_SAFE_INTEGER;
     if (user.tier === 'PRO')
@@ -164,6 +164,29 @@ export async function mcpRateLimiter(req, res, next) {
         return sendRateLimited(req, res, limit, user, nextUtcMidnightMs());
     }
     return next();
+}
+/**
+ * Non-mutating read of today's usage counter for a key/session id.
+ * Never calls INCR; mirrors mcpRateLimiter backend selection (Redis -> memory).
+ */
+export async function peekDailyUsage(keyId) {
+    const now = Date.now();
+    const day = utcDay(now);
+    const resetAt = nextUtcMidnightMs(now);
+    const redis = getRedis();
+    if (redis) {
+        try {
+            const val = await redis.get(`mcp_rate:${keyId}:${day}`);
+            const n = typeof val === 'number' ? val : Number.parseInt(String(val ?? '0'), 10);
+            return { today: Number.isFinite(n) ? Math.max(0, n) : 0, source: 'redis', resetAt };
+        }
+        catch {
+            // fall through to memory fallback
+        }
+    }
+    const entry = memoryStore.get(`${keyId}:${day}`);
+    const today = entry && entry.resetAt >= now ? entry.count : 0;
+    return { today, source: 'memory', resetAt };
 }
 function fallbackMemoryLimit(user, limit, req, res, next) {
     const now = Date.now();

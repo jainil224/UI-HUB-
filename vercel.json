@@ -70,6 +70,10 @@
     {
       "source": "/demo/(.*)",
       "destination": "/index.html"
+    },
+    {
+      "source": "/cli/auth",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -111,6 +115,15 @@
     },
     {
       "source": "/profile/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/cli/auth",
       "headers": [
         {
           "key": "X-Robots-Tag",

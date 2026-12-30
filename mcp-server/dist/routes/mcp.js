@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { authenticateMcp } from '../middleware/auth.js';
 import { mcpRateLimiter } from '../middleware/rateLimiter.js';
+import { requiredScopeForTool, sessionHasScope } from '../services/cliScopes.js';
 import { TOOLS } from '../tools/index.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { configService } from '../config/configService.js';
@@ -364,7 +365,7 @@ mcpRouter.post('/', async (req, res) => {
         switch (method) {
             case 'tools/list': {
                 const states = await configService.getToolStates();
-                const available = TOOLS.filter((t) => states[t.name] !== false);
+                const available = TOOLS.filter((t) => states[t.name] !== false && sessionHasScope(user.scopes, requiredScopeForTool(t.name)));
                 const schema = available.map((t) => {
                     const s = objectToSchemaProperties(t.inputSchema);
                     return {
@@ -399,6 +400,27 @@ mcpRouter.post('/', async (req, res) => {
                     errorCategory = 'tool_execution_error';
                     errorSummary = `Tool disabled: ${name}`;
                     return jsonRpcError(res, id, -32601, `Tool disabled: ${name}`, 200, protocolVersion);
+                }
+                const requiredScope = requiredScopeForTool(name);
+                if (!sessionHasScope(user.scopes, requiredScope)) {
+                    isError = true;
+                    errorCode = 'SCOPE_INSUFFICIENT';
+                    errorCategory = 'auth_failure';
+                    errorSummary = `Scope ${requiredScope} was not granted to this CLI session`;
+                    const deniedResult = {
+                        content: [
+                            {
+                                type: 'text',
+                                text: JSON.stringify({
+                                    error: 'SCOPE_INSUFFICIENT',
+                                    message: errorSummary,
+                                    requiredScope,
+                                }),
+                            },
+                        ],
+                        isError: true,
+                    };
+                    return jsonRpcSuccess(res, id, deniedResult, undefined, protocolVersion);
                 }
                 const result = await tool.handler(args || {}, {
                     user,

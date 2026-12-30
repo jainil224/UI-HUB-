@@ -13,6 +13,7 @@ import {
     getMcpOverview, createApiKey, revokeApiKey, deleteApiKey, getAdminMetrics,
     McpApiKey, McpStatus, McpUsage, McpAdminMetrics, MCP_AUTH_REQUIRED
 } from '../../services/mcp';
+import { CliSessionsCard } from '../../components/dashboard/CliSessionsCard';
 
 /* ── Helpers ── */
 function formatDate(ts?: number | null): string {
@@ -571,6 +572,9 @@ const MCPPage: React.FC = () => {
                     <RefreshCw size={13} /> Refresh
                 </button>
             </div>
+
+            {/* ── Browser-approved CLI sessions ── */}
+            <CliSessionsCard />
 
             {/* ── Session expired banner ── */}
             {authExpired && (

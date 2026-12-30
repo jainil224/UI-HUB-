@@ -77,6 +77,27 @@ app.use(express.json({ limit: '2mb' }));
 app.use(express.urlencoded({ extended: true, limit: '2mb' }));
 
 // 4. Global Limiter
+// 4. CLI Browser Auth routes (mounted BEFORE globalLimiter with their own dedicated
+// per-route limiters so 5s device-flow polling is never starved by general web traffic).
+let cliAuthMounted = false;
+try {
+  const { existsSync, symlinkSync } = await import('node:fs');
+  const { resolve, dirname } = await import('node:path');
+  const { fileURLToPath } = await import('node:url');
+  const currentDir = dirname(fileURLToPath(import.meta.url));
+  const backendModules = resolve(currentDir, '../node_modules');
+  const mcpModules = resolve(currentDir, '../../mcp-server/node_modules');
+  if (existsSync(backendModules) && !existsSync(mcpModules)) {
+    try { symlinkSync(backendModules, mcpModules, 'junction'); } catch { /* best effort */ }
+  }
+  const { cliAuthRouter } = await import('../../mcp-server/dist/routes/cliAuth.js');
+  app.use('/api/cli/auth', cliAuthRouter);
+  cliAuthMounted = true;
+  console.log('[CLI-Auth] CLI browser auth routes mounted at /api/cli/auth');
+} catch (cliAuthErr) {
+  console.warn('[CLI-Auth] CLI auth routes could not be mounted:', cliAuthErr?.message || cliAuthErr);
+}
+
 app.use(globalLimiter);
 
 // 5. Routes
@@ -116,6 +137,7 @@ try {
   const { adminRouter } = await import('../../mcp-server/dist/routes/admin.js');
 
   app.use('/mcp', mcpRouter);
+  app.use('/api/mcp', mcpRouter);
   app.use('/api/dashboard/mcp', dashboardRouter);
   app.use('/api/admin/mcp', adminRouter);
   mcpMounted = true;

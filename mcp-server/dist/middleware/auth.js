@@ -4,6 +4,7 @@ import { analyticsService } from '../services/analyticsService.js';
 import { telemetryService } from '../services/telemetryService.js';
 import { hashValue } from '../services/redaction.js';
 import { recordFailure } from '../services/diagnosticsService.js';
+import { validateCliSession, touchCliSession, CLI_TOKEN_PREFIX } from '../services/cliSessionService.js';
 /** Max ms to wait for DB-backed auth. On cold start MongoDB can be slow. */
 const AUTH_TIMEOUT_MS = 7000;
 /** Record a denied authentication attempt for the admin observability views. */
@@ -120,6 +121,9 @@ export async function authenticateMcp(req, res, next) {
             },
         });
     }
+    if (apiKey.startsWith(CLI_TOKEN_PREFIX)) {
+        return authenticateCliSessionBearer(req, res, next, apiKey);
+    }
     try {
         // Validate the key with a hard timeout to prevent cold-start DB hangs
         const result = await withTimeout(apiKeyService.validateApiKey(apiKey), AUTH_TIMEOUT_MS, 'validateApiKey');
@@ -180,6 +184,75 @@ export async function authenticateMcp(req, res, next) {
                 message: err?.message?.includes('timed out')
                     ? 'Server is warming up — please retry in a few seconds. (Auth DB timeout)'
                     : `Authentication error: ${err?.message || 'Internal error'}`,
+            },
+        });
+    }
+}
+function sessionFailureMessage(reason) {
+    switch (reason) {
+        case 'REVOKED':
+            return 'Unauthorized: this UI HUB CLI session has been signed out or revoked. Run `ui-hub login` in your terminal to sign in again.';
+        case 'EXPIRED':
+            return 'Unauthorized: this UI HUB CLI session has expired. Run `ui-hub login` in your terminal to sign in again.';
+        case 'DB_ERROR':
+            return 'Unauthorized: the CLI session could not be verified right now (database error). Please retry in a moment.';
+        default:
+            return 'Unauthorized: this CLI session token is not recognized or has been exchanged already. Run `ui-hub login` or pass a valid `uh_live_...` API key.';
+    }
+}
+async function authenticateCliSessionBearer(req, res, next, token) {
+    try {
+        const { session, reason } = await withTimeout(validateCliSession(token), AUTH_TIMEOUT_MS, 'validateCliSession');
+        if (!session) {
+            const r = reason || 'NOT_FOUND';
+            if (r === 'DB_ERROR') {
+                return res.status(200).json({
+                    jsonrpc: '2.0',
+                    id: req.body?.id ?? null,
+                    error: { code: -32003, message: sessionFailureMessage('DB_ERROR') },
+                });
+            }
+            void analyticsService.track({ event: 'auth_failure', timestamp: Date.now(), errorCode: 'INVALID_CLI_SESSION', keyPrefix: CLI_TOKEN_PREFIX });
+            emitAuthFailure(req, 'INVALID_CLI_SESSION');
+            recordAuthDiagnostic(req, 'INVALID_CLI_SESSION', `CLI session rejected (reason: ${r})`);
+            return res.status(200).json({
+                jsonrpc: '2.0',
+                id: req.body?.id ?? null,
+                error: { code: -32001, message: sessionFailureMessage(r) },
+            });
+        }
+        void touchCliSession(session._id);
+        let tier = 'FREE';
+        try {
+            tier = await withTimeout(firebaseService.getUserTier(session.user_id, session.email || undefined), AUTH_TIMEOUT_MS, 'getUserTier');
+        }
+        catch {
+            console.warn('[Auth] CLI tier lookup timed out; defaulting to FREE');
+        }
+        req.user = {
+            userId: session.user_id,
+            email: session.email || '',
+            name: session.name || session.device_name || 'UI HUB CLI',
+            tier,
+            keyId: session._id,
+            keyPrefix: CLI_TOKEN_PREFIX,
+            keyStatus: 'active',
+            scopes: Array.isArray(session.scopes) ? session.scopes : [],
+            authType: 'cli_session',
+        };
+        req.apiKeyId = session._id;
+        return next();
+    }
+    catch (err) {
+        const msg = String(err?.message || 'Authentication error');
+        return res.status(200).json({
+            jsonrpc: '2.0',
+            id: req.body?.id ?? null,
+            error: {
+                code: -32003,
+                message: msg.includes('timed out')
+                    ? 'Server is warming up - please retry in a few seconds. (Auth DB timeout)'
+                    : 'Authentication service temporarily unavailable. Please retry shortly.',
             },
         });
     }

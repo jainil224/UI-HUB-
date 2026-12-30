@@ -21,6 +21,10 @@ const ACTION_LABELS: Record<string, { label: string; tone: string }> = {
     'playground.run': { label: 'Playground Run', tone: 'muted' },
     'playground.run_failed': { label: 'Playground Failed', tone: 'bad' },
     'export': { label: 'Data Exported', tone: 'muted' },
+    'cli_auth.approve': { label: 'CLI Access Approved', tone: 'ok' },
+    'cli_auth.deny': { label: 'CLI Access Denied', tone: 'warn' },
+    'cli_session.revoke': { label: 'CLI Session Revoked', tone: 'bad' },
+    'cli_session.admin_revoke': { label: 'CLI Session Revoked (Admin)', tone: 'bad' },
 };
 
 const toneClass = (tone: string): string => {

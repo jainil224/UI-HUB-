@@ -8,6 +8,7 @@ import { configService } from './config/configService.js';
 import { mcpRouter } from './routes/mcp.js';
 import { dashboardRouter } from './routes/dashboard.js';
 import { adminRouter } from './routes/admin.js';
+import { cliAuthRouter } from './routes/cliAuth.js';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { analyticsService } from './services/analyticsService.js';
 import { telemetryService } from './services/telemetryService.js';
@@ -16,6 +17,7 @@ import { startAlertScheduler, stopAlertScheduler } from './services/alertSchedul
 import { getDb, getClient } from './services/mongo.js';
 
 const app = express();
+app.set('trust proxy', 1);
 const PORT = config.port;
 
 // Security headers
@@ -47,8 +49,12 @@ app.use(async (req, res, next) => {
     if (cfg.loggingEnabled) {
       const auth = req.headers.authorization;
       // Log only key prefix, never the full key
-      const maskedAuth = auth ? `${auth.slice(0, 20)}...` : 'none';
-      console.log(`[${new Date().toISOString()}] ${req.method} ${req.originalUrl} auth=${maskedAuth}`);
+      const isCliToken = auth?.includes('uh_cli_');
+      const maskedAuth = !auth ? 'none' : isCliToken ? 'uh_cli_***' : `${auth.slice(0, 20)}...`;
+      const safeUrl = req.originalUrl.startsWith('/api/cli/auth')
+        ? req.originalUrl.split('?')[0]
+        : req.originalUrl.replace(/([?&]key=)[^&]+/gi, '$1REDACTED');
+      console.log(`[${new Date().toISOString()}] ${req.method} ${safeUrl} auth=${maskedAuth}`);
     }
   } catch {
     // never block traffic because of logging
@@ -57,7 +63,9 @@ app.use(async (req, res, next) => {
 });
 
 // Routes
+app.use('/api/cli/auth', cliAuthRouter);
 app.use('/mcp', mcpRouter);
+app.use('/api/mcp', mcpRouter);
 app.use('/api/dashboard/mcp', dashboardRouter);
 app.use('/api/admin/mcp', adminRouter);
 

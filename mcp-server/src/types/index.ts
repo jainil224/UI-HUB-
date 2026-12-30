@@ -1,4 +1,4 @@
-﻿import { Request } from 'express';
+import { Request } from 'express';
 
 export type PlanTier = 'FREE' | 'PRO' | 'ELITE' | 'ADMIN';
 
@@ -10,6 +10,9 @@ export interface McpUser {
   keyId: string;
   keyPrefix: string;
   keyStatus: 'active' | 'revoked' | 'expired';
+  /** Present only on scoped CLI browser sessions; undefined on API keys. */
+  scopes?: string[];
+  authType?: 'api_key' | 'cli_session';
 }
 
 export interface ApiKeyRecord {

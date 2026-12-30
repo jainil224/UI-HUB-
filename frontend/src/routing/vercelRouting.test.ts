@@ -168,3 +168,27 @@ describe('Phase 1.1 - Private route response headers', () => {
         }
     });
 });
+describe('CLI browser authorization route contract', () => {
+    it('serves the SPA for /cli/auth and routes /api/cli/auth/* to the serverless function', () => {
+        expect(firstMatch('/cli/auth')).toBe('/index.html');
+        expect(firstMatch('/api/cli/auth/health')).toBe('/api/index.js');
+        expect(firstMatch('/api/cli/auth/token')).toBe('/api/index.js');
+        expect(rewrites.some((r) => r.source === '/(.*)')).toBe(false);
+    });
+
+    it('sends X-Robots-Tag: noindex, nofollow only on /cli/auth (not public routes)', () => {
+        const headersList: { source: string; headers: { key: string; value: string }[] }[] = vercel.headers || [];
+        const headersForPath = (pathname: string): Record<string, string> => {
+            const result: Record<string, string> = {};
+            for (const entry of headersList) {
+                if (new RegExp('^' + entry.source + '$').test(pathname)) {
+                    for (const h of entry.headers) result[h.key] = h.value;
+                }
+            }
+            return result;
+        };
+        expect(headersForPath('/cli/auth')['X-Robots-Tag']).toBe('noindex, nofollow');
+        expect(headersForPath('/')['X-Robots-Tag']).toBeUndefined();
+        expect(headersForPath('/login')['X-Robots-Tag']).toBeUndefined();
+    });
+});

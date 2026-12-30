@@ -6,6 +6,9 @@ import { getCollection as mongoCollection } from '../services/mongo.js';
 import { verifyFirebaseToken } from '../middleware/dashboardAuth.js';
 import config from '../config/env.js';
 import { configService } from '../config/configService.js';
+import { listUserCliSessions, revokeCliSessionById, toPublicSession } from '../services/cliSessionService.js';
+import { recordCliAuthEvent } from '../services/cliAuthEvents.js';
+import { recordAudit } from '../services/auditService.js';
 
 /**
  * Dashboard routes for MCP.
@@ -219,3 +222,46 @@ dashboardRouter.get('/admin/metrics', verifyFirebaseToken, async (req: Request, 
   });
 });
 
+// ── CLI browser sessions (additive, owner-scoped) ──────────────────────────────
+
+dashboardRouter.get('/cli-sessions', verifyFirebaseToken, async (req: Request, res: Response) => {
+  try {
+    const uid = (req as any).uid;
+    const sessions = await listUserCliSessions(uid);
+    res.setHeader('Cache-Control', 'no-store');
+    res.json({ sessions });
+  } catch (err: any) {
+    res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Could not load CLI sessions.' });
+  }
+});
+
+dashboardRouter.post('/cli-sessions/:sessionId/revoke', verifyFirebaseToken, async (req: Request, res: Response) => {
+  try {
+    const uid = (req as any).uid;
+    const sessionId = String(req.params.sessionId || '');
+    const result = await revokeCliSessionById(sessionId, { userId: uid, reason: 'dashboard_revoke' });
+    if (!result.doc) {
+      return res.status(404).json({ error: 'NOT_FOUND', message: 'CLI session not found' });
+    }
+    if (result.revoked) {
+      await recordCliAuthEvent({
+        type: 'revoked',
+        result: 'success',
+        reason: 'dashboard_revoke',
+        sessionId,
+        userId: uid,
+      });
+      await recordAudit({
+        adminEmail: (req as any).email || uid,
+        action: 'cli_session.revoke',
+        targetType: 'cli_session',
+        targetId: sessionId,
+        meta: { actorType: 'user', surface: 'dashboard' },
+      });
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    return res.json({ ok: true, revoked: result.revoked, session: toPublicSession(result.doc) });
+  } catch (err: any) {
+    return res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Could not revoke CLI session.' });
+  }
+});

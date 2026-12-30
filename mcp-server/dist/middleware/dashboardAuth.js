@@ -26,22 +26,25 @@ export async function verifyFirebaseToken(req, res, next) {
     try {
         const app = firebaseService.getAdmin();
         let decoded;
-        if (config.firebase.clientEmail && config.firebase.privateKey) {
-            try {
-                decoded = await app.auth().verifyIdToken(token);
-            }
-            catch (verifyErr) {
-                console.warn('[DashboardAuth] verifyIdToken failed, falling back to safe payload decode:', verifyErr?.message);
-                decoded = decodePayload(token);
-                if (!decoded)
-                    throw verifyErr;
-            }
+        const hasCredentials = Boolean(config.firebase.clientEmail && config.firebase.privateKey);
+        const isProductionRuntime = process.env.NODE_ENV === 'production' ||
+            process.env.VERCEL === '1' ||
+            Boolean(process.env.VERCEL) ||
+            process.env.RENDER === 'true';
+        if (hasCredentials) {
+            // Cryptographic verification only; a failed signature NEVER falls back to decode.
+            decoded = await app.auth().verifyIdToken(token);
         }
-        else {
+        else if (!isProductionRuntime) {
+            // Local development convenience only when Firebase Admin credentials are absent.
             decoded = decodePayload(token);
             if (!decoded) {
                 return res.status(401).json({ error: 'INVALID_TOKEN', message: 'Invalid token format' });
             }
+        }
+        else {
+            console.error('[DashboardAuth] Firebase Admin credentials missing in production runtime');
+            return res.status(503).json({ error: 'AUTH_NOT_CONFIGURED', message: 'Authentication service is not configured' });
         }
         req.uid = decoded.uid || decoded.user_id || decoded.sub;
         req.email = decoded.email || (decoded.user_id?.includes('@') ? decoded.user_id : null);

@@ -12,6 +12,9 @@ import { queryDiagnostics, getDiagnostic, updateDiagnosticStatus, buildFixPrompt
 import { ensureRules, createRule, updateRule, getEngineState, listAlertEvents, getAlertEvent, applyAlertAction, } from '../services/alertService.js';
 import { eventsToLogRows, logsToCsv, mapLogRow, matchesLogFilters, } from '../services/logService.js';
 import { deriveSignals, buildSignalPrompt } from '../services/fixCenterService.js';
+import { CLI_AUTH_EVENTS_COLLECTION, CLI_AUTH_EVENT_TYPES, recordCliAuthEvent } from '../services/cliAuthEvents.js';
+import { CLI_SESSIONS_COLLECTION, listAllCliSessions, revokeCliSessionById, toPublicSession } from '../services/cliSessionService.js';
+import { CLI_AUTH_REQUESTS_COLLECTION } from '../services/cliAuthService.js';
 const adminRouter = Router();
 const ADMIN_BASE = '/api/admin/mcp';
 function dateKeyFor(ts) {
@@ -1887,6 +1890,123 @@ adminRouter.post('/alerts/events/:id/:action', requireAdmin, async (req, res) =>
     if (!item)
         return res.status(404).json({ error: 'NOT_FOUND', message: 'Alert event not found' });
     res.json({ item });
+});
+// ── CLI browser auth security & telemetry (additive) ───────────────────────────
+adminRouter.get('/cli-auth/summary', requireAdmin, async (req, res) => {
+    try {
+        const now = Date.now();
+        const dayAgo = now - 24 * 60 * 60 * 1000;
+        const weekAgo = now - 7 * 24 * 60 * 60 * 1000;
+        const events = await mongoCollection(CLI_AUTH_EVENTS_COLLECTION);
+        const sessions = await mongoCollection(CLI_SESSIONS_COLLECTION);
+        const requests = await mongoCollection(CLI_AUTH_REQUESTS_COLLECTION);
+        const byType = {};
+        await Promise.all(CLI_AUTH_EVENT_TYPES.map(async (t) => {
+            byType[t] = await events.countDocuments({ type: t, timestamp: { $gte: weekAgo } });
+        }));
+        const [totalEvents7d, events24h, failures24h, activeSessions, totalSessions, pendingRequests] = await Promise.all([
+            events.countDocuments({ timestamp: { $gte: weekAgo } }),
+            events.countDocuments({ timestamp: { $gte: dayAgo } }),
+            events.countDocuments({ timestamp: { $gte: dayAgo }, result: { $in: ['failure', 'blocked'] } }),
+            sessions.countDocuments({ status: 'active', expires_at: { $gt: new Date(now) } }),
+            sessions.countDocuments({}),
+            requests.countDocuments({ status: 'pending', expires_at: { $gt: new Date(now) } }),
+        ]);
+        res.setHeader('Cache-Control', 'no-store');
+        res.json({
+            generatedAt: now,
+            window7d: { byType },
+            totals: {
+                events24h,
+                failures24h,
+                events7d: totalEvents7d,
+                activeSessions,
+                totalSessions,
+                pendingRequests,
+            },
+        });
+    }
+    catch (err) {
+        res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Could not load CLI auth summary.' });
+    }
+});
+adminRouter.get('/cli-auth/events', requireAdmin, async (req, res) => {
+    try {
+        const col = await mongoCollection(CLI_AUTH_EVENTS_COLLECTION);
+        const filter = {};
+        const type = typeof req.query.type === 'string' ? req.query.type : '';
+        if (CLI_AUTH_EVENT_TYPES.includes(type))
+            filter.type = type;
+        const result = typeof req.query.result === 'string' ? req.query.result : '';
+        if (['success', 'failure', 'pending', 'blocked'].includes(result))
+            filter.result = result;
+        const limitRaw = Number.parseInt(String(req.query.limit || '50'), 10);
+        const limit = Math.min(200, Math.max(1, Number.isFinite(limitRaw) ? limitRaw : 50));
+        const docs = await col.find(filter).sort({ timestamp: -1 }).limit(limit).toArray();
+        const events = docs.map((d) => ({
+            event_id: d.event_id,
+            type: d.type,
+            result: d.result,
+            reason: d.reason,
+            request_id: d.request_id,
+            correlation_id: d.correlation_id,
+            session_id: d.session_id,
+            user_id: d.user_id,
+            cli_version: d.cli_version,
+            os: d.os,
+            platform: d.platform,
+            action_category: d.action_category,
+            timestamp: d.timestamp,
+        }));
+        res.setHeader('Cache-Control', 'no-store');
+        res.json({ events });
+    }
+    catch (err) {
+        res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Could not load CLI auth events.' });
+    }
+});
+adminRouter.get('/cli-auth/sessions', requireAdmin, async (req, res) => {
+    try {
+        const status = typeof req.query.status === 'string' ? req.query.status : undefined;
+        const limitRaw = Number.parseInt(String(req.query.limit || '50'), 10);
+        const limit = Math.min(200, Math.max(1, Number.isFinite(limitRaw) ? limitRaw : 50));
+        const sessions = await listAllCliSessions({ status, limit });
+        res.setHeader('Cache-Control', 'no-store');
+        res.json({ sessions });
+    }
+    catch (err) {
+        res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Could not load CLI sessions.' });
+    }
+});
+adminRouter.post('/cli-auth/sessions/:sessionId/revoke', requireAdmin, async (req, res) => {
+    try {
+        const sessionId = String(req.params.sessionId || '');
+        const result = await revokeCliSessionById(sessionId, { reason: 'admin_revoke' });
+        if (!result.doc) {
+            return res.status(404).json({ error: 'NOT_FOUND', message: 'CLI session not found' });
+        }
+        if (result.revoked) {
+            await recordCliAuthEvent({
+                type: 'revoked',
+                result: 'success',
+                reason: 'admin_revoke',
+                sessionId,
+                userId: result.doc.user_id,
+            });
+            await recordAudit({
+                adminEmail: req.email || 'admin',
+                action: 'cli_session.admin_revoke',
+                targetType: 'cli_session',
+                targetId: sessionId,
+                meta: { actorType: 'admin', ownerUserId: result.doc.user_id },
+            });
+        }
+        res.setHeader('Cache-Control', 'no-store');
+        return res.json({ ok: true, revoked: result.revoked, session: toPublicSession(result.doc) });
+    }
+    catch (err) {
+        return res.status(500).json({ error: 'INTERNAL_ERROR', message: 'Could not revoke CLI session.' });
+    }
 });
 export { adminRouter, ADMIN_BASE };
 //# sourceMappingURL=admin.js.map

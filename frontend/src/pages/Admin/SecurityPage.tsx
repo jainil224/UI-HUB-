@@ -1,6 +1,7 @@
 import React from 'react';
 import { ShieldAlert, KeyRound, Fingerprint, AlertOctagon, Ban, Crown, RefreshCw } from 'lucide-react';
 import { getSecurity } from '../../services/admin';
+import { CliAuthSecurityPanels } from '../../components/admin/CliAuthSecurityPanels';
 import {
     PageHeader, Panel, PanelHeader, StatCard, StatusBadge, EmptyState, ErrorState, SkeletonTable,
     Table, Th, Td, useData, formatCompact, formatDate, timeAgo,
@@ -119,6 +120,8 @@ const SecurityPage: React.FC = () => {
                     </Table>
                 )}
             </Panel>
+
+            <CliAuthSecurityPanels />
         </div>
     );
 };

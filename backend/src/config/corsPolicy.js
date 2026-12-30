@@ -153,6 +153,8 @@ export function buildCorsOptions({ env, allowedOrigins, logger = console } = {})
       'Accept',
       'MCP-Protocol-Version',
       'MCP-Session-Id',
+      'X-CSRF-Token',
+      'x-csrf-token',
     ],
   };
 }

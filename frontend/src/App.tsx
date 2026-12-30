@@ -17,6 +17,7 @@ const CollectionsPage = React.lazy(() => import('./pages/Dashboard/CollectionsPa
 const LoginPage = React.lazy(() => import('./pages/Auth/LoginPage'));
 const SignupPage = React.lazy(() => import('./pages/Auth/SignupPage'));
 const ForgotPassword = React.lazy(() => import('./pages/Auth/ForgotPassword'));
+const CliAuthPage = React.lazy(() => import('./pages/Auth/CliAuthPage'));
 const Scroll3DAnimationPage = React.lazy(() => import('./pages/Components/Scroll3DAnimationPage'));
 const ThreeDSliderPage = React.lazy(() => import('./pages/Components/ThreeDSliderPage'));
 const PricingPage = React.lazy(() => import('./pages/PricingPage/PricingPage'));
@@ -124,7 +125,7 @@ const AppShell = () => {
   const isMobilePlay = /^\/mobile\/[^/]+\/play\/?$/.test(location.pathname);
   const isDashboard = location.pathname.startsWith('/dashboard');
   const isAdmin = location.pathname.startsWith('/admin');
-  const isAuth = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/forgot-password';
+  const isAuth = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/forgot-password' || location.pathname === '/cli/auth';
   const isDemo = location.pathname.startsWith('/demo');
   const isTemplates = location.pathname.startsWith('/templates');
   const isProfile = location.pathname.startsWith('/profile');
@@ -190,6 +191,7 @@ const AppShell = () => {
               <Route path="/login" element={<LoginPage />} />
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
+              <Route path="/cli/auth" element={<CliAuthPage />} />
               <Route path="/demo/3d-scroll-animation" element={<Scroll3DAnimationPage />} />
               <Route path="/demo/3d-slider" element={<ThreeDSliderPage />} />
               <Route path="/demo/section-scroll" element={<SectionScrollPage />} />
