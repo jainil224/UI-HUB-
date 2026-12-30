@@ -209,6 +209,8 @@ Vercel deploy procedure:
 4. Run the section 6 verification commands, then section 7 Definition of Done browser test.
 5. Publishing `0.1.2` to npm (`cd cli && npm publish`) is a separate release action that requires explicit user authorization. `INIT_COMMAND` in `frontend/src/data/mcpAgents.ts` is already `npx --yes @uihub1/cli@latest mcp init`; until `0.1.2` is published, that command resolves `0.1.1` static snippets.
 
+> **Post-push verification (2026-12-30, commit `db3fe3a2`)**: `https://www.uihub.codes/api/cli/auth/health` returns `200 {"ok":true,"status":"ok","mongo":"connected"}`; `/api/health` returns `200` (`backend: online`, `mcp: online`); `/api/v1/config/push-vapid` returns `200 {"enabled":true,...}`; `/cli/auth?user_code=ABCD-EFGH&connect=1` returns `200`. Render remains suspended on free-trial limit until the 1st.
+
 ### Option B - Standalone `mcp-server` on Render / VPS (dedicated MCP + CLI auth host)
 
 `mcp-server/src/index.ts` mounts `/api/cli/auth`, `/mcp`, `/api/mcp`, `/api/dashboard/mcp`, `/api/admin/mcp`, and `/health`.
