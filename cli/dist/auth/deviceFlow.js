@@ -124,16 +124,8 @@ export async function runBrowserDeviceFlow(options) {
         const baseCompleteUrl = isSecureOrLocalUrl(device.verification_uri_complete)
             ? device.verification_uri_complete
             : `${verificationUri}?user_code=${encodeURIComponent(device.user_code)}`;
-        const urlParams = new URLSearchParams();
-        if (options.connectMode)
-            urlParams.set('connect', '1');
-        if (options.mode)
-            urlParams.set('mode', options.mode);
-        if (options.editor)
-            urlParams.set('editor', options.editor);
-        const extra = urlParams.toString();
-        const completeUrl = extra
-            ? `${baseCompleteUrl}${baseCompleteUrl.includes('?') ? '&' : '?'}${extra}`
+        const completeUrl = options.connectMode
+            ? `${baseCompleteUrl}${baseCompleteUrl.includes('?') ? '&' : '?'}connect=1`
             : baseCompleteUrl;
         errLog('UI HUB');
         errLog('');

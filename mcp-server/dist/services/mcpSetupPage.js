@@ -110,9 +110,8 @@ html, body { margin: 0; min-height: 100%; background: #000; color: var(--text); 
 .cc-stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
 .cc-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; min-width: 0; }
 
-/* Round Apple liquid glass surface: frosted lens, specular rim, pointer-following sheen. */
-.cc-glass { position: relative; width: 100%; border-radius: 32px; padding: 28px 30px; display: flex; flex-direction: column; gap: 18px; background: linear-gradient(155deg, rgba(255,255,255,.17), rgba(255,255,255,.05) 52%, rgba(255,255,255,.10)); border: 1px solid rgba(255,255,255,.28); box-shadow: 0 30px 80px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 30px rgba(255,255,255,.05); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); overflow: hidden; }
-.cc-glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.22), transparent 62%); opacity: .9; }
+/* Round Apple liquid glass surface: static frosted lens and specular rim; no hover or pointer effects. */
+.cc-glass { position: relative; width: 100%; border-radius: 32px; padding: 28px 30px; display: flex; flex-direction: column; gap: 18px; background: linear-gradient(155deg, rgba(255,255,255,.17), rgba(255,255,255,.05) 52%, rgba(255,255,255,.10)); border: 1px solid rgba(255,255,255,.28); box-shadow: 0 16px 44px rgba(0,0,0,.24), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 30px rgba(255,255,255,.05); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); overflow: hidden; }
 .cc-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 1px solid rgba(255,255,255,.12); mask-image: linear-gradient(180deg, #000, transparent 55%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%); }
 .cc-glass > * { position: relative; z-index: 1; margin: 0; }
 .cc-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
@@ -125,15 +124,15 @@ html, body { margin: 0; min-height: 100%; background: #000; color: var(--text); 
 /* Round liquid-glass segmented pill (inspired by Lightswind Segmented Control look only). */
 .cc-segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.08); box-shadow: inset 0 1px 3px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.18); }
 .cc-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 10px 14px; border: 1px solid transparent; border-radius: 999px; cursor: pointer; color: var(--muted); background: transparent; text-align: center; transition: background .18s, color .18s, box-shadow .18s; }
-.cc-seg:hover { color: var(--text); background: rgba(255,255,255,.08); }
-.cc-seg.active { color: #fff; border-color: rgba(255,255,255,.30); background: linear-gradient(155deg, rgba(255,255,255,.28), rgba(255,255,255,.10)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.22), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+.cc-seg:hover { color: var(--text); }
+.cc-seg.active { color: #fff; border-color: rgba(255,255,255,.30); background: linear-gradient(155deg, rgba(255,255,255,.28), rgba(255,255,255,.10)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
 .cc-seg-title { font-size: 14px; font-weight: 680; line-height: 1.2; }
 .cc-seg-desc { font-size: 11px; line-height: 1.35; color: var(--muted); }
 
 .cc-divider { height: 1px; width: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); }
 .cc-providers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.cc-provider { display: flex; flex-direction: column; align-items: center; gap: 11px; cursor: pointer; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; padding: 18px 10px; color: var(--text); background: rgba(255,255,255,.08); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.24); transition: transform .18s, border-color .18s, background .18s, box-shadow .18s; }
-.cc-provider:hover { transform: translateY(-2px); background: rgba(255,255,255,.15); border-color: var(--provider-color, var(--accent)); }
+.cc-provider { display: flex; flex-direction: column; align-items: center; gap: 11px; cursor: pointer; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; padding: 18px 10px; color: var(--text); background: rgba(255,255,255,.08); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.24); transition: border-color .18s; }
+.cc-provider:hover { border-color: var(--provider-color, var(--accent)); }
 .cc-provider.active { border-color: var(--provider-color, var(--accent)); background: rgba(255,255,255,.16); box-shadow: 0 0 24px color-mix(in srgb, var(--provider-color, var(--accent)) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.4); }
 .cc-provider-disc { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 18px rgba(0,0,0,.18); }
 .cc-provider-disc img { width: 30px; height: 30px; object-fit: contain; }
@@ -145,16 +144,16 @@ html, body { margin: 0; min-height: 100%; background: #000; color: var(--text); 
 .cc-hero-copy { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 
 .cc-options { display: grid; gap: 12px; }
-.cc-option { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; width: 100%; text-align: left; cursor: pointer; border-radius: 22px; padding: 17px 20px; color: var(--text); background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.20); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); transition: background .18s, border-color .18s, transform .18s; }
-.cc-option:hover { background: rgba(255,255,255,.17); border-color: var(--accent); transform: translateY(-1px); }
+.cc-option { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; width: 100%; text-align: left; cursor: pointer; border-radius: 22px; padding: 17px 20px; color: var(--text); background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.20); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); transition: border-color .18s; }
+.cc-option:hover { border-color: var(--accent); }
 .cc-option-title { font-size: 15px; font-weight: 680; line-height: 1.3; }
 .cc-option-desc { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
 
 .cc-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
-.cc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; cursor: pointer; font: 640 14px/1.2 inherit; border-radius: 999px; padding: 12px 22px; border: 1px solid rgba(255,255,255,.26); color: #fff; white-space: nowrap; box-shadow: inset 0 1px 0 rgba(255,255,255,.30); transition: transform .15s, filter .15s, box-shadow .15s; }
-.cc-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
-.cc-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
-.cc-btn.primary { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #ffffff)); box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 1px 0 rgba(255,255,255,.45); border-color: transparent; }
+.cc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; cursor: pointer; font: 640 14px/1.2 inherit; border-radius: 999px; padding: 12px 22px; border: 1px solid rgba(255,255,255,.26); color: #fff; white-space: nowrap; box-shadow: inset 0 1px 0 rgba(255,255,255,.30); transition: filter .15s; }
+.cc-btn:hover { filter: brightness(1.05); }
+.cc-btn:disabled { opacity: .55; cursor: not-allowed; }
+.cc-btn.primary { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #ffffff)); box-shadow: 0 8px 18px color-mix(in srgb, var(--accent) 28%, transparent), inset 0 1px 0 rgba(255,255,255,.45); border-color: transparent; }
 .cc-btn.secondary { background: rgba(255,255,255,.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
 .cc-btn.small { min-height: 38px; padding: 9px 16px; font-size: 12.5px; }
 .cc-btn.centered { align-self: center; }
@@ -242,16 +241,6 @@ export const SETUP_PAGE_JS = `
   }
 
   function moduleBox() { return el('section', 'cc-glass'); }
-
-  function bindSpecular(box) {
-    box.addEventListener('pointermove', function (ev) {
-      var r = box.getBoundingClientRect();
-      var x = Math.round(((ev.clientX - r.left) / (r.width || 1)) * 100);
-      var y = Math.round(((ev.clientY - r.top) / (r.height || 1)) * 100);
-      box.style.setProperty('--mx', Math.max(0, Math.min(100, x)) + '%');
-      box.style.setProperty('--my', Math.max(0, Math.min(100, y)) + '%');
-    });
-  }
 
   function providerLogo(editor) {
     var img = el('img');
@@ -376,7 +365,6 @@ export const SETUP_PAGE_JS = `
 
   function renderModeToggles() {
     var box = moduleBox();
-    bindSpecular(box);
     var heading = el('div', 'cc-hero-copy');
     heading.appendChild(el('h1', 'cc-title', 'Connect UI HUB MCP'));
     heading.appendChild(el('p', 'cc-sub', 'Choose how you want to set up your MCP connection.'));
@@ -406,7 +394,6 @@ export const SETUP_PAGE_JS = `
 
   function renderProviderGrid(redirectOnSelect) {
     var box = moduleBox();
-    bindSpecular(box);
     box.appendChild(el('div', 'cc-label', redirectOnSelect ? 'Layer 2 · Choose your AI (opens its own page)' : 'Layer 2 · Choose your AI'));
     var grid = el('div', 'cc-providers');
     state.editors.forEach(function (ed) {
@@ -430,7 +417,6 @@ export const SETUP_PAGE_JS = `
 
   function renderAutomatic(editor) {
     var box = moduleBox();
-    bindSpecular(box);
     box.appendChild(stepPill(3, 'Connect ' + editor.label));
     if (state.connected) {
       box.appendChild(el('h2', 'cc-title', 'Connected to UI HUB'));
@@ -449,7 +435,6 @@ export const SETUP_PAGE_JS = `
 
   function renderProviderPage(editor) {
     var box = moduleBox();
-    bindSpecular(box);
     var hero = el('div', 'cc-hero');
     var art = el('div', 'cc-hero-logo');
     art.appendChild(providerLogo(editor));

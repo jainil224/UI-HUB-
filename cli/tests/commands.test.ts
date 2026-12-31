@@ -360,9 +360,15 @@ test('mcp init direct-connect opens connect=1 URL and writes real editor config 
     const fakeClient = { listTools: async () => ({ tools: [{ name: 'search_components' }] }) } as unknown as McpClient;
     let seenConnect = false;
     let seenPasteOnly = false;
+    let seenOpts: any = null;
     const ctx = {
       ...ctxFor(undefined, false, fakeClient),
+      promptDeps: {
+        askLine: async () => { throw new Error('one-click init must not ask a terminal prompt'); },
+        readPaste: async () => { throw new Error('one-click init must not ask for a paste'); },
+      },
       deviceFlowImpl: async (opts: any) => {
+        seenOpts = opts;
         seenConnect = opts.connectMode === true;
         seenPasteOnly = opts.pasteOnly === true;
         return {
@@ -386,6 +392,8 @@ test('mcp init direct-connect opens connect=1 URL and writes real editor config 
     const cap = await capture(() => mcp.run(ctx, { pos: ['init'], flags: {} }));
     assert.equal(seenConnect, true);
     assert.equal(seenPasteOnly, false);
+    assert.equal('mode' in seenOpts, false, 'one-click init never sends mode to /device');
+    assert.equal('editor' in seenOpts, false, 'one-click init never sends editor to /device');
     const cfgPath = join(process.env.UI_HUB_HOME!, '.cursor', 'mcp.json');
     assert.equal(existsSync(cfgPath), true);
     const cfg = JSON.parse(readFileSync(cfgPath, 'utf8'));

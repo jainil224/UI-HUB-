@@ -121,6 +121,16 @@ test('device flow polls through authorization_pending and exchanges once with PK
   assert.equal(process.listenerCount('SIGINT'), sigBefore, 'SIGINT listener cleaned up');
 });
 
+test('connectMode opens the one-button connect=1 URL without mode or editor params', async () => {
+  const h = harness([() => jsonRes(200, TOKEN_OK)], { mode: 'automatic', editor: 'claude' });
+  h.opts.connectMode = true;
+  await runBrowserDeviceFlow(h.opts);
+  assert.equal(h.opened.length, 1);
+  assert.equal(h.opened[0], 'https://www.uihub.codes/cli/auth?user_code=ABCD-EFGH&connect=1');
+  assert.equal(h.opened[0].includes('mode='), false);
+  assert.equal(h.opened[0].includes('editor='), false);
+});
+
 test('--paste skips browser auto-open and still prints URL and code', async () => {
   const h = harness([() => jsonRes(200, TOKEN_OK)]);
   h.opts.pasteOnly = true;

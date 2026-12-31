@@ -1077,12 +1077,16 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(js.text).toContain("'/favicon.svg'");
     expect(js.text).toContain('PROVIDER_PALETTES');
     expect(js.text).toContain('cc-segmented');
-    expect(js.text).toContain('bindSpecular');
+    expect(js.text).not.toContain('bindSpecular');
+    expect(js.text).not.toContain('pointermove');
     expect(js.text).not.toContain('Glass & Light');
     expect(js.text).not.toContain('renderMiniToggles');
     expect(js.text).not.toContain('renderSliders');
     expect(css.text).toContain('.cc-segmented');
-    expect(css.text).toContain('.cc-glass::before');
+    expect(css.text).toContain('.cc-glass::after');
+    expect(css.text).not.toContain('--mx');
+    expect(css.text).not.toContain('radial-gradient(320px');
+    expect(css.text).not.toContain(':hover { transform');
     expect(css.text).not.toContain('.cc-slider-track');
     expect(css.text).not.toContain('.cc-mini-toggle');
 
