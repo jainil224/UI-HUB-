@@ -3,24 +3,34 @@ import { CliError, EXIT } from '../errors.js';
 import type { EditorTargetId } from './mcpSetup.js';
 
 export type McpSetupMode = 'automatic' | 'manual';
+export type WebsiteAgentId = 'antigravity' | 'claude' | 'cursor' | 'codex' | 'lovable' | 'advance';
 
 export interface EditorChoice {
-  id: EditorTargetId;
+  id: WebsiteAgentId;
   label: string;
   displayName: string;
   configHint: string;
   restartHint: string;
+  /** Internal local-config target used after the website issues the MCP key. */
+  target: EditorTargetId;
 }
 
+/** Exact "Works in" AI agents shown on the UI HUB website (frontend/src/data/mcpAgents.ts). */
 export const EDITOR_CHOICES: readonly EditorChoice[] = [
-  { id: 'cursor', label: 'Cursor', displayName: 'Cursor', configHint: '.cursor/mcp.json', restartHint: 'Cursor' },
-  { id: 'windsurf', label: 'Windsurf', displayName: 'Windsurf', configHint: '.windsurf/mcp.json', restartHint: 'Windsurf' },
-  { id: 'antigravity', label: 'Antigravity', displayName: 'Antigravity', configHint: '.antigravity/mcp.json', restartHint: 'Antigravity' },
-  { id: 'claude-desktop', label: 'Claude Desktop', displayName: 'Claude Desktop', configHint: 'claude_desktop_config.json', restartHint: 'Claude Desktop' },
-  { id: 'claude-code', label: 'Claude Code', displayName: 'Claude Code', configHint: 'claude mcp add', restartHint: 'Claude Code' },
-  { id: 'codex', label: 'OpenAI Codex', displayName: 'OpenAI Codex', configHint: 'config.toml', restartHint: 'OpenAI Codex' },
-  { id: 'other', label: 'Other MCP client', displayName: 'Generic MCP client', configHint: '.cursor/mcp.json', restartHint: 'your MCP client' },
+  { id: 'antigravity', label: 'Antigravity', displayName: 'Antigravity', configHint: '.antigravity/mcp.json', restartHint: 'Antigravity', target: 'antigravity' },
+  { id: 'claude', label: 'Claude', displayName: 'Claude', configHint: 'claude_desktop_config.json', restartHint: 'Claude Desktop', target: 'claude-desktop' },
+  { id: 'cursor', label: 'Cursor', displayName: 'Cursor', configHint: '.cursor/mcp.json', restartHint: 'Cursor', target: 'cursor' },
+  { id: 'codex', label: 'Codex', displayName: 'Codex', configHint: '~/.codex/config.toml', restartHint: 'OpenAI Codex', target: 'codex' },
+  { id: 'lovable', label: 'Lovable', displayName: 'Lovable', configHint: 'Settings \u2192 Integrations \u2192 MCP', restartHint: 'Lovable', target: 'other' },
+  { id: 'advance', label: 'Advance', displayName: 'Advance', configHint: '.cursor/mcp.json', restartHint: 'Advance', target: 'other' },
 ];
+
+const LEGACY_ALIASES: Record<string, WebsiteAgentId> = {
+  'claude-desktop': 'claude',
+  'claude-code': 'claude',
+  windsurf: 'cursor',
+  other: 'advance',
+};
 
 export interface McpPromptDeps {
   log?: (line: string) => void;
@@ -77,7 +87,8 @@ function parseChoice(raw: string, max: number, allowYesNo = false): number {
 export function editorById(id?: string): EditorChoice | undefined {
   if (!id) return undefined;
   const clean = id.trim().toLowerCase().replace(/[^a-z0-9-]/g, '');
-  return EDITOR_CHOICES.find((e) => e.id === clean);
+  const canonical = (EDITOR_CHOICES.find((e) => e.id === clean)?.id ?? LEGACY_ALIASES[clean]) as WebsiteAgentId | undefined;
+  return canonical ? EDITOR_CHOICES.find((e) => e.id === canonical) : undefined;
 }
 
 export async function promptSetupMode(deps: McpPromptDeps = {}): Promise<McpSetupMode> {
@@ -86,7 +97,7 @@ export async function promptSetupMode(deps: McpPromptDeps = {}): Promise<McpSetu
   log('\u2699\uFE0F  UI HUB MCP Server setup');
   log('');
   log('    1) Automatic  - select your AI editor, confirm once, connect in one click');
-  log('    2) Manual     - select your AI editor, generate MCP on the website, paste it here');
+  log('    2) Manual     - select your AI editor, create MCP on the website, paste it here');
   log('');
   const choice = parseChoice(await ask('Select [1/2]: '), 2);
   return choice === 2 ? 'manual' : 'automatic';
@@ -117,11 +128,6 @@ export async function promptManualPaste(deps: McpPromptDeps = {}): Promise<strin
   const log = deps.log ?? defaultLog;
   const readPaste = deps.readPaste ?? defaultReadPaste;
   log('');
-  log('Paste the generated MCP config or command from https://www.uihub.codes/mcp/setup and press Enter:');
-  log('> ');
-  const pasted = await readPaste();
-  if (!pasted) {
-    throw new CliError('CANCELLED', 'Nothing was pasted. No editor config was changed.', EXIT.CANCELLED);
-  }
-  return pasted;
+  log('Paste the MCP command you copied from https://www.uihub.codes/api/cli/auth/setup and press Enter:');
+  return await readPaste();
 }

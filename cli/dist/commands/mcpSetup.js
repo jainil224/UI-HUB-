@@ -49,6 +49,24 @@ export function editorTargetName(editor) {
         case 'other': return 'Generic MCP client (mcp.json)';
     }
 }
+const WEBSITE_AGENT_TARGETS = {
+    antigravity: 'antigravity',
+    claude: 'claude-desktop',
+    cursor: 'cursor',
+    codex: 'codex',
+    lovable: 'other',
+    advance: 'other',
+    'claude-desktop': 'claude-desktop',
+    'claude-code': 'claude-code',
+    windsurf: 'windsurf',
+    other: 'other',
+};
+/** Maps a website agent ID (or legacy target ID) to the local config writer target. */
+export function toEditorTargetId(id) {
+    if (!id)
+        return undefined;
+    return WEBSITE_AGENT_TARGETS[id.trim().toLowerCase()];
+}
 function defaultCommandAvailable(command) {
     const res = spawnSync(command, ['--version'], {
         stdio: 'ignore',

@@ -297,7 +297,7 @@ export async function startBrowserManualRequest(options) {
         platform: options.platform ?? process.platform,
         deviceName: publicOsHostname(options.hostname ?? osHostname()),
     }, { fetchImpl: options.fetchImpl });
-    const fallbackVerifyUri = `${new URL(authBase).origin}/mcp/setup`;
+    const fallbackVerifyUri = `${new URL(authBase).origin}/api/cli/auth/setup`;
     const verificationUri = isSecureOrLocalUrl(device.verification_uri)
         ? device.verification_uri.replace(/\/+$/, '')
         : fallbackVerifyUri;
@@ -309,7 +309,7 @@ export async function startBrowserManualRequest(options) {
         urlParams.set('editor', options.editor);
     const completeUrl = `${baseCompleteUrl}${baseCompleteUrl.includes('?') ? '&' : '?'}${urlParams.toString()}`;
     errLog('⚙️  Setting up UI HUB MCP Server configuration...');
-    errLog(`   Opening https://www.uihub.codes/mcp/setup (code ${device.user_code})...`);
+    errLog(`   Opening the UI HUB MCP setup page (code ${device.user_code})...`);
     const pasteOnly = options.pasteOnly === true;
     let openedBrowser = false;
     if (!pasteOnly) {

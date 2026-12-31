@@ -117,6 +117,25 @@ export function editorTargetName(editor: EditorTargetId): string {
   }
 }
 
+const WEBSITE_AGENT_TARGETS: Record<string, EditorTargetId> = {
+  antigravity: 'antigravity',
+  claude: 'claude-desktop',
+  cursor: 'cursor',
+  codex: 'codex',
+  lovable: 'other',
+  advance: 'other',
+  'claude-desktop': 'claude-desktop',
+  'claude-code': 'claude-code',
+  windsurf: 'windsurf',
+  other: 'other',
+};
+
+/** Maps a website agent ID (or legacy target ID) to the local config writer target. */
+export function toEditorTargetId(id?: string): EditorTargetId | undefined {
+  if (!id) return undefined;
+  return WEBSITE_AGENT_TARGETS[id.trim().toLowerCase()];
+}
+
 function defaultCommandAvailable(command: string): boolean {
   const res = spawnSync(command, ['--version'], {
     stdio: 'ignore',

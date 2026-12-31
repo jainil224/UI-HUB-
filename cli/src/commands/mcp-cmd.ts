@@ -8,7 +8,7 @@ import { McpClient } from '../mcp.js';
 import { cliVersion } from '../version.js';
 import { runBrowserDeviceFlow, startBrowserManualRequest } from '../auth/deviceFlow.js';
 import { saveCredential } from '../auth/storage.js';
-import { setupEditorMcpConfigs, parseManualMcpPayload, editorTargetName, type EditorTargetId } from './mcpSetup.js';
+import { setupEditorMcpConfigs, parseManualMcpPayload, editorTargetName, toEditorTargetId, type EditorTargetId } from './mcpSetup.js';
 import {
   editorById,
   promptAutomaticConfirmation,
@@ -22,7 +22,7 @@ import {
 
 export const MCP_ENDPOINT = 'https://www.uihub.codes/api/mcp';
 const DASHBOARD_URL = 'https://www.uihub.codes/dashboard/mcp';
-const SETUP_URL = 'https://www.uihub.codes/mcp/setup';
+const SETUP_URL = 'https://www.uihub.codes/api/cli/auth/setup';
 const KEY_PLACEHOLDER = 'YOUR_UI_HUB_API_KEY';
 
 function isLiveKey(key?: string): boolean {
@@ -155,7 +155,8 @@ interface Selection {
 async function resolveSelection(ctx: Ctx, flags: Record<string, string | boolean>): Promise<Selection> {
   const explicitMode: McpSetupMode | undefined =
     boolFlag(flags, 'auto') ? 'automatic'
-      : boolFlag(flags, 'manual') || boolFlag(flags, 'paste') || boolFlag(flags, 'no-browser') ? 'manual'
+      : boolFlag(flags, 'manual') ? 'manual'
+      : boolFlag(flags, 'paste') || boolFlag(flags, 'no-browser') ? 'manual'
         : undefined;
   const flagEditor = editorById(strFlag(flags, 'editor'));
   const yes = boolFlag(flags, 'yes');
@@ -185,12 +186,12 @@ export const mcp: Command = {
     const dryRun = boolFlag(flags, 'dry-run');
     const all = boolFlag(flags, 'all');
     const verbose = boolFlag(flags, 'verbose');
-    const pasteOnly = boolFlag(flags, 'paste') || boolFlag(flags, 'manual') || boolFlag(flags, 'no-browser');
+    const pasteOnly = boolFlag(flags, 'paste') || boolFlag(flags, 'no-browser');
     const explicitKey = strFlag(flags, 'key') ?? strFlag(flags, 'api-key');
 
     if (sub === 'apply') {
       const payload = parseManualMcpPayload(args.pos[1] ?? '');
-      const selectedEditor = editorById(strFlag(flags, 'editor'))?.id ?? payload.editor;
+      const selectedEditor = toEditorTargetId(editorById(strFlag(flags, 'editor'))?.id ?? payload.editor);
       const toolCount = await verifyTools(payload.endpoint, payload.token);
       if (toolCount === null) {
         throw new Error('Could not verify the pasted UI HUB credential. Generate a fresh MCP setup at ' + SETUP_URL + '.');
@@ -236,47 +237,50 @@ export const mcp: Command = {
     if (!selection.confirmed) {
       throw new Error('Setup cancelled. No editor configuration was changed.');
     }
-    const editor: EditorTargetId | undefined = selection.editor?.id;
+    const editor: EditorTargetId | undefined = toEditorTargetId(selection.editor?.id);
     let token: string = explicitKey?.trim() || ctx.apiKey || '';
     let connectedEndpoint = endpoint;
     let flowResult: Awaited<ReturnType<typeof runBrowserDeviceFlow>> | null = null;
     let manualRequest: Awaited<ReturnType<typeof startBrowserManualRequest>> | null = null;
     let manualPayload: ReturnType<typeof parseManualMcpPayload> | null = null;
 
-    if (!token || (!isLiveKey(token) && !token.startsWith('uh_cli_'))) {
-      const flowOptions = {
-        endpoint,
-        authBase: ctx.authBase ?? strFlag(flags, 'auth-url'),
-        cliVersion: cliVersion(),
-        pasteOnly,
-        connectMode: selection.mode === 'automatic',
-        editor,
-        mode: selection.mode,
-        signal: ctx.signal,
-      };
-      if (selection.mode === 'manual') {
-        manualRequest = await startBrowserManualRequest(flowOptions);
-        const pasted = await promptManualPaste(ctx.promptDeps ?? {});
-        manualPayload = parseManualMcpPayload(pasted);
-        if (manualPayload.userCode && manualPayload.userCode !== manualRequest.userCode) {
-          throw new Error('That MCP setup was generated for a different terminal code. Generate a fresh one in the browser and paste it here.');
-        }
-        if (manualPayload.editor && manualPayload.editor !== editor) {
-          throw new Error(`That MCP setup is for ${editorTargetName(manualPayload.editor)}, but you selected ${selection.editor?.displayName ?? editor}.`);
-        }
-        token = manualPayload.token;
-        connectedEndpoint = manualPayload.endpoint;
-      } else {
-        flowResult = ctx.deviceFlowImpl
-          ? await ctx.deviceFlowImpl(flowOptions)
-          : await runBrowserDeviceFlow(flowOptions);
-        token = flowResult.token;
-        connectedEndpoint = flowResult.mcpEndpoint || endpoint;
+    const flowOptions = {
+      endpoint,
+      authBase: ctx.authBase ?? strFlag(flags, 'auth-url'),
+      cliVersion: cliVersion(),
+      pasteOnly,
+      connectMode: selection.mode === 'automatic',
+      editor: selection.editor?.id,
+      mode: selection.mode,
+      signal: ctx.signal,
+    };
+
+    if (selection.mode === 'manual') {
+      // Manual mode always hands off to the website's AI-specific setup page,
+      // even when a browser session is already stored locally.
+      manualRequest = await startBrowserManualRequest(flowOptions);
+      const pasted = await promptManualPaste(ctx.promptDeps ?? {});
+      manualPayload = parseManualMcpPayload(pasted);
+      if (manualPayload.userCode && manualPayload.userCode !== manualRequest.userCode) {
+        throw new Error('That MCP setup was generated for a different terminal code. Generate a fresh one in the browser and paste it here.');
       }
+      const payloadTarget = toEditorTargetId(manualPayload.editor);
+      if (payloadTarget && editor && payloadTarget !== editor) {
+        throw new Error(`That MCP setup is for ${editorTargetName(payloadTarget)}, but you selected ${selection.editor?.displayName ?? editorTargetName(editor)}.`);
+      }
+      token = manualPayload.token;
+      connectedEndpoint = manualPayload.endpoint;
+    } else if (!token || (!isLiveKey(token) && !token.startsWith('uh_cli_'))) {
+      flowResult = ctx.deviceFlowImpl
+        ? await ctx.deviceFlowImpl(flowOptions)
+        : await runBrowserDeviceFlow(flowOptions);
+      token = flowResult.token;
+      connectedEndpoint = flowResult.mcpEndpoint || endpoint;
     }
 
+    const targetEditor = toEditorTargetId(manualPayload?.editor) ?? editor;
     const toolCount = await verifyTools(connectedEndpoint, token);
-    const setup = setupEditorMcpConfigs({ endpoint: connectedEndpoint, token, editor, all, dryRun });
+    const setup = setupEditorMcpConfigs({ endpoint: connectedEndpoint, token, editor: targetEditor, all, dryRun });
     const authType = token.startsWith('uh_cli_') ? 'cli_session' : 'api_key';
 
     if (ctx.json) {
@@ -286,7 +290,7 @@ export const mcp: Command = {
         verified: toolCount !== null,
         toolCount,
         mode: selection.mode,
-        editor: editor ?? null,
+        editor: selection.editor?.id ?? null,
         authType,
         credentialLabel: authType === 'cli_session' ? 'browser session' : redact(token),
         endpoint: connectedEndpoint,
