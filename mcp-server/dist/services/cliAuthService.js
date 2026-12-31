@@ -53,6 +53,15 @@ export function getVerificationUri() {
     }
     return fallback;
 }
+export function getSetupUri() {
+    const base = getVerificationUri();
+    try {
+        return new URL(base).origin + '/api/cli/auth/setup';
+    }
+    catch {
+        return 'https://www.uihub.codes/api/cli/auth/setup';
+    }
+}
 export function getDefaultMcpEndpoint() {
     const raw = (process.env.CLI_MCP_ENDPOINT || '').trim();
     if (raw) {
@@ -206,7 +215,9 @@ export async function createDeviceAuthorization(input) {
                 device_code: deviceCode,
                 user_code: userCode,
                 verification_uri: verificationUri,
-                verification_uri_complete: `${verificationUri}?user_code=${userCode}`,
+                verification_uri_complete: input.mode
+                    ? `${getSetupUri()}?${new URLSearchParams({ user_code: userCode, mode: input.mode, ...(input.editor ? { editor: input.editor } : {}) }).toString()}`
+                    : `${verificationUri}?user_code=${userCode}`,
                 expires_in: ttl,
                 interval,
                 request_id: requestId,

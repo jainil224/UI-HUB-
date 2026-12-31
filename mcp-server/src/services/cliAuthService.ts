@@ -105,6 +105,14 @@ export function getVerificationUri(): string {
   return fallback;
 }
 
+export function getSetupUri(): string {
+  const base = getVerificationUri();
+  try {
+    return new URL(base).origin + '/api/cli/auth/setup';
+  } catch {
+    return 'https://www.uihub.codes/api/cli/auth/setup';
+  }
+}
 export function getDefaultMcpEndpoint(): string {
   const raw = (process.env.CLI_MCP_ENDPOINT || '').trim();
   if (raw) {
@@ -208,6 +216,8 @@ export interface CreateDeviceInput {
   os?: string;
   platform?: string;
   deviceName?: string;
+  mode?: 'automatic' | 'manual';
+  editor?: string;
 }
 
 export async function createDeviceAuthorization(input: CreateDeviceInput): Promise<Record<string, any>> {
@@ -272,7 +282,9 @@ export async function createDeviceAuthorization(input: CreateDeviceInput): Promi
         device_code: deviceCode,
         user_code: userCode,
         verification_uri: verificationUri,
-        verification_uri_complete: `${verificationUri}?user_code=${userCode}`,
+        verification_uri_complete: input.mode
+          ? `${getSetupUri()}?${new URLSearchParams({ user_code: userCode, mode: input.mode, ...(input.editor ? { editor: input.editor } : {}) }).toString()}`
+          : `${verificationUri}?user_code=${userCode}`,
         expires_in: ttl,
         interval,
         request_id: requestId,

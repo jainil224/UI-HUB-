@@ -7,6 +7,7 @@ import config from '../config/env.js';
 import { DEFAULT_ALLOWED_ORIGINS, parseOriginList } from '../config/corsPolicy.js';
 import { StrictAuthError, assertAccountActive, verifyStrictIdToken, type StrictFirebaseIdentity } from '../services/strictFirebaseAuth.js';
 import { getVerificationUri } from '../services/cliAuthService.js';
+import { MANUAL_EDITORS } from '../services/manualMcpConfig.js';
 
 export const CSRF_COOKIE_NAME = 'uihub_cli_csrf';
 export const CSRF_HEADER_NAME = 'x-csrf-token';
@@ -175,6 +176,8 @@ export const deviceBodySchema = z.object({
   os: z.string().max(32).optional(),
   platform: z.string().max(32).optional(),
   device_name: z.string().max(100).optional(),
+  mode: z.enum(['automatic', 'manual']).optional(),
+  editor: z.enum(MANUAL_EDITORS).optional(),
 }).strict();
 
 export const lookupBodySchema = z.object({
@@ -188,6 +191,11 @@ export const approveBodySchema = z.object({
   scopes: z.array(scopeEnum).min(1).max(4).optional(),
 }).strict();
 
+export const manualConfigBodySchema = z.object({
+  user_code: z.string().min(4).max(32),
+  editor: z.enum(MANUAL_EDITORS),
+  scopes: z.array(scopeEnum).min(1).max(4).optional(),
+}).strict();
 export const denyBodySchema = z.object({
   user_code: z.string().min(4).max(32),
 }).strict();

@@ -1,17 +1,20 @@
 import { Router } from 'express';
 import express from 'express';
-import { noStore, requireHttpsOutsideLocal, rejectDisallowedBrowserOrigin, issueCsrf, requireBrowserPost, requireStrictFirebase, validateBody, limiters, approveBodySchema, cancelBodySchema, denyBodySchema, deviceBodySchema, lookupBodySchema, tokenBodySchema, revokeBodySchema, } from '../middleware/cliAuthMiddleware.js';
-import { approveDeviceRequest, cancelDeviceRequest, createDeviceAuthorization, denyDeviceRequest, getVerificationUri, lookupUserCode, pollOrExchangeToken, CliAuthError, } from '../services/cliAuthService.js';
+import { noStore, requireHttpsOutsideLocal, rejectDisallowedBrowserOrigin, issueCsrf, requireBrowserPost, requireStrictFirebase, validateBody, limiters, approveBodySchema, manualConfigBodySchema, cancelBodySchema, denyBodySchema, deviceBodySchema, lookupBodySchema, tokenBodySchema, revokeBodySchema, } from '../middleware/cliAuthMiddleware.js';
+import { approveDeviceRequest, cancelDeviceRequest, createDeviceAuthorization, denyDeviceRequest, getDefaultMcpEndpoint, getVerificationUri, lookupUserCode, pollOrExchangeToken, CliAuthError, } from '../services/cliAuthService.js';
 import { sessionHasScope } from '../services/cliScopes.js';
 import { recordCliAuthEvent } from '../services/cliAuthEvents.js';
 import { recordAudit } from '../services/auditService.js';
 import { revokeCliSessionByToken } from '../services/cliSessionService.js';
 import { resolveBearerIdentity, publicSessionSummary } from '../services/bearerIdentity.js';
+import { generateManualMcpConfig } from '../services/manualMcpConfig.js';
 import { configService } from '../config/configService.js';
 import { peekDailyUsage } from '../middleware/rateLimiter.js';
 import { redactText } from '../services/redaction.js';
 import { getDb } from '../services/mongo.js';
 import { StrictAuthError } from '../services/strictFirebaseAuth.js';
+import { SETUP_EDITORS, parseSetupQuery, setupEditorById } from '../services/mcpSetupCatalog.js';
+import { SETUP_PAGE_CSP, SETUP_PAGE_CSS, SETUP_PAGE_JS, renderSetupHtml } from '../services/mcpSetupPage.js';
 export const cliAuthRouter = Router();
 cliAuthRouter.use(noStore);
 cliAuthRouter.use(express.json({ limit: '32kb' }));
@@ -71,6 +74,57 @@ cliAuthRouter.get('/health', async (_req, res) => {
         timestamp: Date.now(),
     });
 });
+cliAuthRouter.get('/setup/meta', limiters.lookup, wrap(async (req, res) => {
+    const query = parseSetupQuery(req.query);
+    const status = query.userCode
+        ? await (async () => {
+            const result = await lookupUserCode(query.userCode, `ip:${requestIp(req)}`);
+            if (result.httpStatus === 200)
+                return result.body.status || null;
+            return result.body.error === 'invalid_user_code' ? 'invalid' : null;
+        })()
+        : null;
+    return res.json({
+        user_code: query.userCode,
+        mode: query.mode,
+        editor: query.editor ? setupEditorById(query.editor) : null,
+        status,
+        editors: SETUP_EDITORS,
+        firebase: getSetupFirebaseClientConfig(),
+        mcp_endpoint: getDefaultMcpEndpoint(),
+        dashboard_url: 'https://www.uihub.codes/dashboard/mcp',
+    });
+}));
+function getSetupFirebaseClientConfig() {
+    const projectId = (process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || 'ui-hub-3fe3d').trim();
+    const apiKey = (process.env.VITE_FIREBASE_API_KEY || 'AIzaSyAJwLhXcLxHt1covFjWQJ5vKJYFngMDp6A').trim();
+    const authDomain = (process.env.VITE_FIREBASE_AUTH_DOMAIN || 'ui-hub-3fe3d.firebaseapp.com').trim();
+    if (!apiKey || !authDomain || !projectId)
+        return null;
+    return { apiKey, authDomain, projectId };
+}
+function sendSetupAsset(res, contentType, body) {
+    res.setHeader('Content-Type', contentType);
+    res.setHeader('Content-Security-Policy', SETUP_PAGE_CSP);
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.status(200).send(body);
+}
+cliAuthRouter.get('/setup.js', (_req, res) => sendSetupAsset(res, 'application/javascript; charset=utf-8', SETUP_PAGE_JS));
+cliAuthRouter.get('/setup.css', (_req, res) => sendSetupAsset(res, 'text/css; charset=utf-8', SETUP_PAGE_CSS));
+cliAuthRouter.get('/setup', (req, res) => {
+    const query = parseSetupQuery(req.query);
+    res.setHeader('Content-Security-Policy', SETUP_PAGE_CSP);
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Referrer-Policy', 'no-referrer');
+    res.type('html').status(200).send(renderSetupHtml({
+        userCode: query.userCode,
+        mode: query.mode,
+        editor: query.editor,
+        firebase: getSetupFirebaseClientConfig(),
+    }));
+});
 cliAuthRouter.get('/csrf', limiters.csrf, issueCsrf);
 cliAuthRouter.post('/device', limiters.device, rejectDisallowedBrowserOrigin, validateBody(deviceBodySchema), wrap(async (req, res) => {
     const body = req.body;
@@ -82,6 +136,8 @@ cliAuthRouter.post('/device', limiters.device, rejectDisallowedBrowserOrigin, va
         os: body.os,
         platform: body.platform,
         deviceName: body.device_name,
+        mode: body.mode,
+        editor: body.editor,
     });
     return res.status(201).json(result);
 }));
@@ -95,6 +151,15 @@ cliAuthRouter.post('/approve', limiters.decision, requireBrowserPost, requireStr
         scopes: req.body.scopes,
         identity: req.cliIdentity,
         ipKey: requestIp(req),
+    });
+    return sendServiceResult(res, result);
+}));
+cliAuthRouter.post('/manual-config', limiters.decision, requireBrowserPost, requireStrictFirebase, limiters.decisionUser, validateBody(manualConfigBodySchema), wrap(async (req, res) => {
+    const result = await generateManualMcpConfig({
+        userCode: req.body.user_code,
+        editor: req.body.editor,
+        scopes: req.body.scopes,
+        identity: req.cliIdentity,
     });
     return sendServiceResult(res, result);
 }));

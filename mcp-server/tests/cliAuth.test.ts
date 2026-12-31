@@ -161,18 +161,19 @@ function pkce() {
   return { verifier, challenge };
 }
 
-async function startDevice(ip: string = nextIp()) {
+async function startDevice(ip: string = nextIp(), extra: Record<string, unknown> = {}) {
   const { verifier, challenge } = pkce();
   const res = await request(app)
     .post('/api/cli/auth/device')
     .set(secHeaders(ip))
-    .send({ code_challenge: challenge, code_challenge_method: 'S256', client_name: 'UI HUB CLI', cli_version: '0.1.1', os: 'win32', platform: 'win32', device_name: 'Test Machine' });
+    .send({ code_challenge: challenge, code_challenge_method: 'S256', client_name: 'UI HUB CLI', cli_version: '0.1.1', os: 'win32', platform: 'win32', device_name: 'Test Machine', ...extra });
   expect(res.status).toBe(201);
   return {
     deviceCode: res.body.device_code as string,
     userCode: res.body.user_code as string,
     requestId: res.body.request_id as string,
     verificationUri: res.body.verification_uri as string,
+    verificationUriComplete: res.body.verification_uri_complete as string,
     interval: res.body.interval as number,
     verifier,
     challenge,
@@ -792,6 +793,319 @@ describe('CLI session management - owner dashboard and admin security', () => {
     expect(s1.sessionId).toBeTruthy();
   });
 });
+describe('Manual MCP config endpoint', () => {
+  it('generates editor-native config + one-line apply command, creates one revocable session, and blocks replay', async () => {
+    const dev = await startDevice();
+    const bs = await getBrowserCsrf();
+    const res = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: 'cursor' }, 'fb-user-1');
+    expect(res.status).toBe(200);
+    expect(res.headers['cache-control']).toContain('no-store');
+    expect(res.headers['x-robots-tag']).toBe('noindex, nofollow');
+    expect(res.headers['pragma']).toBe('no-cache');
+    expect(res.body).toMatchObject({
+      ok: true,
+      status: 'exchanged',
+      editor: 'cursor',
+      config_format: 'mcp-json',
+      config_hint: '.cursor/mcp.json',
+      restart_hint: 'Cursor',
+      endpoint: 'https://www.uihub.codes/api/mcp',
+      user: { uid: 'user-1', email: 'u1@example.com' },
+    });
+    expect(res.body.session_id).toBeTruthy();
+
+    const authHeader = res.body.config.mcpServers['ui-hub'].headers.Authorization as string;
+    expect(authHeader.startsWith('Bearer uh_cli_')).toBe(true);
+    const token = authHeader.slice(7);
+    expect(res.body.apply_command.startsWith('ui-hub mcp apply ')).toBe(true);
+    const decoded = JSON.parse(Buffer.from(res.body.apply_payload, 'base64url').toString('utf8'));
+    expect(decoded.ui_hub_mcp).toMatchObject({
+      token,
+      endpoint: 'https://www.uihub.codes/api/mcp',
+      editor: 'cursor',
+      user_code: dev.userCode,
+      request_id: dev.requestId,
+      session_id: res.body.session_id,
+    });
+
+    // Generated credential authenticates against MCP and /me
+    const list = await mcpRpc(token, 'tools/list');
+    expect(list.status).toBe(200);
+    expect(list.body.result.tools.length).toBeGreaterThan(0);
+    const me = await request(app).get('/api/cli/auth/me').set(secHeaders()).set('Authorization', `Bearer ${token}`);
+    expect(me.status).toBe(200);
+    expect(me.body.authType).toBe('cli_session');
+    expect(recordAudit).toHaveBeenCalledWith(expect.objectContaining({ action: 'cli_auth.manual_mcp_config', targetId: res.body.session_id }));
+
+    // Hash-only persistence; no raw token, code, or PKCE verifier stored
+    const serialized = JSON.stringify([
+      ...allDocs('cli_auth_requests'),
+      ...allDocs('cli_sessions'),
+      ...allDocs('cli_auth_events'),
+    ]);
+    expect(serialized).not.toContain(token);
+    expect(serialized).not.toContain(dev.deviceCode);
+    expect(serialized).not.toContain(dev.verifier);
+    expect(serialized).not.toContain(dev.userCode);
+
+    // CAS approved -> exchanged blocks both token poll and repeated manual generation
+    const replayToken = await pollToken(dev.deviceCode, dev.verifier, dev.ip);
+    expect(replayToken.status).toBe(400);
+    expect(replayToken.body.error).toBe('invalid_grant');
+    const replayManual = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: 'cursor' }, 'fb-user-1');
+    expect(replayManual.status).toBe(409);
+    expect(replayManual.body.error).toBe('already_exchanged');
+
+    // Session revokes cleanly from dashboard
+    const revoke = await request(app).post('/api/cli/auth/revoke').set(secHeaders()).set('Authorization', `Bearer ${token}`).send({});
+    expect(revoke.status).toBe(200);
+    expect(revoke.body.revoked).toBe(true);
+    const meAfter = await request(app).get('/api/cli/auth/me').set(secHeaders()).set('Authorization', `Bearer ${token}`);
+    expect(meAfter.status).toBe(401);
+  });
+
+  it('returns correct native formats for all seven explicit editors', async () => {
+    const cases = [
+      { editor: 'cursor', format: 'mcp-json', hint: '.cursor/mcp.json' },
+      { editor: 'windsurf', format: 'mcp-json', hint: '.windsurf/mcp.json' },
+      { editor: 'antigravity', format: 'mcp-json', hint: '.antigravity/mcp.json' },
+      { editor: 'claude-desktop', format: 'mcp-json', hint: 'claude_desktop_config.json' },
+      { editor: 'claude-code', format: 'claude-code', hint: 'claude mcp add' },
+      { editor: 'codex', format: 'codex-toml', hint: '~/.codex/config.toml' },
+      { editor: 'other', format: 'mcp-json', hint: '.cursor/mcp.json' },
+    ];
+    for (const c of cases) {
+      const dev = await startDevice();
+      const bs = await getBrowserCsrf();
+      const res = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: c.editor }, 'fb-user-1');
+      expect(res.status).toBe(200);
+      expect(res.body.editor).toBe(c.editor);
+      expect(res.body.config_format).toBe(c.format);
+      expect(res.body.config_hint).toBe(c.hint);
+      if (c.format === 'mcp-json') {
+        const entry = res.body.config.mcpServers['ui-hub'];
+        expect(entry.url).toBe('https://www.uihub.codes/api/mcp');
+        expect(entry.headers.Authorization.startsWith('Bearer uh_cli_')).toBe(true);
+        if (c.editor === 'claude-desktop') expect(entry.type).toBe('http');
+      } else if (c.format === 'claude-code') {
+        expect(res.body.config.startsWith('claude mcp add ui-hub --transport http https://www.uihub.codes/api/mcp --header "Authorization: Bearer uh_cli_')).toBe(true);
+      } else {
+        expect(res.body.config).toContain('[mcp_servers.ui-hub]');
+        expect(res.body.config).toContain('http_headers = { "Authorization" = "Bearer uh_cli_');
+      }
+    }
+  });
+
+  it('enforces browser CSRF, origin, Firebase identity, scope, and editor validation', async () => {
+    const dev = await startDevice();
+    const bs = await getBrowserCsrf();
+
+    const noCsrf = await request(app)
+      .post('/api/cli/auth/manual-config')
+      .set(secHeaders())
+      .set('Origin', 'https://www.uihub.codes')
+      .set('Authorization', 'Bearer fb-user-1')
+      .send({ user_code: dev.userCode, editor: 'cursor' });
+    expect(noCsrf.status).toBe(403);
+    expect(noCsrf.body.error).toBe('csrf_rejected');
+
+    const badOrigin = await request(app)
+      .post('/api/cli/auth/manual-config')
+      .set(secHeaders())
+      .set('Origin', 'https://evil.example')
+      .set('Cookie', bs.cookie)
+      .set('x-csrf-token', bs.csrf)
+      .set('Authorization', 'Bearer fb-user-1')
+      .send({ user_code: dev.userCode, editor: 'cursor' });
+    expect(badOrigin.status).toBe(403);
+    expect(badOrigin.body.error).toBe('origin_rejected');
+
+    const noAuth = await request(app)
+      .post('/api/cli/auth/manual-config')
+      .set(secHeaders())
+      .set('Origin', 'https://www.uihub.codes')
+      .set('Cookie', bs.cookie)
+      .set('x-csrf-token', bs.csrf)
+      .send({ user_code: dev.userCode, editor: 'cursor' });
+    expect(noAuth.status).toBe(401);
+
+    const badEditor = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: 'vim' }, 'fb-user-1');
+    expect(badEditor.status).toBe(400);
+    expect(badEditor.body.error).toBe('invalid_request');
+
+    const badCode = await browserPost('/api/cli/auth/manual-config', bs, { user_code: 'AAAA-BBBB', editor: 'cursor' }, 'fb-user-1');
+    expect(badCode.status).toBe(404);
+    expect(badCode.body.error).toBe('invalid_user_code');
+
+    const badScope = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: 'cursor', scopes: ['admin:all'] }, 'fb-user-1');
+    expect(badScope.status).toBe(400);
+    expect(badScope.body.error).toBe('invalid_request');
+
+    // Request remains pending so legitimate approval still works
+    const ok = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: 'cursor' }, 'fb-user-1');
+    expect(ok.status).toBe(200);
+  });
+
+  it('rejects cross-account, denied, cancelled, and expired setup codes', async () => {
+    const cross = await startDevice();
+    const bs = await getBrowserCsrf();
+    const approve = await browserPost('/api/cli/auth/approve', bs, { user_code: cross.userCode }, 'fb-user-1');
+    expect(approve.status).toBe(200);
+    const otherUser = await browserPost('/api/cli/auth/manual-config', bs, { user_code: cross.userCode, editor: 'cursor' }, 'fb-user-2');
+    expect(otherUser.status).toBe(409);
+    expect(otherUser.body.error).toBe('already_decided');
+
+    const denied = await startDevice();
+    const deny = await browserPost('/api/cli/auth/deny', bs, { user_code: denied.userCode }, 'fb-user-1');
+    expect(deny.status).toBe(200);
+    const afterDeny = await browserPost('/api/cli/auth/manual-config', bs, { user_code: denied.userCode, editor: 'cursor' }, 'fb-user-1');
+    expect(afterDeny.status).toBe(409);
+
+    const cancelled = await startDevice();
+    await request(app).post('/api/cli/auth/cancel').set(secHeaders(cancelled.ip)).send({ device_code: cancelled.deviceCode }).expect(200);
+    const afterCancel = await browserPost('/api/cli/auth/manual-config', bs, { user_code: cancelled.userCode, editor: 'cursor' }, 'fb-user-1');
+    expect(afterCancel.status).toBe(409);
+
+    const { hashUserCode } = await import('../src/services/cliAuthService.js');
+    const expiredCode = 'ZZZZ-2222';
+    seedDoc('cli_auth_requests', {
+      _id: 'expired-manual-req',
+      request_id: 'expired-manual-req',
+      device_code_hash: 'x'.repeat(64),
+      user_code_hash: hashUserCode(expiredCode),
+      code_challenge: 'A'.repeat(43),
+      code_challenge_method: 'S256',
+      status: 'pending',
+      scopes: ['components:read', 'code:read', 'prompts:read', 'usage:read'],
+      approved_scopes: null,
+      expires_at: new Date(Date.now() - 1000),
+      created_at: Date.now() - 100000,
+      correlation_id: 'expired-manual-correlation',
+    });
+    const expired = await browserPost('/api/cli/auth/manual-config', bs, { user_code: expiredCode, editor: 'cursor' }, 'fb-user-1');
+    expect(expired.status).toBe(410);
+    expect(expired.body.error).toBe('expired_token');
+  });
+
+  it('points stale 401 API key messages to the current dashboard URL', async () => {
+    const missing = await mcpRpc(undefined, 'tools/list');
+    expect(missing.status).toBe(200);
+    expect(missing.body.error.message).toContain('https://www.uihub.codes/dashboard/mcp');
+    expect(missing.body.error.message).not.toContain('ui-hub-design.com/mcp');
+
+    const revoked = await mcpRpc('uh_live_revoked0001', 'tools/list');
+    expect(revoked.body.error.message).toContain('https://www.uihub.codes/dashboard/mcp');
+    expect(revoked.body.error.message).not.toContain('ui-hub-design.com/mcp');
+  });
+});
+describe('MCP server hosted two-mode setup page', () => {
+  it('routes /device with mode+editor to the server-hosted setup page', async () => {
+    const dev = await startDevice(nextIp(), { mode: 'manual', editor: 'cursor' });
+    expect(dev.verificationUri).toBe('https://www.uihub.codes/cli/auth');
+    const setupUrl = dev.verificationUriComplete;
+    expect(setupUrl).toBeTruthy();
+    const u = new URL(setupUrl!);
+    expect(u.origin + u.pathname).toBe('https://www.uihub.codes/api/cli/auth/setup');
+    expect(u.searchParams.get('user_code')).toBe(dev.userCode);
+    expect(u.searchParams.get('mode')).toBe('manual');
+    expect(u.searchParams.get('editor')).toBe('cursor');
+  });
+
+  it('rejects invalid mode or editor on /device without creating a code', async () => {
+    const { challenge } = pkce();
+    const bad = await request(app).post('/api/cli/auth/device').set(secHeaders()).send({
+      code_challenge: challenge, code_challenge_method: 'S256', mode: 'magic',
+    });
+    expect(bad.status).toBe(400);
+    const badEditor = await request(app).post('/api/cli/auth/device').set(secHeaders()).send({
+      code_challenge: challenge, code_challenge_method: 'S256', mode: 'manual', editor: 'vim',
+    });
+    expect(badEditor.status).toBe(400);
+  });
+
+  it('serves hardened HTML, CSS, JS and setup/meta with all 7 editors', async () => {
+    const html = await request(app).get('/api/cli/auth/setup?user_code=ABCD-EFGH&mode=manual&editor=codex').set(secHeaders());
+    expect(html.status).toBe(200);
+    expect(html.headers['content-type']).toContain('text/html');
+    expect(html.headers['cache-control']).toContain('no-store');
+    expect(html.headers['x-robots-tag']).toBe('noindex, nofollow');
+    expect(html.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(html.text).toContain('data-user-code="ABCD-EFGH"');
+    expect(html.text).toContain('data-mode="manual"');
+    expect(html.text).toContain('data-editor="codex"');
+    expect(html.text).toContain('/api/cli/auth/setup.js');
+    expect(html.text).toContain('/api/cli/auth/setup.css');
+
+    const xss = await request(app).get('/api/cli/auth/setup?user_code=%22%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E').set(secHeaders());
+    expect(xss.status).toBe(200);
+    expect(xss.text).not.toContain('<script>alert(1)</script>');
+
+    const css = await request(app).get('/api/cli/auth/setup.css').set(secHeaders());
+    expect(css.status).toBe(200);
+    expect(css.headers['content-type']).toContain('text/css');
+    expect(css.headers['content-security-policy']).toContain("frame-ancestors 'none'");
+    expect(css.text).toContain('.glass');
+
+    const js = await request(app).get('/api/cli/auth/setup.js').set(secHeaders());
+    expect(js.status).toBe(200);
+    expect(js.headers['content-type']).toContain('application/javascript');
+    expect(js.text).toContain('Generate MCP');
+    expect(js.text).toContain('Copy MCP');
+    expect(js.text).toContain('Confirm & Connect');
+
+    const dev = await startDevice();
+    const meta = await request(app).get(`/api/cli/auth/setup/meta?user_code=${dev.userCode}`).set(secHeaders());
+    expect(meta.status).toBe(200);
+    expect(meta.body.status).toBe('pending');
+    expect(meta.body.user_code).toBe(dev.userCode);
+    expect(meta.body.editors.map((e: any) => e.id)).toEqual([
+      'cursor', 'windsurf', 'antigravity', 'claude-desktop', 'claude-code', 'codex', 'other',
+    ]);
+    expect(meta.body.firebase.apiKey).toBeTruthy();
+    expect(meta.body.mcp_endpoint).toBe('https://www.uihub.codes/api/mcp');
+  });
+
+  it('completes the Automatic path: select AI, one confirmation, terminal token exchange', async () => {
+    const dev = await startDevice(nextIp(), { mode: 'automatic', editor: 'claude-code' });
+    const bs = await getBrowserCsrf();
+    const confirm = await browserPost('/api/cli/auth/approve', bs, { user_code: dev.userCode }, 'fb-user-1');
+    expect(confirm.status).toBe(200);
+    expect(confirm.body.status).toBe('approved');
+
+    const meta = await request(app).get(`/api/cli/auth/setup/meta?user_code=${dev.userCode}`).set(secHeaders());
+    expect(meta.body.status).toBe('approved');
+
+    const tok = await pollToken(dev.deviceCode, dev.verifier, dev.ip);
+    expect(tok.status).toBe(200);
+    expect(tok.body.access_token.startsWith('uh_cli_')).toBe(true);
+    const list = await mcpRpc(tok.body.access_token, 'tools/list');
+    expect(list.status).toBe(200);
+    expect(list.body.result.tools.length).toBeGreaterThan(0);
+  });
+
+  it('completes the Manual path: editor redirect view, Create/Generate MCP, copy apply command, terminal connect', async () => {
+    const dev = await startDevice(nextIp(), { mode: 'manual', editor: 'codex' });
+    const bs = await getBrowserCsrf();
+    const meta = await request(app).get(`/api/cli/auth/setup/meta?user_code=${dev.userCode}&mode=manual&editor=codex`).set(secHeaders());
+    expect(meta.status).toBe(200);
+    expect(meta.body.editor.configHint).toBe('~/.codex/config.toml');
+
+    const gen = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: 'codex' }, 'fb-user-1');
+    expect(gen.status).toBe(200);
+    expect(gen.body.apply_command.startsWith('ui-hub mcp apply ')).toBe(true);
+    const payload = JSON.parse(Buffer.from(gen.body.apply_payload, 'base64url').toString('utf8'));
+    expect(payload.ui_hub_mcp).toMatchObject({ editor: 'codex', user_code: dev.userCode });
+    expect(payload.ui_hub_mcp.token.startsWith('uh_cli_')).toBe(true);
+
+    const list = await mcpRpc(payload.ui_hub_mcp.token, 'tools/list');
+    expect(list.status).toBe(200);
+    expect(list.body.result.tools.length).toBeGreaterThan(0);
+
+    const after = await request(app).get(`/api/cli/auth/setup/meta?user_code=${dev.userCode}`).set(secHeaders());
+    expect(after.body.status).toBe('exchanged');
+  });
+});
+
 describe('PKCE S256 and scope helpers (pure)', () => {
   it('verifies RFC 7636 S256 challenge with timing-safe comparison and rejects malformed inputs', async () => {
     const { pkceChallengeS256, verifyPkceS256, normalizeUserCode } = await import('../src/services/cliAuthService.js');

@@ -72,17 +72,17 @@ function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise
  */
 function authFailureMessage(reason: string, providedKey: string): string {
   const headerHint =
-    'Use the header `Authorization: Bearer uh_live_...` with a valid key. Generate a new key at ui-hub-design.com/mcp.';
+    'Use the header `Authorization: Bearer uh_live_...` with a valid key. Generate a new key at https://www.uihub.codes/dashboard/mcp.';
 
   switch (reason) {
     case 'INVALID_PREFIX':
       return `Unauthorized: the key you provided does not start with \`uh_live_\` (looks like: "${providedKey.slice(0, 24)}..."). You may have pasted the wrong value or only part of the key. ${headerHint}`;
     case 'REVOKED':
-      return 'Unauthorized: this UI HUB API key has been revoked or deleted. Generate a new key at ui-hub-design.com/mcp.';
+      return 'Unauthorized: this UI HUB API key has been revoked or deleted. Generate a new key at https://www.uihub.codes/dashboard/mcp.';
     case 'EXPIRED':
-      return 'Unauthorized: this UI HUB API key has expired. Generate a new key at ui-hub-design.com/mcp.';
+      return 'Unauthorized: this UI HUB API key has expired. Generate a new key at https://www.uihub.codes/dashboard/mcp.';
     case 'DB_ERROR':
-      return 'Unauthorized: the key could not be verified right now (database error). Please retry in a moment — if the issue persists, generate a new key at ui-hub-design.com/mcp.';
+      return 'Unauthorized: the key could not be verified right now (database error). Please retry in a moment — if the issue persists, generate a new key at https://www.uihub.codes/dashboard/mcp.';
     case 'NOT_FOUND':
     default:
       return `Unauthorized: the key you provided is not recognized. Check that you copied the FULL key (it should start with \`uh_live_\`). ${headerHint}`;
@@ -133,7 +133,7 @@ export async function authenticateMcp(req: AuthenticatedRequest, res: Response, 
       error: {
         code: -32001,
         message:
-          'Unauthorized: Missing API key. Send requests with the header `Authorization: Bearer uh_live_...` (create a key at ui-hub-design.com/mcp). Note: pasting only the server URL will not work — the API key header is required.',
+          'Unauthorized: Missing API key. Send requests with the header `Authorization: Bearer uh_live_...` (create a key at https://www.uihub.codes/dashboard/mcp). Note: pasting only the server URL will not work — the API key header is required.',
       },
     });
   }
