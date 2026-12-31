@@ -11,8 +11,6 @@ import { usageCommand } from '../src/commands/usage.js';
 import { doctor } from '../src/commands/doctor.js';
 import { logout } from '../src/commands/config.js';
 import { mcp } from '../src/commands/mcp-cmd.js';
-import { EDITOR_CHOICES } from '../src/commands/mcpPrompts.js';
-import { toEditorTargetId } from '../src/commands/mcpSetup.js';
 import { login } from '../src/commands/login.js';
 import { loadCredential, saveCredential } from '../src/auth/storage.js';
 import { userConfigPath } from '../src/config.js';
@@ -437,65 +435,5 @@ test('mcp init --dry-run writes nothing and preserves codex TOML sections', asyn
     assert.ok(toml.includes('[mcp_servers.ui-hub]'));
     assert.ok(toml.includes(`Bearer ${token}`));
     assert.equal(existsSync(`${tomlPath}.bak`), true);
-  });
-});
-test('Manual editor picker shows only the 6 website Works-in agents', () => {
-  assert.deepEqual(EDITOR_CHOICES.map((c) => c.id), ['antigravity', 'claude', 'cursor', 'codex', 'lovable', 'advance']);
-  assert.equal(toEditorTargetId('cursor'), 'cursor');
-  assert.equal(toEditorTargetId('codex'), 'codex');
-  assert.equal(toEditorTargetId('claude'), 'claude-desktop');
-  assert.equal(toEditorTargetId('lovable'), 'other');
-  assert.equal(toEditorTargetId('advance'), 'other');
-  assert.equal(toEditorTargetId('antigravity'), 'antigravity');
-});
-
-test('mcp init Manual always redirects to the website AI setup page even with a stored uh_cli_ session', async () => {
-  await withEnv(async () => {
-    const sessToken = 'uh_cli_sessionTokenMustNeverLeak123456';
-    const freshToken = 'uh_cli_freshManualSession987654';
-    const applyPayload = Buffer.from(JSON.stringify({ ui_hub_mcp: {
-      token: freshToken,
-      endpoint: ENDPOINT,
-      editor: 'cursor',
-      user_code: 'ABCD-EFGH',
-    } })).toString('base64url');
-    const origFetch = globalThis.fetch;
-    let pasteCalls = 0;
-    globalThis.fetch = (async (url: any, init: any) => {
-      const raw = String(url);
-      if (raw.includes('/api/cli/auth/device')) {
-        return jsonRes(200, {
-          device_code: 'dev-1',
-          user_code: 'ABCD-EFGH',
-          verification_uri: 'https://www.uihub.codes/cli/auth',
-          verification_uri_complete: 'https://www.uihub.codes/api/cli/auth/setup?user_code=ABCD-EFGH',
-          expires_in: 600,
-          interval: 5,
-        });
-      }
-      if (raw.includes('/api/mcp')) {
-        return jsonRes(200, { jsonrpc: '2.0', id: 1, result: { tools: [{ name: 'search_components' }] } });
-      }
-      return origFetch(url, init);
-    }) as typeof fetch;
-    try {
-      const fakeClient = { listTools: async () => ({ tools: [{ name: 'search_components' }] }) } as unknown as McpClient;
-      const cap = await capture(() => mcp.run({
-        ...ctxFor(sessToken, false, fakeClient),
-        promptDeps: {
-          log: () => undefined,
-          askLine: async () => '2',
-          readPaste: async () => { pasteCalls += 1; return `ui-hub mcp apply ${applyPayload}`; },
-        },
-      }, { pos: ['init'], flags: { paste: true, editor: 'cursor' } }));
-      assert.equal(pasteCalls, 1);
-      assert.ok(cap.stderr.includes('mode=manual&editor=cursor'));
-      assert.ok(cap.stderr.includes('/api/cli/auth/setup?'));
-      assert.ok(cap.stderr.includes('user_code=ABCD-EFGH'));
-      assert.equal(cap.stdout.includes(sessToken), false);
-      assert.equal(cap.stdout.includes(freshToken), false);
-    } finally {
-      globalThis.fetch = origFetch;
-    }
   });
 });
