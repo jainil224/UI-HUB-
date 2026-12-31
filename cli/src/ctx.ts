@@ -1,5 +1,6 @@
 import type { McpClient } from './mcp.js';
 import type { DeviceFlowOptions, DeviceFlowResult } from './auth/deviceFlow.js';
+import type { McpPromptDeps } from './commands/mcpPrompts.js';
 
 export interface Ctx {
   client: McpClient;
@@ -12,4 +13,5 @@ export interface Ctx {
   credentialSource?: string;
   storeBackend?: string;
   deviceFlowImpl?: (options: DeviceFlowOptions) => Promise<DeviceFlowResult>;
+  promptDeps?: McpPromptDeps;
 }

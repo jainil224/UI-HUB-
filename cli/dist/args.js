@@ -1,7 +1,7 @@
 import { usage } from './errors.js';
 const BOOLEAN_FLAGS = new Set([
     'json', 'help', 'version', 'premium', 'free',
-    'paste', 'manual', 'no-browser', 'dry-run', 'print', 'force', 'yes', 'all',
+    'paste', 'manual', 'no-browser', 'dry-run', 'print', 'force', 'yes', 'all', 'auto', 'verbose',
 ]);
 export function parseArgs(argv) {
     const pos = [];

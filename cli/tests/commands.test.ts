@@ -54,8 +54,9 @@ async function capture(fn: () => Promise<void>): Promise<{ stdout: string; stder
   const origErr = process.stderr.write;
   let stdout = '';
   let stderr = '';
-  (process.stdout as any).write = (chunk: any) => { stdout += String(chunk); return true; };
-  (process.stderr as any).write = (chunk: any) => { stderr += String(chunk); return true; };
+  // Ignore Node's test-runner IPC Uint8Array frames on stdout/stderr; only capture string writes.
+  (process.stdout as any).write = (chunk: any) => { if (typeof chunk === 'string') stdout += chunk; return true; };
+  (process.stderr as any).write = (chunk: any) => { if (typeof chunk === 'string') stderr += chunk; return true; };
   try {
     await fn();
     return { stdout, stderr };
@@ -391,7 +392,8 @@ test('mcp init direct-connect opens connect=1 URL and writes real editor config 
     assert.equal(cfg.mcpServers['ui-hub'].headers.Authorization, `Bearer ${token}`);
     assert.equal(cap.stdout.includes(token), false);
     assert.equal(cap.stderr.includes(token), false);
-    assert.ok(cap.stdout.includes('UI HUB MCP connected.'));
+    assert.ok(cap.stdout.includes('Connected to UI HUB'));
+    assert.ok(cap.stdout.includes('MCP Server configured successfully!'));
     assert.equal(existsSync(`${cfgPath}.bak`), false);
 
     const existing = JSON.parse(readFileSync(cfgPath, 'utf8'));
