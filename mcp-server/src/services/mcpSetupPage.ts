@@ -219,7 +219,7 @@ export const SETUP_PAGE_JS = `
     advance: ['#000000', '#291D00', '#FFC700', '#FFE680', '#FFFFFF']
   };
   var state = {
-    mode: null, editor: null, dedicated: false, userCode: null,
+    mode: 'automatic', editor: null, dedicated: false, userCode: null,
     csrf: null, idToken: null, email: null, status: null,
     editors: [], firebase: null, mcpCreated: false, generated: null,
     busy: false, error: null, notice: null, connected: false
@@ -397,14 +397,14 @@ export const SETUP_PAGE_JS = `
     seg.setAttribute('role', 'radiogroup');
     seg.setAttribute('aria-label', 'Setup mode');
     var auto = button('', 'cc-seg' + (state.mode === 'automatic' ? ' active' : ''), function () {
-      state.mode = 'automatic'; state.dedicated = false; state.error = null; updateUrl(); render();
+      state.mode = 'automatic'; state.dedicated = false; state.generated = null; state.error = null; state.notice = null; updateUrl(); render();
     });
     auto.setAttribute('role', 'radio');
     auto.setAttribute('aria-checked', state.mode === 'automatic' ? 'true' : 'false');
     auto.appendChild(el('span', 'cc-seg-title', 'Automatic'));
     auto.appendChild(el('span', 'cc-seg-desc', 'One confirmation · no copy or paste'));
     var manual = button('', 'cc-seg' + (state.mode === 'manual' ? ' active' : ''), function () {
-      state.mode = 'manual'; state.dedicated = false; state.mcpCreated = false; state.generated = null; state.error = null; updateUrl(); render();
+      state.mode = 'manual'; state.dedicated = false; state.mcpCreated = false; state.generated = null; state.error = null; state.notice = null; updateUrl(); render();
     });
     manual.setAttribute('role', 'radio');
     manual.setAttribute('aria-checked', state.mode === 'manual' ? 'true' : 'false');
@@ -415,16 +415,15 @@ export const SETUP_PAGE_JS = `
     return box;
   }
 
-  function renderProviderGrid(redirectOnSelect) {
+  function renderProviderGrid() {
     var box = moduleBox();
-    box.appendChild(el('div', 'cc-label', redirectOnSelect ? 'Layer 2 · Choose your AI (opens its own page)' : 'Layer 2 · Choose your AI'));
+    box.appendChild(el('div', 'cc-label', 'Layer 2 · Choose your AI'));
     var grid = el('div', 'cc-providers');
     state.editors.forEach(function (ed) {
       var tile = button('', 'cc-provider' + (state.editor === ed.id ? ' active' : ''), function () {
-        state.editor = ed.id; state.mcpCreated = false; state.generated = null; state.error = null;
+        state.editor = ed.id; state.mcpCreated = false; state.generated = null; state.error = null; state.notice = null; state.dedicated = false;
         updateUrl();
         applyTheme(PROVIDER_PALETTES[ed.id] || null, ed.color || 'var(--accent)');
-        if (redirectOnSelect) { state.dedicated = true; window.location.assign(moduleUrl()); return; }
         render();
       });
       tile.style.setProperty('--provider-color', ed.color || 'var(--accent)');
@@ -456,26 +455,8 @@ export const SETUP_PAGE_JS = `
     return box;
   }
 
-  function renderProviderPage(editor) {
+  function renderProviderFlow(editor) {
     var box = moduleBox();
-    var hero = el('div', 'cc-hero');
-    var art = el('div', 'cc-hero-logo');
-    art.appendChild(providerLogo(editor));
-    hero.appendChild(art);
-    var copy = el('div', 'cc-hero-copy');
-    copy.appendChild(el('div', 'cc-eyebrow', 'AI-specific MCP setup'));
-    copy.appendChild(el('h1', 'cc-title', 'Connect UI HUB MCP to ' + editor.label));
-    copy.appendChild(el('p', 'cc-sub', editor.description + ' Target: ' + editor.configHint + '.'));
-    hero.appendChild(copy);
-    box.appendChild(hero);
-
-    box.appendChild(button('← Back to Control Center', 'cc-btn secondary small centered', function () {
-      state.dedicated = false; state.mode = 'manual'; state.editor = null;
-      state.mcpCreated = false; state.generated = null; state.error = null;
-      updateUrl(); render();
-    }));
-    box.appendChild(el('div', 'cc-divider'));
-
     if (state.status === 'exchanged' && !state.generated && !state.connected) {
       box.appendChild(el('p', 'cc-sub', 'This setup code was already used. Restart ui-hub mcp init in your terminal to get a new code.'));
       return box;
@@ -543,19 +524,15 @@ export const SETUP_PAGE_JS = `
     chip.textContent = state.userCode ? 'Code ' + state.userCode : 'Ready';
     var main = el('div', 'cc-main');
     var editor = editorById(state.editor);
-    if (state.dedicated && editor) {
-      main.appendChild(renderProviderPage(editor));
-    } else {
-      if (state.error) main.appendChild(el('p', 'cc-err', state.error));
-      if (state.notice) main.appendChild(el('p', 'cc-ok', state.notice));
-      main.appendChild(renderModeToggles());
-      if (state.mode === 'manual') main.appendChild(renderProviderGrid(true));
-      else if (state.mode === 'automatic') {
-        main.appendChild(renderProviderGrid(false));
-        if (editor) main.appendChild(renderAutomatic(editor));
-      }
-      if (state.email) main.appendChild(el('div', 'cc-footer', 'Signed in as ' + state.email));
+    if (state.error) main.appendChild(el('p', 'cc-err', state.error));
+    if (state.notice) main.appendChild(el('p', 'cc-ok', state.notice));
+    main.appendChild(renderModeToggles());
+    main.appendChild(renderProviderGrid());
+    if (editor) {
+      if (state.mode === 'manual' || state.dedicated) main.appendChild(renderProviderFlow(editor));
+      else main.appendChild(renderAutomatic(editor));
     }
+    if (state.email) main.appendChild(el('div', 'cc-footer', 'Signed in as ' + state.email));
     root.appendChild(main);
     root.appendChild(renderSessionStrip());
   }
@@ -566,9 +543,9 @@ export const SETUP_PAGE_JS = `
     var parts = window.location.pathname.split('/');
     var pathEditor = parts.length >= 6 && parts[1] === 'api' && parts[2] === 'cli' && parts[3] === 'auth' && parts[4] === 'setup' ? parts[5] : null;
     var qMode = query.get('mode');
-    state.mode = qMode === 'manual' || qMode === 'automatic' ? qMode : (pathEditor ? 'manual' : (body.dataset.mode === 'manual' || body.dataset.mode === 'automatic' ? body.dataset.mode : null));
+    state.mode = qMode === 'manual' || qMode === 'automatic' ? qMode : (pathEditor ? 'manual' : (body.dataset.mode === 'manual' || body.dataset.mode === 'automatic' ? body.dataset.mode : 'automatic'));
     state.editor = pathEditor || query.get('editor') || body.dataset.editor || null;
-    state.dedicated = Boolean(pathEditor || (state.mode === 'manual' && state.editor));
+    state.dedicated = false;
     try {
       var metaRes = await fetch(API + '/setup/meta' + (state.userCode ? '?user_code=' + encodeURIComponent(state.userCode) : ''), { credentials: 'same-origin' });
       if (metaRes.ok) {
@@ -579,7 +556,7 @@ export const SETUP_PAGE_JS = `
         if (meta.user_code) state.userCode = meta.user_code;
       }
     } catch (e) { state.error = 'Could not load editor options. Refresh the page.'; }
-    if (!editorById(state.editor)) { state.editor = null; state.dedicated = false; }
+    if (!editorById(state.editor)) state.editor = null;
     var active = editorById(state.editor);
     if (active) applyTheme(PROVIDER_PALETTES[active.id] || null, active.color || body.dataset.providerColor);
     else try { applyTheme(JSON.parse(body.dataset.providerPalette || 'null'), body.dataset.providerColor); } catch (e) { /* default palette */ }

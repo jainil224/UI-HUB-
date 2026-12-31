@@ -1070,7 +1070,12 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(js.text).toContain('Confirm & Connect');
     expect(js.text).toContain('wp_fbm');
     expect(js.text).toContain('Layer 1 · Setup mode');
-    expect(js.text).toContain('Layer 2 · Choose your AI (opens its own page)');
+    expect(js.text).toContain('Layer 2 · Choose your AI');
+    expect(js.text).toContain("mode: 'automatic'");
+    expect(js.text).toContain('main.appendChild(renderModeToggles());');
+    expect(js.text).toContain('main.appendChild(renderProviderGrid());');
+    expect(js.text).not.toContain('redirectOnSelect');
+    expect(js.text).not.toContain('window.location.assign(moduleUrl())');
     expect(js.text).toContain('body.dataset.providerPalette');
     expect(js.text).toContain('PROVIDER_LOGOS');
     expect(js.text).toContain("'/logos/codex-color.svg'");
