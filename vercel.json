@@ -74,6 +74,10 @@
     {
       "source": "/cli/auth",
       "destination": "/index.html"
+    },
+    {
+      "source": "/mcp/auth",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -124,6 +128,15 @@
     },
     {
       "source": "/cli/auth",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/mcp/auth",
       "headers": [
         {
           "key": "X-Robots-Tag",

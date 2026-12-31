@@ -125,7 +125,7 @@ const AppShell = () => {
   const isMobilePlay = /^\/mobile\/[^/]+\/play\/?$/.test(location.pathname);
   const isDashboard = location.pathname.startsWith('/dashboard');
   const isAdmin = location.pathname.startsWith('/admin');
-  const isAuth = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/forgot-password' || location.pathname === '/cli/auth';
+  const isAuth = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/forgot-password' || location.pathname === '/cli/auth' || location.pathname === '/mcp/auth';
   const isDemo = location.pathname.startsWith('/demo');
   const isTemplates = location.pathname.startsWith('/templates');
   const isProfile = location.pathname.startsWith('/profile');
@@ -133,7 +133,7 @@ const AppShell = () => {
   const isBuildWithUIHub = location.pathname.startsWith('/build-with-ui-hub');
 
   const isBlackFridayOfferActive = useBlackFridayOffer();
-  const showSiteNav = !isDemo && !isAdmin && !isMobilePlay;
+  const showSiteNav = !isDemo && !isAdmin && !isMobilePlay && !isAuth;
   const showNavbarPromoOffset = showSiteNav && isBlackFridayOfferActive;
 
   return (
@@ -192,6 +192,7 @@ const AppShell = () => {
               <Route path="/signup" element={<SignupPage />} />
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/cli/auth" element={<CliAuthPage />} />
+              <Route path="/mcp/auth" element={<CliAuthPage />} />
               <Route path="/demo/3d-scroll-animation" element={<Scroll3DAnimationPage />} />
               <Route path="/demo/3d-slider" element={<ThreeDSliderPage />} />
               <Route path="/demo/section-scroll" element={<SectionScrollPage />} />

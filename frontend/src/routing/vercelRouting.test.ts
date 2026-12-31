@@ -176,7 +176,7 @@ describe('CLI browser authorization route contract', () => {
         expect(rewrites.some((r) => r.source === '/(.*)')).toBe(false);
     });
 
-    it('sends X-Robots-Tag: noindex, nofollow only on /cli/auth (not public routes)', () => {
+    it('sends X-Robots-Tag: noindex, nofollow only on /cli/auth and /mcp/auth (not public routes)', () => {
         const headersList: { source: string; headers: { key: string; value: string }[] }[] = vercel.headers || [];
         const headersForPath = (pathname: string): Record<string, string> => {
             const result: Record<string, string> = {};
@@ -188,6 +188,7 @@ describe('CLI browser authorization route contract', () => {
             return result;
         };
         expect(headersForPath('/cli/auth')['X-Robots-Tag']).toBe('noindex, nofollow');
+        expect(headersForPath('/mcp/auth')['X-Robots-Tag']).toBe('noindex, nofollow');
         expect(headersForPath('/')['X-Robots-Tag']).toBeUndefined();
         expect(headersForPath('/login')['X-Robots-Tag']).toBeUndefined();
     });

@@ -163,7 +163,7 @@ export interface AuthHealthResponse {
 
 export function startDeviceAuthorization(
   authBase: string,
-  params: { codeChallenge: string; cliVersion: string; os: string; platform: string; deviceName: string; clientName?: string },
+  params: { codeChallenge: string; cliVersion: string; os: string; platform: string; deviceName: string; clientName?: string; mode?: 'automatic' | 'manual'; editor?: string },
   options: RequestOptions = {},
 ): Promise<DeviceStartResponse> {
   return requestAuthJson<DeviceStartResponse>(authBase, '/device', {
@@ -177,6 +177,8 @@ export function startDeviceAuthorization(
       os: params.os,
       platform: params.platform,
       device_name: params.deviceName,
+      ...(params.mode ? { mode: params.mode } : {}),
+      ...(params.editor ? { editor: params.editor } : {}),
     },
   });
 }

@@ -105,6 +105,8 @@ export function startDeviceAuthorization(authBase, params, options = {}) {
             os: params.os,
             platform: params.platform,
             device_name: params.deviceName,
+            ...(params.mode ? { mode: params.mode } : {}),
+            ...(params.editor ? { editor: params.editor } : {}),
         },
     });
 }

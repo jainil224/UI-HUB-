@@ -156,6 +156,8 @@ export async function runBrowserDeviceFlow(options: DeviceFlowOptions): Promise<
           os: osDisplayName(options.platform ?? process.platform),
           platform: options.platform ?? process.platform,
           deviceName: publicOsHostname(options.hostname ?? osHostname()),
+          ...(options.mode ? { mode: options.mode } : {}),
+          ...(options.editor ? { editor: options.editor } : {}),
         },
         { fetchImpl: options.fetchImpl, signal },
       );
@@ -183,8 +185,13 @@ export async function runBrowserDeviceFlow(options: DeviceFlowOptions): Promise<
     const baseCompleteUrl = isSecureOrLocalUrl(device.verification_uri_complete)
       ? device.verification_uri_complete
       : `${verificationUri}?user_code=${encodeURIComponent(device.user_code)}`;
-    const completeUrl = options.connectMode
-      ? `${baseCompleteUrl}${baseCompleteUrl.includes('?') ? '&' : '?'}connect=1`
+    const urlParams = new URLSearchParams();
+    if (options.connectMode) urlParams.set('connect', '1');
+    if (options.mode) urlParams.set('mode', options.mode);
+    if (options.editor) urlParams.set('editor', options.editor);
+    const extra = urlParams.toString();
+    const completeUrl = extra
+      ? `${baseCompleteUrl}${baseCompleteUrl.includes('?') ? '&' : '?'}${extra}`
       : baseCompleteUrl;
 
     errLog('UI HUB');
@@ -340,7 +347,7 @@ export interface ManualAuthRequest {
   cancel: () => Promise<void>;
 }
 
-/** Starts a device request for Manual mode and opens /mcp/setup; no token polling. */
+/** Starts a device request for Manual mode and opens the website MCP setup page; no token polling. */
 export async function startBrowserManualRequest(options: DeviceFlowOptions): Promise<ManualAuthRequest> {
   const authBase = resolveAuthBase(options.endpoint, options.authBase);
   const errLog = options.errLog ?? ((line: string) => console.error(line));
@@ -353,10 +360,12 @@ export async function startBrowserManualRequest(options: DeviceFlowOptions): Pro
       os: osDisplayName(options.platform ?? process.platform),
       platform: options.platform ?? process.platform,
       deviceName: publicOsHostname(options.hostname ?? osHostname()),
+      ...(options.mode ? { mode: options.mode } : {}),
+      ...(options.editor ? { editor: options.editor } : {}),
     },
     { fetchImpl: options.fetchImpl },
   );
-  const fallbackVerifyUri = `${new URL(authBase).origin}/mcp/setup`;
+  const fallbackVerifyUri = `${new URL(authBase).origin}/api/cli/auth/setup`;
   const verificationUri = isSecureOrLocalUrl(device.verification_uri)
     ? device.verification_uri.replace(/\/+$/, '')
     : fallbackVerifyUri;
@@ -368,7 +377,7 @@ export async function startBrowserManualRequest(options: DeviceFlowOptions): Pro
   const completeUrl = `${baseCompleteUrl}${baseCompleteUrl.includes('?') ? '&' : '?'}${urlParams.toString()}`;
 
   errLog('⚙️  Setting up UI HUB MCP Server configuration...');
-  errLog(`   Opening https://www.uihub.codes/mcp/setup (code ${device.user_code})...`);
+  errLog(`   Opening the UI HUB MCP setup page (code ${device.user_code})...`);
   const pasteOnly = options.pasteOnly === true;
   let openedBrowser = false;
   if (!pasteOnly) {

@@ -237,6 +237,7 @@ describe('CLI browser auth - device flow and sessions', () => {
   it('completes full RFC 8628 + PKCE flow, serves MCP + me/usage, and revokes cleanly', async () => {
     const dev = await startDevice();
     expect(dev.verificationUri).toBe('https://www.uihub.codes/cli/auth');
+    expect(dev.verificationUriComplete).toBe(`https://www.uihub.codes/cli/auth?user_code=${dev.userCode}`);
     expect(dev.interval).toBe(5);
 
     // Browser login + CSRF + lookup
@@ -1015,7 +1016,7 @@ describe('Manual MCP config endpoint', () => {
 describe('MCP server hosted two-mode setup page', () => {
   it('routes /device with mode+editor to the server-hosted setup page', async () => {
     const dev = await startDevice(nextIp(), { mode: 'manual', editor: 'cursor' });
-    expect(dev.verificationUri).toBe('https://www.uihub.codes/cli/auth');
+    expect(dev.verificationUri).toBe('https://www.uihub.codes/mcp/auth');
     const setupUrl = dev.verificationUriComplete;
     expect(setupUrl).toBeTruthy();
     const u = new URL(setupUrl!);

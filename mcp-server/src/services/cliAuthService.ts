@@ -105,6 +105,16 @@ export function getVerificationUri(): string {
   return fallback;
 }
 
+/** Dedicated MCP browser route (separate from CLI login at /cli/auth). */
+export function getMcpAuthUri(): string {
+  const base = getVerificationUri();
+  try {
+    return new URL(base).origin + '/mcp/auth';
+  } catch {
+    return 'https://www.uihub.codes/mcp/auth';
+  }
+}
+
 export function getSetupUri(): string {
   const base = getVerificationUri();
   try {
@@ -228,7 +238,7 @@ export async function createDeviceAuthorization(input: CreateDeviceInput): Promi
   const col = await getCollection(CLI_AUTH_REQUESTS_COLLECTION);
   const ttl = codeTtlSeconds();
   const interval = pollIntervalSeconds();
-  const verificationUri = getVerificationUri();
+  const verificationUri = input.mode ? getMcpAuthUri() : getVerificationUri();
 
   for (let attempt = 0; attempt < 6; attempt++) {
     const now = Date.now();
@@ -284,8 +294,8 @@ export async function createDeviceAuthorization(input: CreateDeviceInput): Promi
         verification_uri: verificationUri,
         verification_uri_complete: input.mode === 'manual' && input.editor
           ? `${getSetupUri()}/${input.editor}?${new URLSearchParams({ user_code: userCode, mode: 'manual', editor: input.editor }).toString()}`
-          : input.mode
-            ? `${getSetupUri()}?${new URLSearchParams({ user_code: userCode, mode: input.mode, ...(input.editor ? { editor: input.editor } : {}) }).toString()}`
+          : input.mode === 'manual'
+            ? `${getSetupUri()}?${new URLSearchParams({ user_code: userCode, mode: 'manual', ...(input.editor ? { editor: input.editor } : {}) }).toString()}`
             : `${verificationUri}?user_code=${userCode}`,
         expires_in: ttl,
         interval,

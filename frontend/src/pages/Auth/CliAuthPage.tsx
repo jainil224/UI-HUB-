@@ -79,6 +79,7 @@ export default function CliAuthPage() {
     const initialUrlCode = extractUserCodeFromSearch(location.search);
     const invalidUrlCode = hasUserCodeParam(location.search) && !initialUrlCode;
     const directConnect = isDirectConnectMode(location.search);
+    const isMcpFlow = directConnect || location.pathname.startsWith('/mcp/');
 
     const [code, setCode] = useState<string>(initialUrlCode || '');
     const [codeInput, setCodeInput] = useState<string>(initialUrlCode || '');
@@ -101,6 +102,7 @@ export default function CliAuthPage() {
     const [actionLoading, setActionLoading] = useState<'approve' | 'cancel' | null>(null);
     const [actionError, setActionError] = useState('');
     const [needsReauth, setNeedsReauth] = useState(false);
+    const [closeBlocked, setCloseBlocked] = useState(false);
 
     const lookupSeq = useRef(0);
 
@@ -148,6 +150,13 @@ export default function CliAuthPage() {
     }, []);
 
     useEffect(() => {
+        const params = new URLSearchParams(location.search);
+        const isConnect = isDirectConnectMode(location.search);
+        if (isConnect && location.pathname === '/cli/auth') {
+            const qs = params.toString();
+            navigate('/mcp/auth' + (qs ? '?' + qs : ''), { replace: true });
+            return;
+        }
         const urlCode = extractUserCodeFromSearch(location.search);
         if (urlCode) {
             setCode(urlCode);
@@ -155,7 +164,7 @@ export default function CliAuthPage() {
             setTerminal(null);
             void runLookup(urlCode);
         }
-    }, [location.search, runLookup]);
+    }, [location.search, location.pathname, navigate, runLookup]);
 
     useEffect(() => {
         if (!lookup || terminal) return;
@@ -388,8 +397,17 @@ export default function CliAuthPage() {
                     <p className="mt-5 text-center text-[13px] font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_10px_rgba(0,0,0,0.85)]">
                         Your browser never receives your CLI session token. Credentials were sent only to the terminal that requested this code.
                     </p>
+                    {closeBlocked && (
+                        <p className="mt-3 text-center text-[13px] text-amber-100">
+                            Your browser blocked automatic tab closing. You can safely close this tab manually.
+                        </p>
+                    )}
                     <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-                        <CliAuthGlassButton onClick={() => window.close()}>Close this tab</CliAuthGlassButton>
+                        <CliAuthGlassButton onClick={() => {
+                            try { window.close(); } catch {}
+                            try { const w = window.open('', '_self'); if (w) w.close(); } catch {}
+                            setTimeout(() => setCloseBlocked(true), 150);
+                        }}>Close this tab</CliAuthGlassButton>
                         <CliAuthGlassButton primary={false} onClick={() => navigate('/')}>Return to UI HUB</CliAuthGlassButton>
                     </div>
                 </>
@@ -513,9 +531,9 @@ export default function CliAuthPage() {
             {!terminal && lookup && !authContextLoading && user ? (
                 <>
                     <CliAuthHeading
-                        title={directConnect ? 'CONNECT YOUR AI EDITOR' : 'CONNECT CLI?'}
-                        subtitle={directConnect
-                            ? 'One click connects UI HUB to your terminal and AI editor.'
+                        title={isMcpFlow ? 'CONNECT UI HUB MCP' : 'CONNECT CLI?'}
+                        subtitle={isMcpFlow
+                            ? 'One click connects UI HUB MCP to your terminal and AI editor.'
                             : 'UI HUB CLI wants to access your UI HUB account.'}
                     />
                     <CliAuthGlassSurface className="mt-6 p-5">
@@ -587,9 +605,9 @@ export default function CliAuthPage() {
             {!terminal && lookup && !authContextLoading && !user ? (
                 <>
                     <CliAuthHeading
-                        title={directConnect ? 'CONNECT YOUR AI EDITOR' : 'CONNECT CLI'}
-                        subtitle={directConnect
-                            ? 'Sign in once to connect UI HUB to your terminal and AI editor.'
+                        title={isMcpFlow ? 'CONNECT UI HUB MCP' : 'CONNECT CLI'}
+                        subtitle={isMcpFlow
+                            ? 'Sign in once to connect UI HUB MCP to your terminal and AI editor.'
                             : 'Sign in to your UI HUB account to review and approve CLI access.'}
                     />
 
