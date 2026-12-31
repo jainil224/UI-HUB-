@@ -103,7 +103,6 @@ export default function CliAuthPage() {
     const [needsReauth, setNeedsReauth] = useState(false);
 
     const lookupSeq = useRef(0);
-    const autoApprovedRef = useRef(false);
 
     const rawTier = String(profile?.planTier || profile?.status || '').toUpperCase();
     const tierLabel =
@@ -193,8 +192,7 @@ export default function CliAuthPage() {
         try {
             await signInWithPopup(auth, new GoogleAuthProvider());
             setNeedsReauth(false);
-            const lookedUp = code ? await runLookup(code) : null;
-            await maybeAutoApproveDirectConnect(lookedUp);
+            if (code) await runLookup(code);
         } catch (err: any) {
             if (err?.code === 'auth/popup-blocked') {
                 setAuthError('Popup blocked. Please allow popups for this site to sign in with Google.');
@@ -237,8 +235,7 @@ export default function CliAuthPage() {
             setPassword('');
             setConfirmPassword('');
             setNeedsReauth(false);
-            const lookedUp = code ? await runLookup(code) : null;
-            await maybeAutoApproveDirectConnect(lookedUp);
+            if (code) await runLookup(code);
         } catch (err: any) {
             setAuthError(formatAuthError(err?.message || '') || 'Authentication failed. Check your credentials.');
         } finally {
@@ -284,26 +281,6 @@ export default function CliAuthPage() {
             setActionLoading(null);
         }
     };
-
-    const maybeAutoApproveDirectConnect = async (targetLookup: LookupResponse | null = lookup) => {
-        if (!directConnect || !code || !targetLookup || terminal || actionLoading || autoApprovedRef.current) return;
-        if (terminalKindFromStatus(targetLookup.status)) return;
-        const current = auth.currentUser;
-        if (!current) return;
-        autoApprovedRef.current = true;
-        try {
-            const idToken = await current.getIdToken(true);
-            await completeDirectConnect(idToken, targetLookup.scope_ids);
-        } catch {
-            autoApprovedRef.current = false;
-        }
-    };
-
-    useEffect(() => {
-        if (directConnect && lookup && user && !authContextLoading && !terminal && !actionLoading) {
-            void maybeAutoApproveDirectConnect(lookup);
-        }
-    }, [directConnect, lookup, user, authContextLoading, terminal, actionLoading]);
 
     const handleConnectClick = async () => {
         if (!user || !lookup || !code || actionLoading || terminal) return;
@@ -356,7 +333,6 @@ export default function CliAuthPage() {
         setAuthError('');
         setCodeNotice('');
         setNeedsReauth(false);
-        autoApprovedRef.current = false;
     };
 
     const toggleScope = (scopeId: string) => {
