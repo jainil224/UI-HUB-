@@ -320,29 +320,40 @@ export const SETUP_PAGE_JS = `
 
   function renderManual(editor) {
     var card = el('div', 'card');
-    card.appendChild(el('h2', '', 'MCP options for ' + editor.label));
+    card.appendChild(el('h2', '', 'Connect UI HUB MCP to ' + editor.label));
     card.appendChild(el('p', '', editor.description + ' Target: ' + editor.configHint + '.'));
 
     if (!state.generated) {
       var steps = el('div');
-      steps.appendChild(el('span', 'step', 'Step 1 · Create MCP for ' + editor.label));
+      steps.appendChild(el('span', 'step', 'Step 1 \u00b7 Create MCP key for ' + editor.label));
       card.appendChild(steps);
       if (!state.mcpCreated) {
-        card.appendChild(button('Create MCP', 'primary', function () { state.mcpCreated = true; render(); }));
+        card.appendChild(button('Create MCP key', 'primary', function () { state.mcpCreated = true; render(); }));
+        card.appendChild(el('div', 'meta', 'Click to choose how you want to create your MCP key.'));
       } else {
+        var choices = el('div', 'options');
+        var autoOpt = el('div', 'option');
+        autoOpt.appendChild(el('div', 'option-title', '1) Automatic'));
+        autoOpt.appendChild(el('div', 'option-desc', 'Sign in once and let your terminal finish the connection. No copy or paste.'));
+        autoOpt.addEventListener('click', function () { void autoConnect(); });
+        var manualOpt = el('div', 'option');
+        manualOpt.appendChild(el('div', 'option-title', '2) Manual MCP key'));
+        manualOpt.appendChild(el('div', 'option-desc', 'Sign in, create a one-time revocable MCP key, then copy and paste it into your terminal.'));
+        manualOpt.addEventListener('click', function () { void generateMcp(); });
+        choices.appendChild(autoOpt);
+        choices.appendChild(manualOpt);
+        card.appendChild(choices);
         var actions = el('div', 'actions');
-        actions.appendChild(button(state.busy ? 'Generating...' : 'Generate MCP', 'primary', generateMcp, state.busy));
         actions.appendChild(button('Change editor', 'secondary', function () { state.editor = null; state.mcpCreated = false; updateUrl(); render(); }, state.busy));
         card.appendChild(actions);
         var preview = el('pre', '', redactCredential(editor.placeholderConfig));
         card.appendChild(preview);
-        card.appendChild(el('div', 'meta', 'A one-time revocable UI HUB session will be embedded when you generate.'));
       }
       return card;
     }
 
     var gen = state.generated;
-    card.appendChild(el('h2', '', 'MCP ready for ' + editor.label));
+    card.appendChild(el('h2', '', 'MCP key ready for ' + editor.label));
     card.appendChild(el('p', 'ok', '1) Copy MCP  2) Paste into your terminal and press Enter  3) Restart ' + (gen.restart_hint || editor.restartHint)));
     var previewText = typeof gen.config === 'string' ? gen.config : JSON.stringify(gen.config, null, 2);
     card.appendChild(el('pre', '', redactCredential(previewText)));

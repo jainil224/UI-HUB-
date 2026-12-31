@@ -1,11 +1,11 @@
-import { MANUAL_EDITORS, type ManualEditorId } from './manualMcpConfig.js';
+import { MANUAL_EDITORS, WEBSITE_AGENT_EDITORS, normalizeManualEditor, type ManualEditorId, type WebsiteAgentEditorId } from './manualMcpConfig.js';
 import { normalizeUserCode } from './cliAuthService.js';
 
 export type SetupMode = 'automatic' | 'manual';
 export type SetupConfigFormat = 'mcp-json' | 'claude-code' | 'codex-toml';
 
 export interface SetupEditorOption {
-  id: ManualEditorId;
+  id: WebsiteAgentEditorId;
   label: string;
   configHint: string;
   restartHint: string;
@@ -17,7 +17,12 @@ export interface SetupEditorOption {
 export interface SetupQuery {
   userCode: string | null;
   mode: SetupMode | null;
-  editor: ManualEditorId | null;
+  editor: WebsiteAgentEditorId | null;
+}
+
+export function normalizeSetupEditor(id: string | null | undefined): WebsiteAgentEditorId | null {
+  if (!id) return null;
+  return normalizeManualEditor(id);
 }
 
 export function parseSetupQuery(query: Record<string, unknown>): SetupQuery {
@@ -27,7 +32,7 @@ export function parseSetupQuery(query: Record<string, unknown>): SetupQuery {
   return {
     userCode: rawCode ? normalizeUserCode(rawCode) : null,
     mode: rawMode === 'automatic' || rawMode === 'manual' ? rawMode : null,
-    editor: MANUAL_EDITORS.find((id) => id === rawEditor) ?? null,
+    editor: normalizeSetupEditor(rawEditor),
   };
 }
 
@@ -47,25 +52,8 @@ function jsonPlaceholder(type: 'http' | 'plain'): string {
   );
 }
 
+/** Exact "Works in" AI agents shown on the UI HUB website, in display order. */
 export const SETUP_EDITORS: readonly SetupEditorOption[] = [
-  {
-    id: 'cursor',
-    label: 'Cursor',
-    configHint: '.cursor/mcp.json',
-    restartHint: 'Cursor',
-    format: 'mcp-json',
-    description: 'Writes the UI HUB server into your project or global Cursor mcp.json.',
-    placeholderConfig: jsonPlaceholder('plain'),
-  },
-  {
-    id: 'windsurf',
-    label: 'Windsurf',
-    configHint: '.windsurf/mcp.json',
-    restartHint: 'Windsurf',
-    format: 'mcp-json',
-    description: 'Writes the UI HUB server into your Windsurf mcp.json.',
-    placeholderConfig: jsonPlaceholder('plain'),
-  },
   {
     id: 'antigravity',
     label: 'Antigravity',
@@ -76,26 +64,26 @@ export const SETUP_EDITORS: readonly SetupEditorOption[] = [
     placeholderConfig: jsonPlaceholder('plain'),
   },
   {
-    id: 'claude-desktop',
-    label: 'Claude Desktop',
+    id: 'claude',
+    label: 'Claude',
     configHint: 'claude_desktop_config.json',
     restartHint: 'Claude Desktop',
     format: 'mcp-json',
-    description: 'Adds the HTTP UI HUB server to Claude Desktop configuration.',
+    description: 'Adds the HTTP UI HUB server to Claude configuration.',
     placeholderConfig: jsonPlaceholder('http'),
   },
   {
-    id: 'claude-code',
-    label: 'Claude Code',
-    configHint: 'claude mcp add',
-    restartHint: 'Claude Code',
-    format: 'claude-code',
-    description: 'Registers UI HUB via the Claude Code CLI MCP command.',
-    placeholderConfig: 'claude mcp add ui-hub --transport http https://www.uihub.codes/api/mcp --header "Authorization: Bearer YOUR_UI_HUB_API_KEY"',
+    id: 'cursor',
+    label: 'Cursor',
+    configHint: '.cursor/mcp.json',
+    restartHint: 'Cursor',
+    format: 'mcp-json',
+    description: 'Writes the UI HUB server into your project or global Cursor mcp.json.',
+    placeholderConfig: jsonPlaceholder('plain'),
   },
   {
     id: 'codex',
-    label: 'OpenAI Codex',
+    label: 'Codex',
     configHint: '~/.codex/config.toml',
     restartHint: 'OpenAI Codex',
     format: 'codex-toml',
@@ -103,17 +91,31 @@ export const SETUP_EDITORS: readonly SetupEditorOption[] = [
     placeholderConfig: '[mcp_servers.ui-hub]\nurl = "https://www.uihub.codes/api/mcp"\nhttp_headers = { "Authorization" = "Bearer YOUR_UI_HUB_API_KEY" }',
   },
   {
-    id: 'other',
-    label: 'Other MCP client',
-    configHint: '.cursor/mcp.json',
-    restartHint: 'your MCP client',
+    id: 'lovable',
+    label: 'Lovable',
+    configHint: 'Settings → Integrations → MCP',
+    restartHint: 'Lovable',
     format: 'mcp-json',
-    description: 'Generates a standard HTTP MCP config any client can use.',
+    description: 'Generates the standard HTTP MCP JSON to paste in Lovable Integrations.',
+    placeholderConfig: jsonPlaceholder('plain'),
+  },
+  {
+    id: 'advance',
+    label: 'Advance',
+    configHint: '.cursor/mcp.json',
+    restartHint: 'Advance',
+    format: 'mcp-json',
+    description: 'Generates a standard HTTP MCP config for Advance.',
     placeholderConfig: jsonPlaceholder('plain'),
   },
 ];
 
 export function setupEditorById(id: string | null | undefined): SetupEditorOption | undefined {
-  if (!id) return undefined;
-  return SETUP_EDITORS.find((editor) => editor.id === id);
+  const normalized = normalizeSetupEditor(id);
+  if (!normalized) return undefined;
+  return SETUP_EDITORS.find((editor) => editor.id === normalized);
+}
+
+export function isAcceptedManualEditor(id: string): id is ManualEditorId {
+  return (MANUAL_EDITORS as readonly string[]).includes(id);
 }

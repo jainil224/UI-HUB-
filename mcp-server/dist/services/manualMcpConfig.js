@@ -5,15 +5,42 @@ import { createCliSession, toMs } from './cliSessionService.js';
 import { assertAccountActive } from './strictFirebaseAuth.js';
 import { recordCliAuthEvent } from './cliAuthEvents.js';
 import { recordAudit } from './auditService.js';
-export const MANUAL_EDITORS = [
-    'cursor',
-    'windsurf',
+/** Exact "Works in" agent order from frontend/src/data/mcpAgents.ts. */
+export const WEBSITE_AGENT_EDITORS = [
     'antigravity',
+    'claude',
+    'cursor',
+    'codex',
+    'lovable',
+    'advance',
+];
+/** Legacy editor IDs remain valid for already-issued apply payloads and direct API calls. */
+export const LEGACY_MANUAL_EDITORS = [
+    'windsurf',
     'claude-desktop',
     'claude-code',
-    'codex',
     'other',
 ];
+export const MANUAL_EDITORS = [
+    ...WEBSITE_AGENT_EDITORS,
+    ...LEGACY_MANUAL_EDITORS,
+];
+const EDITOR_ALIASES = {
+    'claude-desktop': 'claude',
+    'claude-code': 'claude',
+    other: 'advance',
+    windsurf: 'cursor',
+};
+export function normalizeManualEditor(id) {
+    const clean = id.trim().toLowerCase();
+    if (WEBSITE_AGENT_EDITORS.includes(clean)) {
+        return clean;
+    }
+    if (MANUAL_EDITORS.includes(clean)) {
+        return EDITOR_ALIASES[clean] ?? null;
+    }
+    return null;
+}
 const DASHBOARD_URL = 'https://www.uihub.codes/dashboard/mcp';
 function escapeTomlString(value) {
     return value.replace(/\\/g, '\\\\').replace(/"/g, '\\"');
@@ -35,6 +62,7 @@ function editorNativeConfig(editor, endpoint, token) {
                 configHint: '~/.codex/config.toml',
                 restartHint: 'OpenAI Codex',
             };
+        case 'claude':
         case 'claude-desktop':
             return {
                 format: 'mcp-json',
@@ -49,11 +77,15 @@ function editorNativeConfig(editor, endpoint, token) {
         case 'cursor':
         case 'windsurf':
         case 'antigravity':
+        case 'lovable':
+        case 'advance':
         case 'other': {
             const hints = {
                 cursor: { configHint: '.cursor/mcp.json', restartHint: 'Cursor' },
                 windsurf: { configHint: '.windsurf/mcp.json', restartHint: 'Windsurf' },
                 antigravity: { configHint: '.antigravity/mcp.json', restartHint: 'Antigravity' },
+                lovable: { configHint: 'Settings \u2192 Integrations \u2192 MCP', restartHint: 'Lovable' },
+                advance: { configHint: '.cursor/mcp.json', restartHint: 'Advance' },
                 other: { configHint: '.cursor/mcp.json', restartHint: 'your MCP client' },
             };
             return {

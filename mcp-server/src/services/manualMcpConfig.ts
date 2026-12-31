@@ -15,16 +15,48 @@ import { assertAccountActive, type StrictFirebaseIdentity } from './strictFireba
 import { recordCliAuthEvent } from './cliAuthEvents.js';
 import { recordAudit } from './auditService.js';
 
-export const MANUAL_EDITORS = [
-  'cursor',
-  'windsurf',
+/** Exact "Works in" agent order from frontend/src/data/mcpAgents.ts. */
+export const WEBSITE_AGENT_EDITORS = [
   'antigravity',
+  'claude',
+  'cursor',
+  'codex',
+  'lovable',
+  'advance',
+] as const;
+export type WebsiteAgentEditorId = (typeof WEBSITE_AGENT_EDITORS)[number];
+
+/** Legacy editor IDs remain valid for already-issued apply payloads and direct API calls. */
+export const LEGACY_MANUAL_EDITORS = [
+  'windsurf',
   'claude-desktop',
   'claude-code',
-  'codex',
   'other',
 ] as const;
+
+export const MANUAL_EDITORS = [
+  ...WEBSITE_AGENT_EDITORS,
+  ...LEGACY_MANUAL_EDITORS,
+] as const;
 export type ManualEditorId = (typeof MANUAL_EDITORS)[number];
+
+const EDITOR_ALIASES: Partial<Record<ManualEditorId, WebsiteAgentEditorId>> = {
+  'claude-desktop': 'claude',
+  'claude-code': 'claude',
+  other: 'advance',
+  windsurf: 'cursor',
+};
+
+export function normalizeManualEditor(id: string): WebsiteAgentEditorId | null {
+  const clean = id.trim().toLowerCase();
+  if ((WEBSITE_AGENT_EDITORS as readonly string[]).includes(clean)) {
+    return clean as WebsiteAgentEditorId;
+  }
+  if ((MANUAL_EDITORS as readonly string[]).includes(clean)) {
+    return EDITOR_ALIASES[clean as ManualEditorId] ?? null;
+  }
+  return null;
+}
 
 export interface ManualConfigInput {
   userCode: string;
@@ -65,6 +97,7 @@ function editorNativeConfig(editor: ManualEditorId, endpoint: string, token: str
         configHint: '~/.codex/config.toml',
         restartHint: 'OpenAI Codex',
       };
+    case 'claude':
     case 'claude-desktop':
       return {
         format: 'mcp-json',
@@ -79,11 +112,15 @@ function editorNativeConfig(editor: ManualEditorId, endpoint: string, token: str
     case 'cursor':
     case 'windsurf':
     case 'antigravity':
+    case 'lovable':
+    case 'advance':
     case 'other': {
-      const hints: Record<typeof editor, { configHint: string; restartHint: string }> = {
+      const hints: Record<string, { configHint: string; restartHint: string }> = {
         cursor: { configHint: '.cursor/mcp.json', restartHint: 'Cursor' },
         windsurf: { configHint: '.windsurf/mcp.json', restartHint: 'Windsurf' },
         antigravity: { configHint: '.antigravity/mcp.json', restartHint: 'Antigravity' },
+        lovable: { configHint: 'Settings \u2192 Integrations \u2192 MCP', restartHint: 'Lovable' },
+        advance: { configHint: '.cursor/mcp.json', restartHint: 'Advance' },
         other: { configHint: '.cursor/mcp.json', restartHint: 'your MCP client' },
       };
       return {

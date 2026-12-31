@@ -12,6 +12,12 @@ const h = vi.hoisted(() => ({
     'fb-user-1': { uid: 'user-1', email: 'u1@example.com', name: 'User One', email_verified: true },
     'fb-user-2': { uid: 'user-2', email: 'u2@example.com', name: 'User Two', email_verified: true },
     'fb-admin': { uid: 'admin-uid', email: 'admin@example.com', name: 'Admin', email_verified: true },
+    'fb-agent-antigravity': { uid: 'agent-antigravity', email: 'antigravity@example.com', name: 'Antigravity', email_verified: true },
+    'fb-agent-claude': { uid: 'agent-claude', email: 'claude@example.com', name: 'Claude', email_verified: true },
+    'fb-agent-cursor': { uid: 'agent-cursor', email: 'cursor@example.com', name: 'Cursor', email_verified: true },
+    'fb-agent-codex': { uid: 'agent-codex', email: 'codex@example.com', name: 'Codex', email_verified: true },
+    'fb-agent-lovable': { uid: 'agent-lovable', email: 'lovable@example.com', name: 'Lovable', email_verified: true },
+    'fb-agent-advance': { uid: 'agent-advance', email: 'advance@example.com', name: 'Advance', email_verified: true },
   } as Record<string, { uid: string; email: string; name: string; email_verified: boolean }>,
 }));
 
@@ -865,7 +871,7 @@ describe('Manual MCP config endpoint', () => {
     expect(meAfter.status).toBe(401);
   });
 
-  it('returns correct native formats for all seven explicit editors', async () => {
+  it('returns correct native formats for all 6 website agents and legacy editor IDs', async () => {
     const cases = [
       { editor: 'cursor', format: 'mcp-json', hint: '.cursor/mcp.json' },
       { editor: 'windsurf', format: 'mcp-json', hint: '.windsurf/mcp.json' },
@@ -874,11 +880,18 @@ describe('Manual MCP config endpoint', () => {
       { editor: 'claude-code', format: 'claude-code', hint: 'claude mcp add' },
       { editor: 'codex', format: 'codex-toml', hint: '~/.codex/config.toml' },
       { editor: 'other', format: 'mcp-json', hint: '.cursor/mcp.json' },
+      { editor: 'antigravity', format: 'mcp-json', hint: '.antigravity/mcp.json' },
+      { editor: 'claude', format: 'mcp-json', hint: 'claude_desktop_config.json' },
+      { editor: 'cursor', format: 'mcp-json', hint: '.cursor/mcp.json' },
+      { editor: 'codex', format: 'codex-toml', hint: '~/.codex/config.toml' },
+      { editor: 'lovable', format: 'mcp-json', hint: 'Settings \u2192 Integrations \u2192 MCP' },
+      { editor: 'advance', format: 'mcp-json', hint: '.cursor/mcp.json' },
     ];
     for (const c of cases) {
       const dev = await startDevice();
       const bs = await getBrowserCsrf();
-      const res = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: c.editor }, 'fb-user-1');
+      const fbToken = 'fb-agent-' + c.editor in h.fbUsers ? 'fb-agent-' + c.editor : 'fb-user-1';
+      const res = await browserPost('/api/cli/auth/manual-config', bs, { user_code: dev.userCode, editor: c.editor }, fbToken);
       expect(res.status).toBe(200);
       expect(res.body.editor).toBe(c.editor);
       expect(res.body.config_format).toBe(c.format);
@@ -887,7 +900,7 @@ describe('Manual MCP config endpoint', () => {
         const entry = res.body.config.mcpServers['ui-hub'];
         expect(entry.url).toBe('https://www.uihub.codes/api/mcp');
         expect(entry.headers.Authorization.startsWith('Bearer uh_cli_')).toBe(true);
-        if (c.editor === 'claude-desktop') expect(entry.type).toBe('http');
+        if (c.editor === 'claude-desktop' || c.editor === 'claude') expect(entry.type).toBe('http');
       } else if (c.format === 'claude-code') {
         expect(res.body.config.startsWith('claude mcp add ui-hub --transport http https://www.uihub.codes/api/mcp --header "Authorization: Bearer uh_cli_')).toBe(true);
       } else {
@@ -1024,7 +1037,7 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(badEditor.status).toBe(400);
   });
 
-  it('serves hardened HTML, CSS, JS and setup/meta with all 7 editors', async () => {
+  it('serves hardened HTML, CSS, JS and setup/meta with the 6 website agents', async () => {
     const html = await request(app).get('/api/cli/auth/setup?user_code=ABCD-EFGH&mode=manual&editor=codex').set(secHeaders());
     expect(html.status).toBe(200);
     expect(html.headers['content-type']).toContain('text/html');
@@ -1050,7 +1063,8 @@ describe('MCP server hosted two-mode setup page', () => {
     const js = await request(app).get('/api/cli/auth/setup.js').set(secHeaders());
     expect(js.status).toBe(200);
     expect(js.headers['content-type']).toContain('application/javascript');
-    expect(js.text).toContain('Generate MCP');
+    expect(js.text).toContain('Create MCP key');
+    expect(js.text).toContain('Manual MCP key');
     expect(js.text).toContain('Copy MCP');
     expect(js.text).toContain('Confirm & Connect');
 
@@ -1060,7 +1074,7 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(meta.body.status).toBe('pending');
     expect(meta.body.user_code).toBe(dev.userCode);
     expect(meta.body.editors.map((e: any) => e.id)).toEqual([
-      'cursor', 'windsurf', 'antigravity', 'claude-desktop', 'claude-code', 'codex', 'other',
+      'antigravity', 'claude', 'cursor', 'codex', 'lovable', 'advance',
     ]);
     expect(meta.body.firebase === null || typeof meta.body.firebase.apiKey === 'string').toBe(true);
     const routeSource = readFileSync(new URL('../src/routes/cliAuth.ts', import.meta.url), 'utf8');
