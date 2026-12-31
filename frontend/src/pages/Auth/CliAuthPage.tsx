@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, useLocation } from 'react-router-dom';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { AnimatePresence } from 'motion/react';
 import {
     GoogleAuthProvider,
@@ -28,10 +28,7 @@ import {
     AuthDivider,
     AuthError,
     AuthField,
-    AuthHeader,
     AuthShell,
-    AuthSocialButton,
-    AuthSubmit,
 } from '../../components/ui/AuthShell';
 import {
     CliAuthApiError,
@@ -50,6 +47,7 @@ import {
 } from '../../services/cliAuth';
 import { formatAuthError } from '../../utils/authUtils';
 import { useSeo } from '../../components/Seo';
+import { CliAuthGlassButton, CliAuthGlassSurface, CliAuthHeading } from '../../components/ui/CliAuthGlass';
 
 const GoogleIcon = (
     <svg className="h-4 w-4 shrink-0" viewBox="0 0 24 24">
@@ -67,6 +65,7 @@ function formatRemaining(totalSeconds: number): string {
     return `${mins}:${secs < 10 ? '0' : ''}${secs}`;
 }
 export default function CliAuthPage() {
+    const navigate = useNavigate();
     useSeo({
         title: 'Authorize CLI | UI HUB',
         description: 'Authorize the UI HUB command-line tool to access your UI HUB account.',
@@ -366,32 +365,38 @@ export default function CliAuthPage() {
         );
     };
     const renderCodeForm = (submitLabel = 'Continue') => (
-        <form onSubmit={handleCodeSubmit} className="space-y-3">
-            <AuthField
-                id="cli-user-code"
-                name="user_code"
-                label="CODE (XXXX-XXXX)"
-                icon={<KeyRound size={16} />}
-                value={codeInput}
-                onChange={(v) => setCodeInput(normalizeUserCodeInput(v))}
-                autoComplete="off"
-                required
-            />
-            <AuthSubmit label={submitLabel} loading={lookupLoading} icon={<Terminal size={16} />} />
-        </form>
+        <CliAuthGlassSurface className="mt-6 p-5 sm:p-6">
+            <form onSubmit={handleCodeSubmit} className="flex flex-col gap-3">
+                <AuthField
+                    id="cli-user-code"
+                    name="user_code"
+                    label="CODE (XXXX-XXXX)"
+                    icon={<KeyRound size={16} />}
+                    value={codeInput}
+                    onChange={(v) => setCodeInput(normalizeUserCodeInput(v))}
+                    autoComplete="off"
+                    className="rounded-2xl !border !border-white/25 bg-white/10 backdrop-blur-xl"
+                    required
+                />
+                <CliAuthGlassButton type="submit" disabled={lookupLoading}>
+                    {lookupLoading ? <Loader2 size={16} className="animate-spin" /> : <Terminal size={16} />}
+                    <span>{submitLabel}</span>
+                </CliAuthGlassButton>
+            </form>
+        </CliAuthGlassSurface>
     );
 
     const renderTerminal = () => {
         if (terminal === 'approved') {
             return (
                 <>
-                    <AuthHeader
+                    <CliAuthHeading
                         title="CONNECTED"
                         subtitle={directConnect ? 'Your AI editor is connected to UI HUB.' : 'UI HUB CLI connected successfully.'}
                     />
-                    <div className="mt-4 rounded-[10px] border border-emerald-400/30 bg-emerald-400/10 p-4 text-sm leading-relaxed text-emerald-100">
+                    <CliAuthGlassSurface className="mt-6 p-5 text-sm leading-relaxed text-emerald-50">
                         <div className="flex items-start gap-3">
-                            <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-300" />
+                            <CheckCircle2 size={20} className="mt-0.5 shrink-0 text-emerald-200" />
                             <div>
                                 <p className="font-medium text-white">
                                     {directConnect ? 'UI HUB is connected to your AI editor.' : 'UI HUB CLI connected successfully.'}
@@ -403,24 +408,13 @@ export default function CliAuthPage() {
                                 </p>
                             </div>
                         </div>
-                    </div>
-                    <p className="mt-3 text-xs leading-relaxed text-white/50">
+                    </CliAuthGlassSurface>
+                    <p className="mt-5 text-center text-[13px] font-medium leading-relaxed text-white/95 drop-shadow-[0_1px_10px_rgba(0,0,0,0.85)]">
                         Your browser never receives your CLI session token. Credentials were sent only to the terminal that requested this code.
                     </p>
                     <div className="mt-5 flex flex-col gap-2.5 sm:flex-row">
-                        <button
-                            type="button"
-                            onClick={() => window.close()}
-                            className="flex h-11 flex-1 items-center justify-center rounded-[10px] bg-white px-4 text-sm font-medium text-black transition-colors hover:bg-white/85"
-                        >
-                            Close this tab
-                        </button>
-                        <Link
-                            to="/"
-                            className="flex h-11 flex-1 items-center justify-center rounded-[10px] border border-white/20 bg-white/[0.04] px-4 text-sm font-medium text-white transition-colors hover:bg-white/10"
-                        >
-                            Return to UI HUB
-                        </Link>
+                        <CliAuthGlassButton onClick={() => window.close()}>Close this tab</CliAuthGlassButton>
+                        <CliAuthGlassButton primary={false} onClick={() => navigate('/')}>Return to UI HUB</CliAuthGlassButton>
                     </div>
                 </>
             );
@@ -465,76 +459,66 @@ export default function CliAuthPage() {
 
         return (
             <>
-                <AuthHeader title={info.title} subtitle={info.subtitle} />
-                <div className={`mt-4 rounded-[10px] border p-4 text-sm leading-relaxed ${info.tone}`}>
+                <CliAuthHeading title={info.title} subtitle={info.subtitle} />
+                <CliAuthGlassSurface className="mt-6 p-5 text-sm leading-relaxed text-white/90">
                     <div className="flex items-start gap-3">
                         <Icon size={20} className="mt-0.5 shrink-0" />
                         <div>
                             <p>{info.body}</p>
                             {code && terminal !== 'invalid' ? (
-                                <p className="mt-2 font-mono text-xs text-white/60">Request code: {code}</p>
+                                <p className="mt-2 font-mono text-xs text-white/90">Request code: {code}</p>
                             ) : null}
                         </div>
                     </div>
-                </div>
+                </CliAuthGlassSurface>
                 {terminal === 'invalid' || terminal === 'expired' ? (
                     <div className="mt-4">
                         {codeNotice ? <p className="mb-3 text-xs text-amber-200">{codeNotice}</p> : null}
                         {renderCodeForm('Check another code')}
                     </div>
                 ) : null}
-                <button
-                    type="button"
-                    onClick={handleTryAnotherCode}
-                    className="mt-4 w-full rounded-[10px] border border-white/20 bg-white/[0.04] px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-white/10"
-                >
+                <CliAuthGlassButton primary={false} className="mt-4" onClick={handleTryAnotherCode}>
                     Enter a different code
-                </button>
+                </CliAuthGlassButton>
             </>
         );
     };
-    const footerNote = (
-        <p className="text-[11px] leading-relaxed text-white/45">
-            Private CLI authorization page. UI HUB will never ask you to paste a token or password here for someone else.
-        </p>
-    );
-
     return (
-        <AuthShell footer={footerNote}>
+        <AuthShell variant="immersive">
             {terminal ? renderTerminal() : null}
 
             {!terminal && !lookup && lookupLoading ? (
                 <>
-                    <AuthHeader title="CHECKING CODE" subtitle="Validating your CLI sign-in request..." />
-                    <div className="mt-6 flex items-center gap-3 rounded-[10px] border border-white/15 bg-white/[0.04] p-4 text-sm text-white/75">
+                    <CliAuthHeading title="CHECKING CODE" subtitle="Validating your CLI sign-in request..." />
+                    <CliAuthGlassSurface className="mt-6 flex items-center gap-3 p-5 text-sm text-white/85">
                         <Loader2 size={18} className="animate-spin" />
                         <span>Contacting UI HUB securely...</span>
-                    </div>
+                    </CliAuthGlassSurface>
                 </>
             ) : null}
 
             {!terminal && !lookup && !lookupLoading ? (
                 <>
-                    <AuthHeader
+                    <CliAuthHeading
                         title="CONNECT CLI"
                         subtitle="Enter the code shown by UI HUB CLI in your terminal."
                     />
                     {codeNotice ? (
                         <div className="mt-3">
-                            <AuthError message={codeNotice} />
+                            <AuthError message={codeNotice} className="rounded-2xl" />
                         </div>
                     ) : null}
                     {lookupError ? (
                         <AnimatePresence>
                             <div className="mt-3">
-                                <AuthError message={lookupError} />
+                                <AuthError message={lookupError} className="rounded-2xl" />
                             </div>
                         </AnimatePresence>
                     ) : null}
                     <div className="mt-4">
                         {renderCodeForm('Continue to sign in')}
                     </div>
-                    <p className="mt-4 text-xs leading-relaxed text-white/50">
+                    <p className="mt-5 text-center text-[13px] font-medium leading-relaxed text-white drop-shadow-[0_1px_10px_rgba(0,0,0,0.85)]">
                         Only use codes generated by your own terminal session. Starting a code request never approves access by itself.
                     </p>
                 </>
@@ -542,171 +526,157 @@ export default function CliAuthPage() {
 
             {!terminal && lookup && authContextLoading ? (
                 <>
-                    <AuthHeader title="LOADING ACCOUNT" subtitle="Checking your UI HUB session..." />
-                    <div className="mt-6 flex items-center gap-3 rounded-[10px] border border-white/15 bg-white/[0.04] p-4 text-sm text-white/75">
+                    <CliAuthHeading title="LOADING ACCOUNT" subtitle="Checking your UI HUB session..." />
+                    <CliAuthGlassSurface className="mt-6 flex items-center gap-3 p-5 text-sm text-white/85">
                         <Loader2 size={18} className="animate-spin" />
                         <span>Loading your account...</span>
-                    </div>
+                    </CliAuthGlassSurface>
                 </>
             ) : null}
 
             {!terminal && lookup && !authContextLoading && user ? (
                 <>
-                    <AuthHeader
+                    <CliAuthHeading
                         title={directConnect ? 'CONNECT YOUR AI EDITOR' : 'CONNECT CLI?'}
                         subtitle={directConnect
                             ? 'One click connects UI HUB to your terminal and AI editor.'
                             : 'UI HUB CLI wants to access your UI HUB account.'}
                     />
-                    <div className="mt-3 rounded-[10px] border border-white/15 bg-white/[0.04] p-3.5">
+                    <CliAuthGlassSurface className="mt-6 p-5">
                         <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0">
                                 <p className="truncate text-sm font-medium text-white">{user.email || user.displayName || 'UI HUB account'}</p>
-                                <p className="mt-0.5 text-xs text-white/55">
-                                    Plan: <span className="font-medium text-white/85">{tierLabel}</span>
+                                <p className="mt-0.5 text-xs text-white/90">
+                                    Plan: <span className="font-medium text-white">{tierLabel}</span>
                                 </p>
                             </div>
-                            <button
-                                type="button"
-                                onClick={handleSwitchAccount}
-                                disabled={!!actionLoading}
-                                className="shrink-0 rounded-md border border-white/15 bg-white/[0.04] px-2.5 py-1.5 text-[11px] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
-                            >
+                            <CliAuthGlassButton primary={false} className="!min-h-0 !w-auto shrink-0 !rounded-full px-3 py-1.5 text-[10px]" onClick={handleSwitchAccount} disabled={!!actionLoading}>
                                 Switch account
-                            </button>
+                            </CliAuthGlassButton>
                         </div>
-                        <div className="mt-3 border-t border-white/10 pt-2.5 text-xs text-white/65">
+                        <div className="mt-3 border-t border-white/20 pt-2.5 text-xs text-white/90">
                             <p>
-                                <span className="text-white/90">{lookup.client_name}</span>
+                                <span className="text-white">{lookup.client_name}</span>
                                 {lookup.device_name ? ` | ${lookup.device_name}` : ''}
                                 {lookup.os ? ` | ${lookup.os}` : ''}
                                 {lookup.cli_version ? ` | v${lookup.cli_version}` : ''}
                             </p>
-                            <div className="mt-1 flex items-center justify-between text-white/50">
-                                <span>Code: <span className="font-mono text-white/80">{code}</span></span>
+                            <div className="mt-1 flex items-center justify-between text-white/90">
+                                <span>Code: <span className="font-mono text-white">{code}</span></span>
                                 <span className={secondsLeft < 60 ? 'text-amber-300' : ''}>Expires in {formatRemaining(secondsLeft)}</span>
                             </div>
                         </div>
-                    </div>
-
-                    {directConnect ? (
-                        <div className="mt-3 rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2.5">
-                            <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-white/50">Permissions granted</p>
-                            <p className="mt-1 text-[12px] leading-relaxed text-white/75">
-                                {lookup.scopes.map((s) => s.label).join(', ')}
-                            </p>
-                        </div>
-                    ) : (
-                        <div className="mt-3 space-y-2">
-                            <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-white/50">Permissions requested</p>
-                            {lookup.scopes.map((scope) => (
-                                <div key={scope.id} className="rounded-lg border border-white/10 bg-white/[0.025] px-3 py-2">
-                                    <AuthCheckbox checked={selectedScopes.includes(scope.id)} onChange={() => toggleScope(scope.id)}>
-                                        <span className="block text-[13px] font-medium text-white">{scope.label}</span>
-                                        <span className="mt-0.5 block text-[11px] leading-snug text-white/50">{scope.description}</span>
-                                    </AuthCheckbox>
+                        <div className="mt-3 border-t border-white/20 pt-2.5">
+                            {directConnect ? (
+                                <>
+                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/85">Permissions granted</p>
+                                    <p className="mt-1.5 text-[13px] leading-relaxed text-white/95">
+                                        {lookup.scopes.map((s) => s.label).join(', ')}
+                                    </p>
+                                </>
+                            ) : (
+                                <div className="flex flex-col gap-2.5">
+                                    <p className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/85">Permissions requested</p>
+                                    {lookup.scopes.map((scope) => (
+                                        <AuthCheckbox key={scope.id} checked={selectedScopes.includes(scope.id)} onChange={() => toggleScope(scope.id)}>
+                                            <span className="block text-[13px] font-medium text-white">{scope.label}</span>
+                                            <span className="mt-0.5 block text-[11px] leading-snug text-white/85">{scope.description}</span>
+                                        </AuthCheckbox>
+                                    ))}
                                 </div>
-                            ))}
+                            )}
                         </div>
-                    )}
+                    </CliAuthGlassSurface>
 
                     <AnimatePresence>
                         {actionError ? (
                             <div className="mt-3">
-                                <AuthError message={actionError} />
+                                <AuthError message={actionError} className="rounded-2xl" />
                             </div>
                         ) : null}
                     </AnimatePresence>
 
-                    <div className="mt-3">
-                        <button
-                            type="button"
-                            onClick={directConnect ? handleConnectClick : handleApproveClick}
-                            disabled={!!actionLoading}
-                            className="flex h-11 w-full items-center justify-center gap-2 rounded-[10px] border border-white/40 bg-white text-[14px] font-medium text-black transition-colors hover:bg-white/85 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
+                    <div className="mt-4 flex flex-col gap-2.5">
+                        <CliAuthGlassButton onClick={directConnect ? handleConnectClick : handleApproveClick} disabled={!!actionLoading}>
                             {actionLoading === 'approve' ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
                             <span>{directConnect ? 'Connect' : 'Approve connection'}</span>
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleCancelClick}
-                            disabled={!!actionLoading}
-                            className="mt-2 flex h-11 w-full items-center justify-center rounded-[10px] border border-white/20 bg-white/[0.04] text-[14px] font-medium text-white transition-colors hover:bg-white/10 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
+                        </CliAuthGlassButton>
+                        <CliAuthGlassButton primary={false} onClick={handleCancelClick} disabled={!!actionLoading}>
                             {actionLoading === 'cancel' ? <Loader2 size={16} className="animate-spin" /> : <span>Cancel</span>}
-                        </button>
-                        <p className="mt-2 text-center text-[11px] text-white/45">Cancel denies this request and stops the CLI sign-in.</p>
+                        </CliAuthGlassButton>
                     </div>
                 </>
             ) : null}
 
             {!terminal && lookup && !authContextLoading && !user ? (
                 <>
-                    <AuthHeader
+                    <CliAuthHeading
                         title={directConnect ? 'CONNECT YOUR AI EDITOR' : 'CONNECT CLI'}
                         subtitle={directConnect
                             ? 'Sign in once to connect UI HUB to your terminal and AI editor.'
                             : 'Sign in to your UI HUB account to review and approve CLI access.'}
                     />
 
-                    <div className="mt-3 rounded-[10px] border border-white/15 bg-white/[0.04] px-3.5 py-2.5 text-xs text-white/70">
+                    <CliAuthGlassSurface className="mt-6 p-5 text-xs text-white/80">
                         <div className="flex items-center justify-between">
                             <span className="font-medium text-white/90">{lookup.client_name}</span>
                             <span className="font-mono text-white/85">{code}</span>
                         </div>
-                        <p className="mt-1 text-white/50">
+                        <p className="mt-1 text-white/85">
                             Requested: {lookup.scopes.map((s) => s.label).join(', ')}
                         </p>
-                    </div>
-
-                    {needsReauth ? (
-                        <p className="mt-3 rounded-md border border-amber-400/30 bg-amber-400/10 px-3 py-2 text-xs text-amber-100">
-                            Sign in again to continue this same CLI request.
-                        </p>
-                    ) : null}
+                        {needsReauth ? (
+                            <p className="mt-3 text-amber-100">Sign in again to continue this same CLI request.</p>
+                        ) : null}
+                    </CliAuthGlassSurface>
 
                     <AnimatePresence>
                         {authError ? (
                             <div className="mt-3">
-                                <AuthError message={authError} />
+                                <AuthError message={authError} className="rounded-2xl" />
                             </div>
                         ) : null}
                     </AnimatePresence>
 
-                    <div className="mt-3">
-                        <AuthSocialButton label={directConnect ? 'Connect with Google' : 'Continue with Google'} icon={GoogleIcon} onClick={handleGoogleSignIn} loading={socialLoading === 'google'} />
-                    </div>
+                    <CliAuthGlassSurface className="mt-3 p-5 sm:p-6">
+                        <CliAuthGlassButton primary={false} onClick={handleGoogleSignIn} disabled={socialLoading === 'google'}>
+                            {socialLoading === 'google' ? <Loader2 size={16} className="animate-spin" /> : GoogleIcon}
+                            <span>{directConnect ? 'Connect with Google' : 'Continue with Google'}</span>
+                        </CliAuthGlassButton>
 
-                    <div className="my-3">
-                        <AuthDivider label={authMode === 'signin' ? 'OR SIGN IN WITH EMAIL' : 'OR CREATE AN ACCOUNT'} />
-                    </div>
+                        <div className="my-4">
+                            <AuthDivider label={authMode === 'signin' ? 'OR SIGN IN WITH EMAIL' : 'OR CREATE AN ACCOUNT'} className="bg-transparent" />
+                        </div>
 
-                    <form onSubmit={handleEmailSubmit} className="space-y-2.5">
-                        <AuthField id="cli-email" name="email" label="EMAIL ADDRESS" type="email" icon={<Mail size={16} />} value={email} onChange={setEmail} autoComplete="email" required />
-                        <AuthField id="cli-password" name="password" label="PASSWORD" type="password" icon={<Lock size={16} />} value={password} onChange={setPassword} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} required />
-                        {authMode === 'signup' ? (
-                            <AuthField id="cli-confirm-password" name="confirmPassword" label="CONFIRM PASSWORD" type="password" icon={<Lock size={16} />} value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" required />
-                        ) : null}
-                        <AuthSubmit label={directConnect ? (authMode === 'signin' ? 'Sign in and connect' : 'Create account and connect') : (authMode === 'signin' ? 'Sign in and continue' : 'Create account and continue')} loading={authLoading} />
-                    </form>
+                        <form onSubmit={handleEmailSubmit} className="flex flex-col gap-2.5">
+                            <AuthField id="cli-email" name="email" label="EMAIL ADDRESS" type="email" icon={<Mail size={16} />} value={email} onChange={setEmail} autoComplete="email" className="rounded-2xl !border !border-white/25 bg-white/10 backdrop-blur-xl" required />
+                            <AuthField id="cli-password" name="password" label="PASSWORD" type="password" icon={<Lock size={16} />} value={password} onChange={setPassword} autoComplete={authMode === 'signin' ? 'current-password' : 'new-password'} className="rounded-2xl !border !border-white/25 bg-white/10 backdrop-blur-xl" required />
+                            {authMode === 'signup' ? (
+                                <AuthField id="cli-confirm-password" name="confirmPassword" label="CONFIRM PASSWORD" type="password" icon={<Lock size={16} />} value={confirmPassword} onChange={setConfirmPassword} autoComplete="new-password" className="rounded-2xl !border !border-white/25 bg-white/10 backdrop-blur-xl" required />
+                            ) : null}
+                            <CliAuthGlassButton type="submit" disabled={authLoading}>
+                                {authLoading ? <Loader2 size={16} className="animate-spin" /> : <ShieldCheck size={16} />}
+                                <span>{directConnect ? (authMode === 'signin' ? 'Sign in and connect' : 'Create account and connect') : (authMode === 'signin' ? 'Sign in and continue' : 'Create account and continue')}</span>
+                            </CliAuthGlassButton>
+                        </form>
 
-                    <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-xs text-white/60">
-                        <button
-                            type="button"
-                            onClick={() => { setAuthMode(authMode === 'signin' ? 'signup' : 'signin'); setAuthError(''); }}
-                            className="font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
-                        >
-                            {authMode === 'signin' ? 'New to UI HUB? Create an account' : 'Already have an account? Sign in'}
-                        </button>
-                        <button
-                            type="button"
-                            onClick={handleTryAnotherCode}
-                            className="text-white/50 hover:text-white"
-                        >
-                            Change code
-                        </button>
-                    </div>
+                        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-white/65">
+                            <button
+                                type="button"
+                                onClick={() => { setAuthMode(authMode === 'signin' ? 'signup' : 'signin'); setAuthError(''); }}
+                                className="font-medium text-white underline decoration-white/30 underline-offset-4 hover:decoration-white"
+                            >
+                                {authMode === 'signin' ? 'New to UI HUB? Create an account' : 'Already have an account? Sign in'}
+                            </button>
+                            <button
+                                type="button"
+                                onClick={handleTryAnotherCode}
+                                className="text-white/85 hover:text-white"
+                            >
+                                Change code
+                            </button>
+                        </div>
+                    </CliAuthGlassSurface>
                 </>
             ) : null}
         </AuthShell>

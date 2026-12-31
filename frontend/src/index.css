@@ -900,6 +900,28 @@ html {
   /* Firefox */
 }
 
+/* Auth shell left column: always-scrollable with a visible brand-blue thumb */
+.auth-scrollbar {
+  scrollbar-width: thin;
+  scrollbar-color: #3D5CFF transparent;
+}
+
+.auth-scrollbar::-webkit-scrollbar {
+  width: 6px;
+}
+
+.auth-scrollbar::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.auth-scrollbar::-webkit-scrollbar-thumb {
+  background: #3D5CFF;
+  border-radius: 0;
+}
+
+.auth-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: #5B75FF;
+}
 /* Rendering Optimizations */
 .sharp-rendering {
   image-rendering: -webkit-optimize-contrast;

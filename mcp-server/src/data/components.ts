@@ -283,7 +283,9 @@ const CATEGORY_MAP: Record<string, string> = {
   "coding": "scroll",
   "tunnel-scroll": "image-interaction",
   "smoke-wind-footer": "footer",
-  "cosmic-rosette": "gradient"
+  "cosmic-rosette": "gradient",
+  "animated-flow": "interactive-background",
+  "liquid-glass-control-center": "effect"
 };
 
 // id -> common dependencies
@@ -482,6 +484,8 @@ const DEPENDENCIES_MAP: Record<string, string[]> = {
   'tunnel-scroll': ["react","framer-motion"],
   'smoke-wind-footer': ["react"],
   'cosmic-rosette': ["react"],
+  'animated-flow': ["react","three","@react-three/fiber","@react-three/drei"],
+  'liquid-glass-control-center': ["react","framer-motion"],
 };
 
 function humanizeId(id: string): string {

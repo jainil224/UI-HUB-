@@ -6,6 +6,10 @@
 import * as ringImageSourceModule from './ring-image-source.html?raw';
 import * as dealWheelSourceModule from './deal-wheel-source.html?raw';
 import * as terminalUISourceModule from '../components/ui/TerminalUI.tsx?raw';
+import * as animatedFlowSourceModule from '../components/lightswind/animated-flow.tsx?raw';
+import * as liquidGlassControlCenterSourceModule from '../components/lightswind/liquid-glass-control-center.tsx?raw';
+import * as liquidGlassCoreSourceModule from '../components/lightswind/liquid-glass-core.tsx?raw';
+import * as liquidGlassEngineSourceModule from '../components/lightswind/liquid-glass-engine.tsx?raw';
 import * as flowingBlueBackgroundSourceModule from '../components/ui/FlowingBlueBackground.tsx?raw';
 import * as acodingSourceModule from '../components/ui/Acoding.tsx?raw';
 import * as fluidTypeSourceModule from '../components/ui/FluidType.tsx?raw';
@@ -49,7 +53,20 @@ const holoRingButtonSource = ((holoRingButtonSourceModule as unknown as { defaul
 // Smoke Wind Footer is read as raw text so the Code tab, the six prompts and the MCP payload ship the exact file.
 const smokeWindFooterSource = ((smokeWindFooterSourceModule as unknown as { default?: string }).default ?? smokeWindFooterSourceModule) as string;
 
+const rawSource = (module: unknown): string => ((module as { default?: string }).default ?? module) as string;
+const animatedFlowSource = rawSource(animatedFlowSourceModule);
+const liquidGlassControlCenterSource = [
+  '// components/lightswind/liquid-glass-control-center.tsx',
+  rawSource(liquidGlassControlCenterSourceModule),
+  '// components/lightswind/liquid-glass-core.tsx',
+  rawSource(liquidGlassCoreSourceModule),
+  '// components/lightswind/liquid-glass-engine.tsx',
+  rawSource(liquidGlassEngineSourceModule),
+].join('\n\n');
+
 export const EMBEDDED_SOURCE_CODE: Record<string, string> = {
+  "liquid-glass-control-center": liquidGlassControlCenterSource,
+  "animated-flow": animatedFlowSource,
   "ring-image": ringImageSource,
   "deal-wheel": dealWheelSource,
   "terminal-ui": terminalUISource,

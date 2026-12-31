@@ -3683,4 +3683,55 @@ requirements: ["Canvas 2D", "requestAnimationFrame loop", "ResizeObserver", "Int
         },
     },
 
+    "animated-flow": {
+        props: [
+            { name: "variant", type: '"blue" | "purple" | "emerald" | "solar" | "aurora" | "monochrome" | "custom" | "silk" | "abyss"', default: '"blue"', description: "Preset light/dark 5-stop color palette." },
+            { name: "theme", type: '"light" | "dark" | "auto"', default: "undefined", description: "Explicit theme override for palette and vignette adaptation." },
+            { name: "isDark", type: "boolean", default: "undefined", description: "Explicit dark mode indicator boolean overriding theme detection." },
+            { name: "flowSpeed", type: "number", default: "1.0", description: "Velocity multiplier for the fluid animation clock." },
+            { name: "zoomScale", type: "number", default: "1.15", description: "Zoom scale of the procedural noise pattern." },
+            { name: "distortionWarp", type: "number", default: "2.6", description: "Domain warping intensity of the fluid field." },
+            { name: "colorContrast", type: "number", default: "1.35", description: "Color vibrancy and contrast multiplier." },
+            { name: "filmGrain", type: "number", default: "0.35", description: "Analog film grain opacity from 0.0 to 1.0." },
+            { name: "vignetteStrength", type: "number", default: "0.0 light / 0.45 dark", description: "Corner dark vignette strength; auto-adapts by theme when omitted." },
+            { name: "rotationAngle", type: "number", default: "0", description: "Rotation angle of the fluid field in degrees." },
+            { name: "colors", type: "string[]", default: "undefined", description: "Up to 5 custom HEX color stops." },
+            { name: "color1..color5", type: "string", default: "undefined", description: "Individual HEX color stop overrides." },
+            { name: "interactive", type: "boolean", default: "true", description: "Whether the fluid responds to cursor and touch movement." },
+            { name: "className", type: "string", default: "undefined", description: "Optional class applied to the root container." },
+            { name: "children", type: "React.ReactNode", default: "undefined", description: "Optional foreground content rendered above the WebGL canvas." },
+        ],
+        vibeMeta: {
+            behavior: "A full-bleed WebGL1 domain-warping fluid gradient. A full-screen quad runs a 4-octave value-noise fbm twice (q, then r) before sampling f = fbm(p + warp * r), mapping the result through a 5-stop palette with smoothstep transitions, corner vignette and procedural film grain. Cursor/touch position warps the field and is smoothed with a 0.08 lerp. DPR is capped at 1.25, the render loop pauses via IntersectionObserver when off-screen, and props update through a mutable ref at 60fps without recreating the WebGL context. Theme is resolved from explicit props, document classes/data attributes, localStorage and system preference, with a safe next-themes try/catch.",
+            states: { from: "a dark, low-contrast blue haze with soft drifting filaments", to: "a bright electric-blue fluid field that bends around the cursor with fine film grain" },
+            cssProperties: ["full-bleed WebGL1 canvas", "single full-screen quad", "four-octave value-noise fbm with double domain warping", "five-stop palette smoothstep", "corner vignette", "procedural film grain", "DPR capped at 1.25", "IntersectionObserver render gating", "zero-tear ref uniform sync"],
+            description: "A high-performance WebGL domain-warping fluid gradient background with multi-variant palettes, film grain, rotation, light/dark switching and pointer-reactive flow.",
+            libraries: ["react"],
+            requirements: ["React 18+", "WebGL 1; when unavailable the canvas renders nothing", "no animation library - one GLSL fragment shader driven by requestAnimationFrame", "a positioned parent with real width and height", "@paper-design/shaders-react is not required", "next-themes is optional (safely caught if absent)"],
+        },
+    },
+
+    "liquid-glass-control-center": {
+        props: [
+            { name: "material", type: '"regular" | "clear" | "solid"', default: "undefined", description: "Glass material: frosted, almost transparent, or opaque." },
+            { name: "tint", type: "number", default: "0.5", description: "Frost intensity of regular glass from 0 to 1." },
+            { name: "specular", type: "boolean", default: "true", description: "Pointer-following rim light along the glass." },
+            { name: "Control: label", type: "string", default: "-", description: "Control name shown beside wide icons and read by screen readers." },
+            { name: "Control: icon", type: "React.ReactNode", default: "-", description: "The symbol rendered inside the round or wide glass control." },
+            { name: "Control: checked / onChange", type: "boolean / (checked: boolean) => void", default: "undefined", description: "On/off state; omit for a plain button." },
+            { name: "Control: color", type: '"primary" | "accent" | "cyan" | "emerald" | "gold" | "danger" | "aurora" | "purple" | "yellow" | "black"', default: '"primary"', description: "Icon colour while on." },
+            { name: "Control: wide / disc / detail / chevron", type: "boolean / string", default: "false", description: "Two-cell capsule layout, disc while off, subtitle, and up/down chevron." },
+            { name: "Slider: label / icon / value / defaultValue / onChange", type: "various", default: "50", description: "Vertical glass slider from 0 to 100 with drag and keyboard control." },
+            { name: "NowPlaying: title / artist / artwork / playing", type: "various", default: '"Not Playing"', description: "Two-by-two glass music card with transport buttons." },
+        ],
+        vibeMeta: {
+            behavior: "An iPhone-style four-column Control Center grid rendered on real Apple liquid glass. LiquidGlassProvider boots a shared WebGL2 engine that captures the live page behind each surface and bends it through a lens with edge refraction, colour dispersion, frost, specular rim lighting and spring press motion. Every dimension uses container query units (cqw) so proportions hold at any width. Controls fade a white disc over dark glass, sliders follow the pointer with overscroll stretch and spring-back, and radios toggle groups. Falls back to frosted CSS where WebGL2 or workers are unavailable.",
+            states: { from: "dark glass tiles floating over the animated background", to: "white-lit toggles, filled upright sliders and pointer-tracked specular highlights" },
+            cssProperties: ["container-type: inline-size", "cqw-based four-column grid", "WebGL2 refraction worker", "edge refraction and colour dispersion", "pointer-following specular rim light", "spring press motion", "frosted CSS fallback", "reduced-motion support"],
+            description: "An iPhone-style Control Center for React on liquid glass with round toggles, upright brightness and volume sliders, a network radio group and a music player.",
+            libraries: ["react", "framer-motion", "clsx", "tailwind-merge"],
+            requirements: ["React 18+", "framer-motion", "clsx + tailwind-merge", "liquid-glass-core and liquid-glass-engine (included in the source)", "WebGL2 + Web Workers for real refraction; frosted CSS fallback otherwise", "a live animated background behind the glass for the refraction to show"],
+        },
+    },
+
 };

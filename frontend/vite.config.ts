@@ -97,6 +97,8 @@ export default defineConfig(({mode}) => {
         '@constants': path.resolve(__dirname, 'src/components/ui/CloudScroll/constants'),
         '@types': path.resolve(__dirname, 'src/components/ui/CloudScroll/types'),
         '@/components/ui': path.resolve(__dirname, 'src/components/ui'),
+        '@/components': path.resolve(__dirname, 'src/components'),
+        'next-themes': path.resolve(__dirname, 'lib/next-themes.ts'),
         '@': path.resolve(__dirname, '.'),
       },
     },

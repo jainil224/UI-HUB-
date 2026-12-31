@@ -13,7 +13,7 @@ interface AuthBrandPanelProps {
 
 const DEFAULT_BULLETS = ['60+ Animated Components', 'Drop-in React + Tailwind', '6 AI Vibe Prompts'];
 
-/** Shared Paper shader configuration for the auth brand surfaces. */
+/** Shared Paper shader configuration for the standard auth brand surfaces. */
 export function AuthGradient({ className = '' }: { className?: string }) {
     return (
         <GrainGradient
@@ -45,7 +45,7 @@ const AuthBrandPanel = ({
     className = '',
 }: AuthBrandPanelProps) => {
     return (
-        <div className={`relative flex h-full min-h-0 overflow-hidden rounded-md bg-black p-8 text-white lg:p-10 xl:p-12 ${className}`}>
+        <div className={`relative flex h-full min-h-0 overflow-hidden rounded-sm border-2 border-white/20 bg-black p-8 text-white lg:p-10 xl:p-12 ${className}`}>
             {useWave ? (
                 <>
                     <WaveBackground />
@@ -62,18 +62,18 @@ const AuthBrandPanel = ({
                     aria-label="UI HUB home"
                 >
                     <Logo className="h-8 w-8" showText={false} color="#FFFFFF" />
-                    <span className="text-[11px] font-medium uppercase tracking-[0.3em] text-white/80">UI HUB</span>
+                    <span className="font-mono text-[11px] font-bold uppercase tracking-[0.3em] text-white/90">UI HUB</span>
                 </Link>
 
-                <h2 className="max-w-[620px] text-4xl font-medium leading-[0.98] tracking-[-0.05em] text-white sm:text-5xl lg:pt-4 lg:text-[52px] xl:text-[64px]">
+                <h2 className="max-w-[620px] font-heading text-4xl font-black uppercase leading-[0.98] tracking-[-0.04em] text-white sm:text-5xl lg:pt-4 lg:text-[52px] xl:text-[64px]">
                     {tagline}
                 </h2>
 
                 <div className="flex flex-col gap-5">
                     <ul className="flex flex-col gap-3">
                         {bullets.map((feature) => (
-                            <li key={feature} className="flex items-center gap-3 text-[13px] leading-5 text-white/75 sm:text-sm">
-                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-md border border-white/25 bg-white/10">
+                            <li key={feature} className="flex items-center gap-3 font-mono text-[12px] font-bold uppercase tracking-wider leading-5 text-white/85 sm:text-[13px]">
+                                <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-sm border-2 border-white bg-brand-blue">
                                     <Check size={12} strokeWidth={3} />
                                 </span>
                                 {feature}
@@ -84,20 +84,22 @@ const AuthBrandPanel = ({
                     <Link
                         to="/library"
                         aria-label="Browse component library"
-                        className="group flex w-full max-w-[360px] items-center gap-3 rounded-md border border-white/20 bg-white/10 p-2.5 backdrop-blur-sm transition-colors hover:border-white/40 hover:bg-white/15"
+                        className="group flex w-full max-w-[360px] items-center gap-3 rounded-sm border-2 border-white bg-brand-surface p-2.5 shadow-brutal-black transition-all hover:-translate-y-0.5 hover:border-brand-blue hover:shadow-brutal-blue"
                     >
-                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-white text-black">
+                        <span className="grid h-10 w-10 shrink-0 place-items-center rounded-sm border-2 border-black bg-brand-blue text-white">
                             <Grid2X2 size={17} strokeWidth={2.2} />
                         </span>
                         <span className="min-w-0 flex-1">
-                            <span className="block text-[10px] font-medium uppercase tracking-[0.18em] text-white/55">
+                            <span className="block font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-brand-yellow">
                                 Component library
                             </span>
-                            <span className="block text-sm font-medium text-white">Browse all components</span>
+                            <span className="block font-heading text-sm font-bold uppercase tracking-wide text-white">
+                                Browse all components
+                            </span>
                         </span>
                         <ArrowUpRight
                             size={16}
-                            className="shrink-0 text-white/70 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
+                            className="shrink-0 text-white/80 transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white"
                         />
                     </Link>
                 </div>

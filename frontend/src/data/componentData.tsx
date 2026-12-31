@@ -170,6 +170,8 @@ const UranusAnimation = React.lazy(() => import('../components/ui/UranusAnimatio
 const MarsAnimation = React.lazy(() => import('../components/ui/MarsAnimation'));
 const JupiterAnimation = React.lazy(() => import('../components/ui/JupiterAnimation'));
 const SmokeWindFooter = React.lazy(() => import('../components/ui/SmokeWindFooter'));
+const AnimatedFlow = React.lazy(() => import('../components/lightswind/animated-flow'));
+const LiquidGlassControlCenter = React.lazy(() => import('../components/ui/CliConnectBrandPanel'));
 
 
 
@@ -2917,6 +2919,8 @@ const UI_COMPONENTS: Record<string, React.LazyExoticComponent<any>> = {
     'svg-particle': SvgParticle,
     'jupiter-animation': JupiterAnimation,
     'cosmic-rosette': CosmicRosette,
+    'animated-flow': AnimatedFlow,
+    'liquid-glass-control-center': LiquidGlassControlCenter,
 };
 
 // Lazy component resolver - returns a factory function to avoid eager initialization
@@ -16359,6 +16363,48 @@ SCROLL RUNTIME: a long invisible spacer gives 50 loops of range; start scrolled 
         preview: () => (
             <div className="w-full h-full min-h-[380px] rounded-3xl overflow-hidden border border-white/10 relative bg-[#05030f] [&>div]:min-h-0">
                 <CosmicRosette />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "",
+    },
+    {
+        id: "animated-flow",
+        title: "Animated Flow",
+        category: "interactive-background",
+        description: "A high-performance WebGL domain-warping fluid gradient background with 8 color variants, adjustable noise scale, film grain, rotation, light/dark theme switching and cursor-reactive flow.",
+        uploader: "Lightswind UI",
+        addedAt: "2026-12-30",
+        newBadgeDays: 120,
+        isFullBleed: true,
+        preview: () => (
+            <div className="w-full h-full min-h-[380px] relative overflow-hidden bg-black">
+                <AnimatedFlow
+                    theme="dark"
+                    variant="custom"
+                    colors={["#000000", "#031738", "#3D5CFF", "#8CA4FF", "#FFFFFF"]}
+                    flowSpeed={0.85}
+                    distortionWarp={2.6}
+                    filmGrain={0.35}
+                    rotationAngle={12}
+                    className="min-h-0"
+                />
+            </div>
+        ),
+        code: "",
+        vibePrompt: "",
+    },
+    {
+        id: "liquid-glass-control-center",
+        title: "Liquid Glass Control Center",
+        category: "effect",
+        description: "An iPhone-style Control Center built on real WebGL2 liquid glass: round toggles, upright brightness and volume sliders, a network radio group and a now-playing card that refract the live animated background behind them.",
+        uploader: "Lightswind UI",
+        addedAt: "2026-12-30",
+        newBadgeDays: 120,
+        preview: () => (
+            <div className="w-full h-full min-h-[420px] relative overflow-hidden bg-black">
+                <LiquidGlassControlCenter className="h-full w-full" />
             </div>
         ),
         code: "",

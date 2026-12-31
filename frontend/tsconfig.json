@@ -16,6 +16,8 @@
     "allowJs": true,
     "jsx": "react-jsx",
     "paths": {
+      "next-themes": ["./lib/next-themes.ts"],
+      "@/components/*": ["./src/components/*"],
       "@/*": [
         "./*"
       ],
