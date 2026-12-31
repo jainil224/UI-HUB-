@@ -7,6 +7,7 @@ export type SetupConfigFormat = 'mcp-json' | 'claude-code' | 'codex-toml';
 export interface SetupEditorOption {
   id: WebsiteAgentEditorId;
   label: string;
+  color: string;
   configHint: string;
   restartHint: string;
   format: SetupConfigFormat;
@@ -56,6 +57,7 @@ function jsonPlaceholder(type: 'http' | 'plain'): string {
 export const SETUP_EDITORS: readonly SetupEditorOption[] = [
   {
     id: 'antigravity',
+    color: '#3D5CFF',
     label: 'Antigravity',
     configHint: '.antigravity/mcp.json',
     restartHint: 'Antigravity',
@@ -65,6 +67,7 @@ export const SETUP_EDITORS: readonly SetupEditorOption[] = [
   },
   {
     id: 'claude',
+    color: '#E07A57',
     label: 'Claude',
     configHint: 'claude_desktop_config.json',
     restartHint: 'Claude Desktop',
@@ -74,6 +77,7 @@ export const SETUP_EDITORS: readonly SetupEditorOption[] = [
   },
   {
     id: 'cursor',
+    color: '#F5F2EE',
     label: 'Cursor',
     configHint: '.cursor/mcp.json',
     restartHint: 'Cursor',
@@ -83,6 +87,7 @@ export const SETUP_EDITORS: readonly SetupEditorOption[] = [
   },
   {
     id: 'codex',
+    color: '#34D399',
     label: 'Codex',
     configHint: '~/.codex/config.toml',
     restartHint: 'OpenAI Codex',
@@ -92,6 +97,7 @@ export const SETUP_EDITORS: readonly SetupEditorOption[] = [
   },
   {
     id: 'lovable',
+    color: '#FF3B30',
     label: 'Lovable',
     configHint: 'Settings → Integrations → MCP',
     restartHint: 'Lovable',
@@ -101,6 +107,7 @@ export const SETUP_EDITORS: readonly SetupEditorOption[] = [
   },
   {
     id: 'advance',
+    color: '#FFC700',
     label: 'Advance',
     configHint: '.cursor/mcp.json',
     restartHint: 'Advance',

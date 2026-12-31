@@ -30,6 +30,7 @@ function jsonPlaceholder(type) {
 export const SETUP_EDITORS = [
     {
         id: 'antigravity',
+        color: '#3D5CFF',
         label: 'Antigravity',
         configHint: '.antigravity/mcp.json',
         restartHint: 'Antigravity',
@@ -39,6 +40,7 @@ export const SETUP_EDITORS = [
     },
     {
         id: 'claude',
+        color: '#E07A57',
         label: 'Claude',
         configHint: 'claude_desktop_config.json',
         restartHint: 'Claude Desktop',
@@ -48,6 +50,7 @@ export const SETUP_EDITORS = [
     },
     {
         id: 'cursor',
+        color: '#F5F2EE',
         label: 'Cursor',
         configHint: '.cursor/mcp.json',
         restartHint: 'Cursor',
@@ -57,6 +60,7 @@ export const SETUP_EDITORS = [
     },
     {
         id: 'codex',
+        color: '#34D399',
         label: 'Codex',
         configHint: '~/.codex/config.toml',
         restartHint: 'OpenAI Codex',
@@ -66,6 +70,7 @@ export const SETUP_EDITORS = [
     },
     {
         id: 'lovable',
+        color: '#FF3B30',
         label: 'Lovable',
         configHint: 'Settings → Integrations → MCP',
         restartHint: 'Lovable',
@@ -75,6 +80,7 @@ export const SETUP_EDITORS = [
     },
     {
         id: 'advance',
+        color: '#FFC700',
         label: 'Advance',
         configHint: '.cursor/mcp.json',
         restartHint: 'Advance',

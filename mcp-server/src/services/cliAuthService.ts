@@ -282,9 +282,11 @@ export async function createDeviceAuthorization(input: CreateDeviceInput): Promi
         device_code: deviceCode,
         user_code: userCode,
         verification_uri: verificationUri,
-        verification_uri_complete: input.mode
-          ? `${getSetupUri()}?${new URLSearchParams({ user_code: userCode, mode: input.mode, ...(input.editor ? { editor: input.editor } : {}) }).toString()}`
-          : `${verificationUri}?user_code=${userCode}`,
+        verification_uri_complete: input.mode === 'manual' && input.editor
+          ? `${getSetupUri()}/${input.editor}?${new URLSearchParams({ user_code: userCode, mode: 'manual', editor: input.editor }).toString()}`
+          : input.mode
+            ? `${getSetupUri()}?${new URLSearchParams({ user_code: userCode, mode: input.mode, ...(input.editor ? { editor: input.editor } : {}) }).toString()}`
+            : `${verificationUri}?user_code=${userCode}`,
         expires_in: ttl,
         interval,
         request_id: requestId,

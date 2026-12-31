@@ -1019,7 +1019,7 @@ describe('MCP server hosted two-mode setup page', () => {
     const setupUrl = dev.verificationUriComplete;
     expect(setupUrl).toBeTruthy();
     const u = new URL(setupUrl!);
-    expect(u.origin + u.pathname).toBe('https://www.uihub.codes/api/cli/auth/setup');
+    expect(u.origin + u.pathname).toBe('https://www.uihub.codes/api/cli/auth/setup/cursor');
     expect(u.searchParams.get('user_code')).toBe(dev.userCode);
     expect(u.searchParams.get('mode')).toBe('manual');
     expect(u.searchParams.get('editor')).toBe('cursor');
@@ -1058,7 +1058,7 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(css.status).toBe(200);
     expect(css.headers['content-type']).toContain('text/css');
     expect(css.headers['content-security-policy']).toContain("frame-ancestors 'none'");
-    expect(css.text).toContain('.glass');
+    expect(css.text).toContain('.cc-glass');
 
     const js = await request(app).get('/api/cli/auth/setup.js').set(secHeaders());
     expect(js.status).toBe(200);
@@ -1067,6 +1067,28 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(js.text).toContain('Manual MCP key');
     expect(js.text).toContain('Copy MCP');
     expect(js.text).toContain('Confirm & Connect');
+    expect(js.text).toContain('wp_fbm');
+    expect(js.text).toContain('Layer 1 · Setup mode');
+    expect(js.text).toContain('Layer 2 · Choose your AI (opens its own page)');
+    expect(js.text).toContain('body.dataset.providerPalette');
+    expect(js.text).toContain('PROVIDER_LOGOS');
+    expect(js.text).toContain("'/logos/codex-color.svg'");
+    expect(js.text).toContain("'/favicon.svg'");
+    expect(js.text).toContain('PROVIDER_PALETTES');
+
+    const dedicated = await request(app).get('/api/cli/auth/setup/claude?user_code=ABCD-EFGH').set(secHeaders());
+    expect(dedicated.status).toBe(200);
+    expect(dedicated.headers['x-robots-tag']).toBe('noindex, nofollow');
+    expect(dedicated.headers['cache-control']).toContain('no-store');
+    expect(dedicated.text).toContain('data-editor="claude"');
+    expect(dedicated.text).toContain('data-provider-color="#E07A57"');
+    expect(dedicated.text).toContain('data-provider-logo="/logos/claude-color.svg"');
+    expect(dedicated.text).toContain('data-mode="manual"');
+    expect(dedicated.text).not.toContain('<script>alert(1)</script>');
+
+    const badEditor = await request(app).get('/api/cli/auth/setup/not-an-ai').set(secHeaders());
+    expect(badEditor.status).toBe(200);
+    expect(badEditor.text).not.toContain('data-editor="not-an-ai"');
 
     const dev = await startDevice();
     const meta = await request(app).get(`/api/cli/auth/setup/meta?user_code=${dev.userCode}`).set(secHeaders());
@@ -1076,6 +1098,7 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(meta.body.editors.map((e: any) => e.id)).toEqual([
       'antigravity', 'claude', 'cursor', 'codex', 'lovable', 'advance',
     ]);
+    expect(meta.body.editors.map((e: any) => e.color)).toEqual(['#3D5CFF', '#E07A57', '#F5F2EE', '#34D399', '#FF3B30', '#FFC700']);
     expect(meta.body.firebase === null || typeof meta.body.firebase.apiKey === 'string').toBe(true);
     const routeSource = readFileSync(new URL('../src/routes/cliAuth.ts', import.meta.url), 'utf8');
     expect(routeSource).not.toMatch(/AIza[0-9A-Za-z_-]{30,}/);

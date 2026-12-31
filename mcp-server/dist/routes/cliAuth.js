@@ -114,18 +114,33 @@ function sendSetupAsset(res, contentType, body) {
 }
 cliAuthRouter.get('/setup.js', (_req, res) => sendSetupAsset(res, 'application/javascript; charset=utf-8', SETUP_PAGE_JS));
 cliAuthRouter.get('/setup.css', (_req, res) => sendSetupAsset(res, 'text/css; charset=utf-8', SETUP_PAGE_CSS));
-cliAuthRouter.get('/setup', (req, res) => {
-    const query = parseSetupQuery(req.query);
+function sendSetupPage(res, query) {
+    const editor = query.editor ? setupEditorById(query.editor) : undefined;
     res.setHeader('Content-Security-Policy', SETUP_PAGE_CSP);
     res.setHeader('X-Robots-Tag', 'noindex, nofollow');
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Referrer-Policy', 'no-referrer');
+    res.setHeader('Cache-Control', 'no-store');
     res.type('html').status(200).send(renderSetupHtml({
         userCode: query.userCode,
         mode: query.mode,
-        editor: query.editor,
+        editor: editor?.id ?? null,
+        editorLabel: editor?.label ?? null,
         firebase: getSetupFirebaseClientConfig(),
     }));
+}
+cliAuthRouter.get('/setup', (req, res) => {
+    sendSetupPage(res, parseSetupQuery(req.query));
+});
+/** Dedicated AI-specific MCP setup pages (e.g. /api/cli/auth/setup/cursor). */
+cliAuthRouter.get('/setup/:editor', (req, res) => {
+    const query = parseSetupQuery(req.query);
+    const editor = setupEditorById(req.params.editor);
+    sendSetupPage(res, {
+        userCode: query.userCode,
+        mode: query.mode ?? 'manual',
+        editor: editor?.id ?? query.editor,
+    });
 });
 cliAuthRouter.get('/csrf', limiters.csrf, issueCsrf);
 cliAuthRouter.post('/device', limiters.device, rejectDisallowedBrowserOrigin, validateBody(deviceBodySchema), wrap(async (req, res) => {
