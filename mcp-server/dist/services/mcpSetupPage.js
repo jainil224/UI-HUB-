@@ -174,6 +174,16 @@ export const SETUP_PAGE_JS = `
   async function ensureSignIn() {
     if (state.idToken) return state.idToken;
     var fb = state.firebase;
+    if (!fb || !fb.apiKey) {
+      var cfgRes = await fetch('/api/v1/config/firebase', { credentials: 'same-origin' });
+      if (cfgRes.ok) {
+        var cfg = await cfgRes.json();
+        if (cfg && cfg.apiKey && cfg.authDomain && cfg.projectId) {
+          state.firebase = { apiKey: cfg.apiKey, authDomain: cfg.authDomain, projectId: cfg.projectId };
+          fb = state.firebase;
+        }
+      }
+    }
     if (!fb || !fb.apiKey) throw new Error('Browser sign-in is not configured on this server.');
     if (!window.firebase) {
       await loadScript('https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js');

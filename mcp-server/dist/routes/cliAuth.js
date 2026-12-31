@@ -96,9 +96,11 @@ cliAuthRouter.get('/setup/meta', limiters.lookup, wrap(async (req, res) => {
     });
 }));
 function getSetupFirebaseClientConfig() {
-    const projectId = (process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || 'ui-hub-3fe3d').trim();
-    const apiKey = (process.env.VITE_FIREBASE_API_KEY || 'AIzaSyAJwLhXcLxHt1covFjWQJ5vKJYFngMDp6A').trim();
-    const authDomain = (process.env.VITE_FIREBASE_AUTH_DOMAIN || 'ui-hub-3fe3d.firebaseapp.com').trim();
+    const projectId = (process.env.VITE_FIREBASE_PROJECT_ID || process.env.FIREBASE_PROJECT_ID || '').trim();
+    const apiKey = (process.env.VITE_FIREBASE_API_KEY || process.env.FIREBASE_API_KEY || '').trim();
+    const authDomain = (process.env.VITE_FIREBASE_AUTH_DOMAIN ||
+        process.env.FIREBASE_AUTH_DOMAIN ||
+        (projectId ? `${projectId}.firebaseapp.com` : '')).trim();
     if (!apiKey || !authDomain || !projectId)
         return null;
     return { apiKey, authDomain, projectId };

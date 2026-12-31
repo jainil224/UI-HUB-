@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import express from 'express';
 import request from 'supertest';
 import { createHash, randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
 import { memState, allDocs, seedDoc, mutateDocs } from './helpers/memoryMongo.js';
 
 const h = vi.hoisted(() => ({
@@ -1061,7 +1062,10 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(meta.body.editors.map((e: any) => e.id)).toEqual([
       'cursor', 'windsurf', 'antigravity', 'claude-desktop', 'claude-code', 'codex', 'other',
     ]);
-    expect(meta.body.firebase.apiKey).toBeTruthy();
+    expect(meta.body.firebase === null || typeof meta.body.firebase.apiKey === 'string').toBe(true);
+    const routeSource = readFileSync(new URL('../src/routes/cliAuth.ts', import.meta.url), 'utf8');
+    expect(routeSource).not.toMatch(/AIza[0-9A-Za-z_-]{30,}/);
+    expect(js.text).toContain('/api/v1/config/firebase');
     expect(meta.body.mcp_endpoint).toBe('https://www.uihub.codes/api/mcp');
   });
 
