@@ -1049,6 +1049,7 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(html.text).toContain('data-editor="codex"');
     expect(html.text).toContain('/api/cli/auth/setup.js');
     expect(html.text).toContain('/api/cli/auth/setup.css');
+    expect(html.text).toContain('cc-stage');
 
     const xss = await request(app).get('/api/cli/auth/setup?user_code=%22%3E%3Cscript%3Ealert(1)%3C%2Fscript%3E').set(secHeaders());
     expect(xss.status).toBe(200);
@@ -1075,6 +1076,15 @@ describe('MCP server hosted two-mode setup page', () => {
     expect(js.text).toContain("'/logos/codex-color.svg'");
     expect(js.text).toContain("'/favicon.svg'");
     expect(js.text).toContain('PROVIDER_PALETTES');
+    expect(js.text).toContain('cc-segmented');
+    expect(js.text).toContain('bindSpecular');
+    expect(js.text).not.toContain('Glass & Light');
+    expect(js.text).not.toContain('renderMiniToggles');
+    expect(js.text).not.toContain('renderSliders');
+    expect(css.text).toContain('.cc-segmented');
+    expect(css.text).toContain('.cc-glass::before');
+    expect(css.text).not.toContain('.cc-slider-track');
+    expect(css.text).not.toContain('.cc-mini-toggle');
 
     const dedicated = await request(app).get('/api/cli/auth/setup/claude?user_code=ABCD-EFGH').set(secHeaders());
     expect(dedicated.status).toBe(200);

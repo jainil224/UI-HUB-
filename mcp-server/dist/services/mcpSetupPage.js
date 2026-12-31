@@ -87,7 +87,7 @@ export function renderSetupHtml(meta) {
       <div class="cc-status-left"><span class="cc-status-dot"></span><span class="cc-status-brand">UI HUB</span><span class="cc-status-sub">MCP Control Center</span></div>
       <div class="cc-status-right"><span class="cc-code-chip" id="code-chip"></span><span class="cc-status-pill">MCP</span></div>
     </header>
-    <div class="cc-grid" id="content"></div>
+    <div class="cc-stage" id="content"></div>
     <footer class="cc-footer"><span>Liquid Glass · UI HUB MCP</span><a class="cc-link" href="https://www.uihub.codes/dashboard/mcp" rel="noreferrer">Manage or revoke access</a></footer>
   </main>
 </body>
@@ -95,80 +95,80 @@ export function renderSetupHtml(meta) {
 `;
 }
 export const SETUP_PAGE_CSS = `
-:root { color-scheme: dark; --accent: #3D5CFF; --text: #F8FAFC; --muted: rgba(235,242,255,.72); --line: rgba(255,255,255,.18); --cc-brightness: 1; --cc-blur: 30px; }
+:root { color-scheme: dark; --accent: #3D5CFF; --text: #F8FAFC; --muted: rgba(232,240,255,.74); --line: rgba(255,255,255,.20); }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; background: #000; color: var(--text); font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Inter, sans-serif; -webkit-font-smoothing: antialiased; }
-.flow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; filter: brightness(var(--cc-brightness)); background: radial-gradient(900px 620px at 22% 18%, rgba(61,92,255,.5), transparent 65%), radial-gradient(800px 600px at 80% 85%, rgba(140,164,255,.3), transparent 62%), #000; }
-.cc { position: relative; z-index: 1; min-height: 100vh; width: min(980px, 100%); margin: 0 auto; padding: 26px 22px 34px; display: flex; flex-direction: column; gap: 16px; }
-.cc-status { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 0 8px; font-size: 13px; font-weight: 620; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
+.flow-canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; z-index: 0; background: radial-gradient(900px 620px at 22% 18%, rgba(61,92,255,.5), transparent 65%), radial-gradient(800px 600px at 80% 85%, rgba(140,164,255,.3), transparent 62%), #000; }
+.cc { position: relative; z-index: 1; min-height: 100vh; width: min(680px, 100%); margin: 0 auto; padding: 24px 20px 28px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 20px; }
+.cc-status { width: 100%; display: flex; align-items: center; justify-content: space-between; gap: 12px; font-size: 13px; font-weight: 620; letter-spacing: .01em; text-shadow: 0 1px 8px rgba(0,0,0,.35); }
 .cc-status-left, .cc-status-right { display: flex; align-items: center; gap: 10px; }
 .cc-status-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
 .cc-status-sub { color: var(--muted); font-weight: 500; }
-.cc-status-pill { padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.12); font-size: 11px; letter-spacing: .12em; }
-.cc-code-chip { font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; padding: 5px 12px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid var(--line); backdrop-filter: blur(18px); }
-.cc-grid { flex: 1; display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(220px, .75fr); gap: 16px; align-content: start; }
-.cc-main, .cc-side { display: flex; flex-direction: column; gap: 16px; min-width: 0; }
-.cc-glass { position: relative; border-radius: 28px; padding: 20px; background: rgba(16,20,38,.34); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 24px 70px rgba(0,0,0,.38), inset 0 1px 0 rgba(255,255,255,.28), inset 0 -1px 0 rgba(255,255,255,.06); backdrop-filter: blur(var(--cc-blur)) saturate(180%); -webkit-backdrop-filter: blur(var(--cc-blur)) saturate(180%); overflow: hidden; }
-.cc-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: linear-gradient(160deg, rgba(255,255,255,.12), transparent 42%); }
-.cc-glass > * { position: relative; z-index: 1; }
-.cc-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
-.cc-title { margin: 0 0 6px; font-size: clamp(21px, 3vw, 28px); font-weight: 680; letter-spacing: -.025em; line-height: 1.15; }
-.cc-sub { margin: 0 0 14px; color: var(--muted); font-size: 14px; line-height: 1.5; }
-.cc-step { display: inline-flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 620; color: var(--muted); margin: 0 0 12px; letter-spacing: .04em; text-transform: uppercase; }
-.cc-step b { display: inline-grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; background: rgba(255,255,255,.16); color: #fff; font-size: 11px; border: 1px solid var(--line); }
-.cc-toggles { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.cc-toggle-wrap { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; border: 0; background: none; color: var(--text); padding: 4px; border-radius: 18px; }
-.cc-toggle { width: 62px; height: 62px; border-radius: 50%; display: grid; place-items: center; font-size: 24px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.24); box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 8px 22px rgba(0,0,0,.22); transition: background .2s, box-shadow .2s, transform .2s; }
-.cc-toggle-wrap:hover .cc-toggle { transform: translateY(-2px); }
-.cc-toggle-wrap.active .cc-toggle { background: linear-gradient(145deg, var(--accent), rgba(255,255,255,.28)); box-shadow: 0 0 26px color-mix(in srgb, var(--accent) 65%, transparent), inset 0 1px 0 rgba(255,255,255,.5); }
-.cc-toggle-text { font-size: 12px; font-weight: 620; text-align: center; }
-.cc-toggle-desc { font-size: 11px; color: var(--muted); text-align: center; line-height: 1.35; }
-.cc-providers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.cc-provider { display: flex; flex-direction: column; align-items: center; gap: 8px; cursor: pointer; border: 1px solid rgba(255,255,255,.16); border-radius: 20px; padding: 14px 8px; color: var(--text); background: rgba(255,255,255,.09); backdrop-filter: blur(16px); transition: transform .18s, border-color .18s, background .18s, box-shadow .18s; }
-.cc-provider:hover { transform: translateY(-2px); background: rgba(255,255,255,.16); border-color: var(--provider-color, var(--accent)); }
-.cc-provider.active { border-color: var(--provider-color, var(--accent)); background: rgba(255,255,255,.16); box-shadow: 0 0 22px color-mix(in srgb, var(--provider-color, var(--accent)) 45%, transparent); }
-.cc-provider-disc { width: 52px; height: 52px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.25); box-shadow: inset 0 1px 0 rgba(255,255,255,.35); }
-.cc-provider-disc img { width: 28px; height: 28px; object-fit: contain; }
-.cc-provider-name { font-size: 12px; font-weight: 650; }
-.cc-hero { display: flex; align-items: center; gap: 16px; margin-bottom: 12px; }
-.cc-hero-logo { width: 62px; height: 62px; flex: 0 0 62px; border-radius: 20px; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid var(--line); box-shadow: 0 0 28px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 1px 0 rgba(255,255,255,.35); }
-.cc-hero-logo img { width: 34px; height: 34px; object-fit: contain; }
-.cc-options { display: grid; gap: 10px; margin: 12px 0; }
-.cc-option { width: 100%; text-align: left; cursor: pointer; border-radius: 20px; padding: 14px 16px; color: var(--text); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); transition: background .18s, border-color .18s, transform .18s; }
-.cc-option:hover { background: rgba(255,255,255,.18); border-color: var(--accent); transform: translateY(-1px); }
-.cc-option-title { font-size: 15px; font-weight: 680; margin-bottom: 4px; }
-.cc-option-desc { font-size: 12px; color: var(--muted); line-height: 1.45; }
-.cc-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 14px; }
-.cc-btn { cursor: pointer; font: 640 14px/1 inherit; border-radius: 999px; padding: 13px 20px; border: 1px solid rgba(255,255,255,.22); color: #fff; transition: transform .15s, filter .15s; }
-.cc-btn:hover { filter: brightness(1.1); transform: translateY(-1px); }
+.cc-status-pill, .cc-code-chip { display: inline-flex; align-items: center; border-radius: 999px; border: 1px solid var(--line); background: rgba(255,255,255,.13); backdrop-filter: blur(22px) saturate(180%); -webkit-backdrop-filter: blur(22px) saturate(180%); box-shadow: inset 0 1px 0 rgba(255,255,255,.30); }
+.cc-status-pill { padding: 5px 11px; font-size: 11px; letter-spacing: .12em; }
+.cc-code-chip { padding: 6px 13px; font: 600 12px/1.4 ui-monospace, SFMono-Regular, Menlo, monospace; letter-spacing: .12em; }
+.cc-stage { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; }
+.cc-main { width: 100%; display: flex; flex-direction: column; align-items: center; gap: 18px; min-width: 0; }
+
+/* Round Apple liquid glass surface: frosted lens, specular rim, pointer-following sheen. */
+.cc-glass { position: relative; width: 100%; border-radius: 32px; padding: 28px 30px; display: flex; flex-direction: column; gap: 18px; background: linear-gradient(155deg, rgba(255,255,255,.17), rgba(255,255,255,.05) 52%, rgba(255,255,255,.10)); border: 1px solid rgba(255,255,255,.28); box-shadow: 0 30px 80px rgba(0,0,0,.46), inset 0 1px 0 rgba(255,255,255,.45), inset 0 -1px 0 rgba(255,255,255,.08), inset 0 0 30px rgba(255,255,255,.05); backdrop-filter: blur(30px) saturate(180%); -webkit-backdrop-filter: blur(30px) saturate(180%); overflow: hidden; }
+.cc-glass::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; background: radial-gradient(320px circle at var(--mx, 50%) var(--my, 0%), rgba(255,255,255,.22), transparent 62%); opacity: .9; }
+.cc-glass::after { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; border: 1px solid rgba(255,255,255,.12); mask-image: linear-gradient(180deg, #000, transparent 55%); -webkit-mask-image: linear-gradient(180deg, #000, transparent 55%); }
+.cc-glass > * { position: relative; z-index: 1; margin: 0; }
+.cc-label { font-size: 11px; font-weight: 700; letter-spacing: .14em; text-transform: uppercase; color: var(--muted); }
+.cc-title { font-size: clamp(22px, 3.2vw, 30px); font-weight: 680; letter-spacing: -.025em; line-height: 1.18; }
+.cc-sub { color: var(--muted); font-size: 14px; line-height: 1.6; }
+.cc-eyebrow { display: inline-flex; align-items: center; gap: 8px; align-self: center; padding: 6px 14px; border-radius: 999px; border: 1px solid rgba(255,255,255,.22); background: rgba(255,255,255,.10); font-size: 11px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase; color: var(--muted); }
+.cc-step { display: inline-flex; align-items: center; gap: 9px; align-self: flex-start; font-size: 12px; font-weight: 620; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.cc-step b { display: inline-grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: rgba(255,255,255,.18); color: #fff; font-size: 11px; border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.45); }
+
+/* Round liquid-glass segmented pill (inspired by Lightswind Segmented Control look only). */
+.cc-segmented { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px; padding: 4px; border-radius: 999px; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.08); box-shadow: inset 0 1px 3px rgba(0,0,0,.18), inset 0 1px 0 rgba(255,255,255,.18); }
+.cc-seg { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 52px; padding: 10px 14px; border: 1px solid transparent; border-radius: 999px; cursor: pointer; color: var(--muted); background: transparent; text-align: center; transition: background .18s, color .18s, box-shadow .18s; }
+.cc-seg:hover { color: var(--text); background: rgba(255,255,255,.08); }
+.cc-seg.active { color: #fff; border-color: rgba(255,255,255,.30); background: linear-gradient(155deg, rgba(255,255,255,.28), rgba(255,255,255,.10)); box-shadow: inset 0 1px 0 rgba(255,255,255,.55), inset 0 -1px 0 rgba(255,255,255,.10), 0 8px 22px rgba(0,0,0,.22), 0 0 22px color-mix(in srgb, var(--accent) 35%, transparent); }
+.cc-seg-title { font-size: 14px; font-weight: 680; line-height: 1.2; }
+.cc-seg-desc { font-size: 11px; line-height: 1.35; color: var(--muted); }
+
+.cc-divider { height: 1px; width: 100%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.22), transparent); }
+.cc-providers { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.cc-provider { display: flex; flex-direction: column; align-items: center; gap: 11px; cursor: pointer; border: 1px solid rgba(255,255,255,.18); border-radius: 24px; padding: 18px 10px; color: var(--text); background: rgba(255,255,255,.08); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); box-shadow: inset 0 1px 0 rgba(255,255,255,.24); transition: transform .18s, border-color .18s, background .18s, box-shadow .18s; }
+.cc-provider:hover { transform: translateY(-2px); background: rgba(255,255,255,.15); border-color: var(--provider-color, var(--accent)); }
+.cc-provider.active { border-color: var(--provider-color, var(--accent)); background: rgba(255,255,255,.16); box-shadow: 0 0 24px color-mix(in srgb, var(--provider-color, var(--accent)) 40%, transparent), inset 0 1px 0 rgba(255,255,255,.4); }
+.cc-provider-disc { width: 56px; height: 56px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.28); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 18px rgba(0,0,0,.18); }
+.cc-provider-disc img { width: 30px; height: 30px; object-fit: contain; }
+.cc-provider-name { font-size: 13px; font-weight: 650; line-height: 1.25; text-align: center; }
+
+.cc-hero { display: flex; flex-direction: column; align-items: center; text-align: center; gap: 14px; }
+.cc-hero-logo { width: 74px; height: 74px; border-radius: 50%; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.30); box-shadow: 0 0 34px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.5); }
+.cc-hero-logo img { width: 38px; height: 38px; object-fit: contain; }
+.cc-hero-copy { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+
+.cc-options { display: grid; gap: 12px; }
+.cc-option { display: flex; flex-direction: column; align-items: flex-start; gap: 7px; width: 100%; text-align: left; cursor: pointer; border-radius: 22px; padding: 17px 20px; color: var(--text); background: rgba(255,255,255,.09); border: 1px solid rgba(255,255,255,.20); box-shadow: inset 0 1px 0 rgba(255,255,255,.22); transition: background .18s, border-color .18s, transform .18s; }
+.cc-option:hover { background: rgba(255,255,255,.17); border-color: var(--accent); transform: translateY(-1px); }
+.cc-option-title { font-size: 15px; font-weight: 680; line-height: 1.3; }
+.cc-option-desc { font-size: 12.5px; line-height: 1.5; color: var(--muted); }
+
+.cc-actions { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.cc-btn { display: inline-flex; align-items: center; justify-content: center; min-height: 46px; cursor: pointer; font: 640 14px/1.2 inherit; border-radius: 999px; padding: 12px 22px; border: 1px solid rgba(255,255,255,.26); color: #fff; white-space: nowrap; box-shadow: inset 0 1px 0 rgba(255,255,255,.30); transition: transform .15s, filter .15s, box-shadow .15s; }
+.cc-btn:hover { filter: brightness(1.08); transform: translateY(-1px); }
 .cc-btn:disabled { opacity: .55; cursor: not-allowed; transform: none; }
-.cc-btn.primary { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #ffffff)); box-shadow: 0 10px 26px color-mix(in srgb, var(--accent) 45%, transparent), inset 0 1px 0 rgba(255,255,255,.4); border-color: transparent; }
-.cc-btn.secondary { background: rgba(255,255,255,.12); backdrop-filter: blur(16px); }
-.cc-btn.small { padding: 9px 14px; font-size: 12px; }
-pre.cc-pre { margin: 12px 0 0; white-space: pre-wrap; word-break: break-word; background: rgba(0,0,0,.42); border: 1px solid var(--line); border-radius: 16px; padding: 14px; font: 11.5px/1.6 ui-monospace, SFMono-Regular, Menlo, monospace; color: #E2ECFF; overflow-x: auto; }
-.cc-now { display: flex; align-items: center; gap: 14px; }
-.cc-now-art { width: 58px; height: 58px; flex: 0 0 58px; border-radius: 16px; display: grid; place-items: center; background: rgba(255,255,255,.14); border: 1px solid var(--line); font-size: 24px; }
-.cc-now-art img { width: 32px; height: 32px; object-fit: contain; }
-.cc-now-title { font-size: 15px; font-weight: 680; }
-.cc-now-sub { font-size: 12px; color: var(--muted); margin-top: 4px; }
-.cc-sliders { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
-.cc-slider { display: flex; flex-direction: column; align-items: center; gap: 10px; }
-.cc-slider-track { position: relative; width: 54px; height: 132px; border-radius: 999px; background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22); box-shadow: inset 0 1px 0 rgba(255,255,255,.28); cursor: ns-resize; touch-action: none; overflow: hidden; }
-.cc-slider-fill { position: absolute; left: 0; right: 0; bottom: 0; border-radius: 999px; background: linear-gradient(180deg, var(--accent), rgba(255,255,255,.82)); transition: height .08s linear; }
-.cc-slider-label { font-size: 11px; color: var(--muted); font-weight: 620; }
-.cc-mini { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
-.cc-mini-toggle { width: 100%; border-radius: 18px; padding: 12px 8px; cursor: pointer; color: var(--text); background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.18); text-align: center; }
-.cc-mini-toggle .cc-toggle { width: 44px; height: 44px; margin: 0 auto 8px; font-size: 18px; }
-.cc-mini-toggle.active .cc-toggle { background: linear-gradient(145deg, var(--accent), rgba(255,255,255,.3)); }
-.cc-mini-toggle span { font-size: 11px; font-weight: 620; }
-.cc-err { color: #FFC4C4; font-size: 13px; margin: 10px 0; }
-.cc-ok { color: #9CF5C8; font-weight: 620; font-size: 13px; margin: 8px 0; }
-.cc-footer { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 8px; font-size: 11px; color: var(--muted); }
+.cc-btn.primary { background: linear-gradient(135deg, var(--accent), color-mix(in srgb, var(--accent) 55%, #ffffff)); box-shadow: 0 12px 28px color-mix(in srgb, var(--accent) 42%, transparent), inset 0 1px 0 rgba(255,255,255,.45); border-color: transparent; }
+.cc-btn.secondary { background: rgba(255,255,255,.12); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); }
+.cc-btn.small { min-height: 38px; padding: 9px 16px; font-size: 12.5px; }
+.cc-btn.centered { align-self: center; }
+.cc-err { color: #FFC4C4; font-size: 13px; line-height: 1.5; padding: 12px 16px; border-radius: 18px; background: rgba(255,80,80,.14); border: 1px solid rgba(255,140,140,.30); }
+.cc-ok { color: #B6F5D6; font-weight: 600; font-size: 13px; line-height: 1.55; }
+.cc-steps { display: flex; flex-direction: column; gap: 10px; color: var(--muted); font-size: 13px; line-height: 1.55; }
+pre.cc-pre { margin: 0; padding: 16px 18px; white-space: pre-wrap; word-break: break-word; background: rgba(0,0,0,.44); border: 1px solid rgba(255,255,255,.16); border-radius: 18px; font: 11.5px/1.65 ui-monospace, SFMono-Regular, Menlo, monospace; color: #E2ECFF; max-height: 240px; overflow: auto; }
+.cc-session { align-self: center; display: inline-flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; border: 1px solid rgba(255,255,255,.18); background: rgba(255,255,255,.09); backdrop-filter: blur(18px); -webkit-backdrop-filter: blur(18px); font-size: 12px; color: var(--muted); }
+.cc-session img { width: 20px; height: 20px; object-fit: contain; }
+.cc-footer { width: 100%; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 0 6px; font-size: 11px; color: var(--muted); }
 .cc-link { color: var(--text); text-decoration: none; opacity: .85; }
 .cc-link:hover { text-decoration: underline; }
-@media (max-width: 760px) { .cc-grid { grid-template-columns: 1fr; } .cc-slider-track { height: 96px; width: 48px; } }
-@media (max-width: 520px) { .cc { padding: 18px 12px 26px; } .cc-glass { padding: 16px; border-radius: 24px; } .cc-providers { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cc-status-sub { display: none; } }
-@media (prefers-reduced-motion: reduce) { .cc-toggle-wrap, .cc-provider, .cc-option, .cc-btn, .cc-slider-fill { transition: none; } }
+@media (max-width: 560px) { .cc { padding: 18px 12px 24px; gap: 16px; } .cc-glass { padding: 22px 18px; border-radius: 28px; gap: 16px; } .cc-providers { grid-template-columns: repeat(2, minmax(0, 1fr)); } .cc-actions .cc-btn { flex: 1 1 auto; } .cc-status-sub { display: none; } }
+@media (prefers-reduced-motion: reduce) { .cc-seg, .cc-provider, .cc-option, .cc-btn { transition: none; } }
 `;
 export const SETUP_PAGE_JS = `
 (function () {
@@ -200,8 +200,7 @@ export const SETUP_PAGE_JS = `
     mode: null, editor: null, dedicated: false, userCode: null,
     csrf: null, idToken: null, email: null, status: null,
     editors: [], firebase: null, mcpCreated: false, generated: null,
-    busy: false, error: null, notice: null, connected: false,
-    brightness: 78, glass: 60, focus: false, locked: true
+    busy: false, error: null, notice: null, connected: false
   };
   window.__flowColors = [];
 
@@ -243,6 +242,16 @@ export const SETUP_PAGE_JS = `
   }
 
   function moduleBox() { return el('section', 'cc-glass'); }
+
+  function bindSpecular(box) {
+    box.addEventListener('pointermove', function (ev) {
+      var r = box.getBoundingClientRect();
+      var x = Math.round(((ev.clientX - r.left) / (r.width || 1)) * 100);
+      var y = Math.round(((ev.clientY - r.top) / (r.height || 1)) * 100);
+      box.style.setProperty('--mx', Math.max(0, Math.min(100, x)) + '%');
+      box.style.setProperty('--my', Math.max(0, Math.min(100, y)) + '%');
+    });
+  }
 
   function providerLogo(editor) {
     var img = el('img');
@@ -367,26 +376,37 @@ export const SETUP_PAGE_JS = `
 
   function renderModeToggles() {
     var box = moduleBox();
+    bindSpecular(box);
+    var heading = el('div', 'cc-hero-copy');
+    heading.appendChild(el('h1', 'cc-title', 'Connect UI HUB MCP'));
+    heading.appendChild(el('p', 'cc-sub', 'Choose how you want to set up your MCP connection.'));
+    box.appendChild(heading);
     box.appendChild(el('div', 'cc-label', 'Layer 1 · Setup mode'));
-    var row = el('div', 'cc-toggles');
-    var auto = button('', 'cc-toggle-wrap' + (state.mode === 'automatic' ? ' active' : ''), function () {
+    var seg = el('div', 'cc-segmented');
+    seg.setAttribute('role', 'radiogroup');
+    seg.setAttribute('aria-label', 'Setup mode');
+    var auto = button('', 'cc-seg' + (state.mode === 'automatic' ? ' active' : ''), function () {
       state.mode = 'automatic'; state.dedicated = false; state.error = null; updateUrl(); render();
     });
-    auto.appendChild(el('div', 'cc-toggle', '✦'));
-    auto.appendChild(el('span', 'cc-toggle-text', 'Automatic'));
-    auto.appendChild(el('span', 'cc-toggle-desc', 'One confirmation · no copy or paste'));
-    var manual = button('', 'cc-toggle-wrap' + (state.mode === 'manual' ? ' active' : ''), function () {
+    auto.setAttribute('role', 'radio');
+    auto.setAttribute('aria-checked', state.mode === 'automatic' ? 'true' : 'false');
+    auto.appendChild(el('span', 'cc-seg-title', 'Automatic'));
+    auto.appendChild(el('span', 'cc-seg-desc', 'One confirmation · no copy or paste'));
+    var manual = button('', 'cc-seg' + (state.mode === 'manual' ? ' active' : ''), function () {
       state.mode = 'manual'; state.dedicated = false; state.mcpCreated = false; state.generated = null; state.error = null; updateUrl(); render();
     });
-    manual.appendChild(el('div', 'cc-toggle', '⌘'));
-    manual.appendChild(el('span', 'cc-toggle-text', 'Manual'));
-    manual.appendChild(el('span', 'cc-toggle-desc', 'Choose your AI · generate MCP key'));
-    row.appendChild(auto); row.appendChild(manual); box.appendChild(row);
+    manual.setAttribute('role', 'radio');
+    manual.setAttribute('aria-checked', state.mode === 'manual' ? 'true' : 'false');
+    manual.appendChild(el('span', 'cc-seg-title', 'Manual'));
+    manual.appendChild(el('span', 'cc-seg-desc', 'Choose your AI · generate MCP key'));
+    seg.appendChild(auto); seg.appendChild(manual);
+    box.appendChild(seg);
     return box;
   }
 
   function renderProviderGrid(redirectOnSelect) {
     var box = moduleBox();
+    bindSpecular(box);
     box.appendChild(el('div', 'cc-label', redirectOnSelect ? 'Layer 2 · Choose your AI (opens its own page)' : 'Layer 2 · Choose your AI'));
     var grid = el('div', 'cc-providers');
     state.editors.forEach(function (ed) {
@@ -410,6 +430,7 @@ export const SETUP_PAGE_JS = `
 
   function renderAutomatic(editor) {
     var box = moduleBox();
+    bindSpecular(box);
     box.appendChild(stepPill(3, 'Connect ' + editor.label));
     if (state.connected) {
       box.appendChild(el('h2', 'cc-title', 'Connected to UI HUB'));
@@ -428,21 +449,25 @@ export const SETUP_PAGE_JS = `
 
   function renderProviderPage(editor) {
     var box = moduleBox();
+    bindSpecular(box);
     var hero = el('div', 'cc-hero');
     var art = el('div', 'cc-hero-logo');
     art.appendChild(providerLogo(editor));
     hero.appendChild(art);
-    var headingWrap = el('div');
-    headingWrap.appendChild(el('div', 'cc-label', 'AI-specific MCP setup'));
-    headingWrap.appendChild(el('h1', 'cc-title', 'Connect UI HUB MCP to ' + editor.label));
-    headingWrap.appendChild(el('p', 'cc-sub', editor.description + ' Target: ' + editor.configHint + '.'));
-    hero.appendChild(headingWrap);
+    var copy = el('div', 'cc-hero-copy');
+    copy.appendChild(el('div', 'cc-eyebrow', 'AI-specific MCP setup'));
+    copy.appendChild(el('h1', 'cc-title', 'Connect UI HUB MCP to ' + editor.label));
+    copy.appendChild(el('p', 'cc-sub', editor.description + ' Target: ' + editor.configHint + '.'));
+    hero.appendChild(copy);
     box.appendChild(hero);
-    box.appendChild(button('← Back to Control Center', 'cc-btn secondary small', function () {
+
+    box.appendChild(button('← Back to Control Center', 'cc-btn secondary small centered', function () {
       state.dedicated = false; state.mode = 'manual'; state.editor = null;
       state.mcpCreated = false; state.generated = null; state.error = null;
       updateUrl(); render();
     }));
+    box.appendChild(el('div', 'cc-divider'));
+
     if (state.status === 'exchanged' && !state.generated && !state.connected) {
       box.appendChild(el('p', 'cc-sub', 'This setup code was already used. Restart ui-hub mcp init in your terminal to get a new code.'));
       return box;
@@ -454,8 +479,8 @@ export const SETUP_PAGE_JS = `
     if (!state.generated) {
       box.appendChild(stepPill(1, 'Create MCP key for ' + editor.label));
       if (!state.mcpCreated) {
-        box.appendChild(button('Create MCP key', 'cc-btn primary', function () { state.mcpCreated = true; render(); }));
-        box.appendChild(el('p', 'cc-ok', 'Click to choose how you want to create your MCP key.'));
+        box.appendChild(button('Create MCP key', 'cc-btn primary centered', function () { state.mcpCreated = true; render(); }));
+        box.appendChild(el('p', 'cc-sub', 'Choose how you want to create your MCP key for ' + editor.label + '.'));
       } else {
         var choices = el('div', 'cc-options');
         var autoOpt = button('', 'cc-option', function () { void autoConnect(); });
@@ -466,13 +491,20 @@ export const SETUP_PAGE_JS = `
         manualOpt.appendChild(el('div', 'cc-option-desc', 'Sign in, create a one-time revocable MCP key, then copy and paste it into your terminal.'));
         choices.appendChild(autoOpt); choices.appendChild(manualOpt);
         box.appendChild(choices);
+        box.appendChild(el('div', 'cc-divider'));
+        box.appendChild(el('p', 'cc-label', 'Example ' + editor.configHint));
         box.appendChild(el('pre', 'cc-pre', redactCredential(editor.placeholderConfig)));
       }
       return box;
     }
+
     var gen = state.generated;
     box.appendChild(stepPill(2, 'Copy MCP and paste into terminal'));
-    box.appendChild(el('p', 'cc-ok', '1) Copy MCP  2) Paste into your terminal and press Enter  3) Restart ' + (gen.restart_hint || editor.restartHint)));
+    var steps = el('div', 'cc-steps');
+    steps.appendChild(el('div', '', '1) Copy MCP'));
+    steps.appendChild(el('div', '', '2) Paste into your terminal and press Enter'));
+    steps.appendChild(el('div', '', '3) Restart ' + (gen.restart_hint || editor.restartHint)));
+    box.appendChild(steps);
     var previewText = typeof gen.config === 'string' ? gen.config : JSON.stringify(gen.config, null, 2);
     box.appendChild(el('pre', 'cc-pre', redactCredential(previewText)));
     var actions2 = el('div', 'cc-actions');
@@ -485,85 +517,23 @@ export const SETUP_PAGE_JS = `
     box.appendChild(actions2);
     return box;
   }
-  function renderNowPlaying() {
-    var box = moduleBox();
-    box.appendChild(el('div', 'cc-label', 'Now Connecting'));
-    var now = el('div', 'cc-now');
-    var art = el('div', 'cc-now-art');
+
+  function renderSessionStrip() {
     var editor = editorById(state.editor);
-    if (editor) art.appendChild(providerLogo(editor));
-    else art.textContent = '◉';
-    now.appendChild(art);
-    var info = el('div');
-    info.appendChild(el('div', 'cc-now-title', editor ? editor.label : 'No AI selected'));
-    info.appendChild(el('div', 'cc-now-sub', state.connected ? 'Connected · MCP active' : state.generated ? 'MCP key ready · copy & paste' : state.userCode ? 'Code ' + state.userCode : 'Waiting for terminal code'));
-    now.appendChild(info);
-    box.appendChild(now);
-    return box;
-  }
-
-  function renderSliders() {
-    var box = moduleBox();
-    box.appendChild(el('div', 'cc-label', 'Glass & Light'));
-    var row = el('div', 'cc-sliders');
-    [['Brightness', state.brightness, function (v) {
-      state.brightness = v;
-      document.documentElement.style.setProperty('--cc-brightness', (0.65 + (v / 100) * 0.65).toFixed(2));
-    }], ['Glass', state.glass, function (v) {
-      state.glass = v;
-      document.documentElement.style.setProperty('--cc-blur', (12 + (v / 100) * 34).toFixed(0) + 'px');
-    }]].forEach(function (spec) {
-      var wrap = el('div', 'cc-slider');
-      var track = el('div', 'cc-slider-track');
-      track.setAttribute('role', 'slider');
-      track.setAttribute('aria-label', spec[0]);
-      track.setAttribute('aria-valuemin', '0');
-      track.setAttribute('aria-valuemax', '100');
-      track.setAttribute('aria-valuenow', String(spec[1]));
-      var fill = el('div', 'cc-slider-fill');
-      fill.style.height = spec[1] + '%';
-      track.appendChild(fill);
-      function setFromEvent(ev) {
-        var rect = track.getBoundingClientRect();
-        var clientY = ev.touches ? (ev.touches[0] ? ev.touches[0].clientY : 0) : ev.clientY;
-        var pct = Math.round(Math.max(0, Math.min(1, 1 - (clientY - rect.top) / (rect.height || 1))) * 100);
-        fill.style.height = pct + '%';
-        track.setAttribute('aria-valuenow', String(pct));
-        spec[2](pct);
-      }
-      track.addEventListener('pointerdown', setFromEvent);
-      track.addEventListener('pointermove', function (ev) { if (ev.buttons) setFromEvent(ev); });
-      wrap.appendChild(track);
-      wrap.appendChild(el('div', 'cc-slider-label', spec[0]));
-      row.appendChild(wrap);
-    });
-    box.appendChild(row);
-    return box;
-  }
-
-  function renderMiniToggles() {
-    var box = moduleBox();
-    box.appendChild(el('div', 'cc-label', 'Control Center'));
-    var grid = el('div', 'cc-mini');
-    [['Focus', '☾', state.focus, function () { state.focus = !state.focus; }],
-     ['Lock', state.locked ? '🔒' : '🔓', state.locked, function () { state.locked = !state.locked; }]].forEach(function (spec) {
-      var b = button('', 'cc-mini-toggle' + (spec[2] ? ' active' : ''), function () { spec[3](); render(); });
-      b.appendChild(el('div', 'cc-toggle', spec[1]));
-      b.appendChild(el('span', '', spec[0]));
-      grid.appendChild(b);
-    });
-    box.appendChild(grid);
-    return box;
+    var strip = el('div', 'cc-session');
+    if (editor) strip.appendChild(providerLogo(editor));
+    var status = state.connected ? 'Connected · MCP active'
+      : state.generated ? 'MCP key ready · copy & paste'
+      : state.userCode ? 'Code ' + state.userCode
+      : 'Waiting for terminal code';
+    strip.appendChild(el('span', '', (editor ? editor.label + ' · ' : '') + status));
+    return strip;
   }
 
   function render() {
     root.textContent = '';
     chip.textContent = state.userCode ? 'Code ' + state.userCode : 'Ready';
     var main = el('div', 'cc-main');
-    var side = el('div', 'cc-side');
-    side.appendChild(renderNowPlaying());
-    side.appendChild(renderSliders());
-    side.appendChild(renderMiniToggles());
     var editor = editorById(state.editor);
     if (state.dedicated && editor) {
       main.appendChild(renderProviderPage(editor));
@@ -579,7 +549,7 @@ export const SETUP_PAGE_JS = `
       if (state.email) main.appendChild(el('div', 'cc-footer', 'Signed in as ' + state.email));
     }
     root.appendChild(main);
-    root.appendChild(side);
+    root.appendChild(renderSessionStrip());
   }
 
   async function init() {
