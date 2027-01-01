@@ -52,6 +52,7 @@ type ToolDef = {
     logoClass?: string;
     isCliCommand?: boolean;
     build: (url: string, apiKey?: string) => string;
+    autoPrompt: (url: string, apiKey: string) => string;
 };
 
 /* ── Exact, per-tool MCP config builders ── */
@@ -126,45 +127,84 @@ const OPENCODE_CONFIG = (url: string, apiKey?: string) => `{
   }
 }`;
 
-const OPENCODE_AUTO_PROMPT = (url: string, apiKey: string) => `Set up UI HUB MCP in OpenCode for this project (no manual steps).
+// Codex: ~/.codex/config.toml
+const CODEX_CONFIG = (url: string, apiKey?: string) =>
+    `[mcp_servers.ui-hub]\nurl = "${url}"\nhttp_headers = { "Authorization" = "Bearer ${apiKey || 'YOUR_UI_HUB_API_KEY'}" }`;
+
+const autoPrompt = (label: string, step: string, config: string, lang: 'json' | 'toml' | 'bash') =>
+    `Set up UI HUB MCP in ${label} automatically (no manual steps).
 
 Do this now:
-1. Create or update \`opencode.json\` in the project root (same folder where OpenCode is running). If \`opencode.jsonc\` already exists, update that instead.
-2. Merge this config into the existing JSON (preserve all other existing settings). Do not remove unrelated keys.
-3. Use this exact MCP config:
+${step}
 
-\`\`\`json
-{
-  "$schema": "https://opencode.ai/config.json",
-  "mcp": {
-    "servers": {
-      "ui-hub": {
-        "type": "remote",
-        "url": "${url}",
-        "headers": {
-          "Authorization": "Bearer ${apiKey}"
-        },
-        "oauth": false
-      }
-    }
-  }
-}
+\`\`\`${lang}
+${config}
 \`\`\`
 
-4. Save the file.
-5. Confirm setup is complete and tell me to reload OpenCode if needed. After reload, UI HUB MCP tools will be available as the \`ui-hub\` MCP server.`;
+Important:
+- Preserve all other existing settings; only add or update the "ui-hub" MCP server.
+- Do not change the URL or the Authorization header.
+- Save/apply the config, then reload or restart ${label} if prompted so the MCP tools become active.
+- Confirm setup is complete and tell me UI HUB MCP is connected as \`ui-hub\` (tools include \`get_visual_options\` and \`resolve_uihub_selection\`).`;
+
+const ANTIGRAVITY_AUTO_PROMPT = (url: string, apiKey: string) =>
+    autoPrompt(
+        'Antigravity',
+        '1. Create or update \`~/.gemini/config/mcp_config.json\` (and also \`~/.gemini/antigravity/mcp_config.json\` or \`~/.antigravity/mcp.json\` if they already exist) with this exact MCP server entry:',
+        ANTIGRAVITY_CONFIG(url, apiKey),
+        'json',
+    );
+
+const CLAUDE_AUTO_PROMPT = (url: string, apiKey: string) =>
+    autoPrompt(
+        'Claude Code',
+        '1. Run this exact command in your terminal (or add the equivalent ui-hub HTTP MCP server to your Claude configuration):',
+        CLAUDE_CLI(url, apiKey),
+        'bash',
+    );
+
+const CODEX_AUTO_PROMPT = (url: string, apiKey: string) =>
+    autoPrompt(
+        'OpenAI Codex',
+        '1. Create or update \`~/.codex/config.toml\` and merge this exact block (preserve all other sections):',
+        CODEX_CONFIG(url, apiKey),
+        'toml',
+    );
+
+const CURSOR_AUTO_PROMPT = (url: string, apiKey: string) =>
+    autoPrompt(
+        'Cursor',
+        '1. Create or update \`~/.cursor/mcp.json\` (or \`.cursor/mcp.json\` in the project root) and merge this exact MCP server entry:',
+        CURSOR_CONFIG(url, apiKey),
+        'json',
+    );
+
+const VSCODE_AUTO_PROMPT = (url: string, apiKey: string) =>
+    autoPrompt(
+        'VS Code / Copilot',
+        '1. Create or update \`~/.vscode/mcp.json\` (or \`.vscode/mcp.json\` in the project root) and merge this exact server entry:',
+        VSCODE_CONFIG(url, apiKey),
+        'json',
+    );
+
+const LOVABLE_AUTO_PROMPT = (url: string, apiKey: string) =>
+    autoPrompt(
+        'Lovable',
+        '1. In Lovable, open Settings → Integrations → MCP and add (or update) a custom MCP server named \`ui-hub\` using this exact config. If Lovable exposes a project MCP config file, write this into it instead:',
+        LOVABLE_CONFIG(url, apiKey),
+        'json',
+    );
+
+const OPENCODE_AUTO_PROMPT = (url: string, apiKey: string) =>
+    autoPrompt(
+        'OpenCode',
+        '1. Create or update \`opencode.json\` in the project root (or \`opencode.jsonc\` if it already exists) and merge this exact MCP server entry:',
+        OPENCODE_CONFIG(url, apiKey),
+        'json',
+    );
 
 /* ── Tool-specific MCP configs (exact structures per tool) ── */
-const TOOLS: ToolDef[] = [
-    {
-        id: 'cursor',
-        label: 'Cursor',
-        hint: 'Place in .cursor/mcp.json',
-        color: '#5B5BD6',
-        icon: Boxes,
-        logo: '/logos/cursor.svg',
-        build: CURSOR_CONFIG,
-    },
+export const TOOLS: ToolDef[] = [
     {
         id: 'antigravity',
         label: 'Antigravity',
@@ -173,6 +213,7 @@ const TOOLS: ToolDef[] = [
         icon: Sparkles,
         logo: '/logos/antigravity-color.svg',
         build: ANTIGRAVITY_CONFIG,
+        autoPrompt: ANTIGRAVITY_AUTO_PROMPT,
     },
     {
         id: 'claude',
@@ -183,6 +224,27 @@ const TOOLS: ToolDef[] = [
         logo: '/logos/claude-color.svg',
         isCliCommand: true,
         build: CLAUDE_CLI,
+        autoPrompt: CLAUDE_AUTO_PROMPT,
+    },
+    {
+        id: 'codex',
+        label: 'Codex',
+        hint: 'Place in ~/.codex/config.toml',
+        color: '#10B981',
+        icon: Terminal,
+        logo: '/logos/codex-color.svg',
+        build: CODEX_CONFIG,
+        autoPrompt: CODEX_AUTO_PROMPT,
+    },
+    {
+        id: 'cursor',
+        label: 'Cursor',
+        hint: 'Place in .cursor/mcp.json',
+        color: '#5B5BD6',
+        icon: Boxes,
+        logo: '/logos/cursor.svg',
+        build: CURSOR_CONFIG,
+        autoPrompt: CURSOR_AUTO_PROMPT,
     },
     {
         id: 'vscode',
@@ -192,6 +254,7 @@ const TOOLS: ToolDef[] = [
         icon: Code2,
         logo: '/logos/copilot-color.svg',
         build: VSCODE_CONFIG,
+        autoPrompt: VSCODE_AUTO_PROMPT,
     },
     {
         id: 'lovable',
@@ -201,6 +264,7 @@ const TOOLS: ToolDef[] = [
         icon: Sparkles,
         logo: '/logos/lovable-color.svg',
         build: LOVABLE_CONFIG,
+        autoPrompt: LOVABLE_AUTO_PROMPT,
     },
     {
         id: 'opencode',
@@ -210,10 +274,11 @@ const TOOLS: ToolDef[] = [
         icon: Terminal,
         logo: '/logos/opencode.webp',
         build: OPENCODE_CONFIG,
+        autoPrompt: OPENCODE_AUTO_PROMPT,
     },
 ];
 
-const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsIfPlaceholder?: boolean; emerald?: boolean }> = ({ text, label = 'Copy', red = false, warnsIfPlaceholder = false, emerald = false }) => {
+const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsIfPlaceholder?: boolean; emerald?: boolean; title?: string }> = ({ text, label = 'Copy', red = false, warnsIfPlaceholder = false, emerald = false, title }) => {
     const [copied, setCopied] = useState(false);
     const [warned, setWarned] = useState(false);
     const handleCopy = () => {
@@ -227,6 +292,7 @@ const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsI
         <div className="inline-flex flex-col gap-1.5">
             <button
                 onClick={handleCopy}
+                title={title}
                 className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md border-2 text-[11px] font-black uppercase tracking-widest transition-colors cursor-pointer ${
                     emerald
                         ? copied ? 'bg-emerald-300 border-emerald-300 text-black' : 'bg-emerald-500 border-emerald-400 text-white hover:bg-emerald-400'
@@ -552,12 +618,13 @@ const MCPPage: React.FC = () => {
     const guideConfigText = activeTool.build(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey);
     const guideNeedsReplacement = !embeddedKey;
 
-    // Config for inside the modal — always has real key embedded
+    // Config + auto-setup prompt for the modal - always has real key embedded
     const modalConfigText = embeddedKey
         ? activeTool.build(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey)
         : '';
-    const genericJsonText = embeddedKey
-        ? `{\n  "mcpServers": {\n    "ui-hub": {\n      "url": "${status?.endpoint || `${MCP_SERVER_URL}/mcp`}",\n      "headers": {\n        "Authorization": "Bearer ${embeddedKey}"\n      }\n    }\n  }\n}`
+    const guideAutoPromptText = activeTool.autoPrompt(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey || 'YOUR_UI_HUB_API_KEY');
+    const modalAutoPromptText = embeddedKey
+        ? activeTool.autoPrompt(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey)
         : '';
 
     return (
@@ -804,30 +871,25 @@ const MCPPage: React.FC = () => {
                                     <JsonHighlight code={modalConfigText} isCli={activeTool.isCliCommand} />
                                 </div>
 
-                                {activeTool.id === 'opencode' && (
-                                    <div className="mb-4 border border-emerald-500/40 bg-emerald-500/5 rounded-md p-4">
-                                        <div className="flex items-start gap-2 mb-2">
-                                            <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                                            <div>
-                                                <p className="text-xs font-black uppercase tracking-widest text-emerald-300">Auto-setup prompt for OpenCode</p>
-                                                <p className="text-[11px] text-neutral-300 mt-1">Copy this prompt and paste it into OpenCode. OpenCode will create/update <code className="font-mono text-emerald-300">opencode.json</code> and connect UI HUB MCP automatically (no manual config steps).</p>
-                                            </div>
-                                        </div>
-                                        <div className="border border-neutral-800 rounded-md overflow-hidden mb-3">
-                                            <div className="px-3 py-1.5 bg-neutral-900/80 border-b border-neutral-800 text-[10px] font-mono text-neutral-400">Prompt (paste into OpenCode chat)</div>
-                                            <pre className="p-3 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap bg-black text-neutral-200 max-h-56">{OPENCODE_AUTO_PROMPT(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey || 'YOUR_UI_HUB_API_KEY')}</pre>
-                                        </div>
-                                        <div className="flex flex-wrap items-center gap-2.5">
-                                            <CopyButton emerald text={OPENCODE_AUTO_PROMPT(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey || 'YOUR_UI_HUB_API_KEY')} label="Copy OpenCode Auto-Setup Prompt" />
-                                            <span className="text-[10px] text-neutral-400">After paste, OpenCode does the setup for you. Reload OpenCode if prompted.</span>
+                                {/* Auto-setup prompt - available for every AI tool */}
+                                <div className="mb-4 border border-emerald-500/40 bg-emerald-500/5 rounded-md p-4">
+                                    <div className="flex items-start gap-2 mb-2">
+                                        <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
+                                        <div>
+                                            <p className="text-xs font-black uppercase tracking-widest text-emerald-300">MCP Prompt for {activeTool.label}</p>
+                                            <p className="text-[11px] text-neutral-300 mt-1">Copy this prompt and paste it into {activeTool.label}. It will automatically create/update the config and connect UI HUB MCP with your API key - no manual steps.</p>
                                         </div>
                                     </div>
-                                )}
+                                    <div className="border border-neutral-800 rounded-md overflow-hidden mb-3">
+                                        <div className="px-3 py-1.5 bg-neutral-900/80 border-b border-neutral-800 text-[10px] font-mono text-neutral-400">Prompt (paste into {activeTool.label} chat)</div>
+                                        <pre className="p-3 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap bg-black text-neutral-200 max-h-48">{modalAutoPromptText}</pre>
+                                    </div>
+                                </div>
 
-                                {/* Smart copy buttons */}
+                                {/* Two primary actions: Copy MCP + Copy MCP Prompt */}
                                 <div className="flex flex-wrap items-center justify-end gap-2.5">
-                                    <CopyButton emerald text={modalConfigText} label={`Copy ${activeTool.label} Config`} />
-                                    <CopyButton text={genericJsonText} label="Copy Full JSON" />
+                                    <CopyButton text={modalConfigText} label="Copy MCP" title={`Copy ${activeTool.label} MCP config (key embedded)`} />
+                                    <CopyButton emerald text={modalAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={!embeddedKey} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
                                 </div>
                             </div>
                         </motion.div>
@@ -949,7 +1011,10 @@ const MCPPage: React.FC = () => {
                             )}
                         </div>
 
-                        <CopyButton red text={guideConfigText} label="Copy Config" warnsIfPlaceholder={guideNeedsReplacement} />
+                                                <div className="flex flex-wrap items-center gap-2.5">
+                            <CopyButton red text={guideConfigText} label="Copy MCP" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} MCP config`} />
+                            <CopyButton emerald text={guideAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
+                        </div>
                     </div>
 
                     <div className="relative">
@@ -965,16 +1030,20 @@ const MCPPage: React.FC = () => {
                     </div>
                 </div>
 
-                {activeTool.id === 'opencode' && (
-                    <div className="mb-4 border border-emerald-500/40 bg-emerald-500/5 rounded-md p-4 flex flex-wrap items-start justify-between gap-3">
+                <div className="mb-4 border border-emerald-500/40 bg-emerald-500/5 rounded-md p-4">
+                    <div className="flex items-start gap-2 mb-2">
+                        <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
                         <div>
-                            <p className="text-xs font-black uppercase tracking-widest text-emerald-300 flex items-center gap-2"><Sparkles size={14} /> OpenCode auto-setup prompt</p>
-                            <p className="text-[11px] text-neutral-300 mt-1">Copy and paste into OpenCode chat. It will auto-create/update <code className="font-mono text-emerald-300">opencode.json</code> and connect UI HUB MCP.</p>
+                            <p className="text-xs font-black uppercase tracking-widest text-emerald-300">MCP Prompt for {activeTool.label}</p>
+                            <p className="text-[11px] text-neutral-300 mt-1">Paste this prompt into {activeTool.label} chat. It will automatically write <code className="font-mono text-emerald-300">{activeTool.hint}</code> and connect UI HUB MCP. Use <strong className="text-white">Copy MCP Prompt</strong> above to copy it.</p>
                             {!embeddedKey && <p className="mt-1 text-[10px] text-brand-yellow">Create/copy a key first so the prompt includes your real API key.</p>}
                         </div>
-                        <CopyButton emerald text={OPENCODE_AUTO_PROMPT(status?.endpoint || `${MCP_SERVER_URL}/mcp`, embeddedKey || 'YOUR_UI_HUB_API_KEY')} label="Copy OpenCode Auto-Setup Prompt" warnsIfPlaceholder={!embeddedKey} />
                     </div>
-                )}
+                    <div className="border border-neutral-800 rounded-md overflow-hidden">
+                        <div className="px-3 py-1.5 bg-neutral-900/80 border-b border-neutral-800 text-[10px] font-mono text-neutral-400">Prompt preview</div>
+                        <pre className="p-3 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap bg-black text-neutral-200 max-h-44">{guideAutoPromptText}</pre>
+                    </div>
+                </div>
 
                 {guideNeedsReplacement ? (
                     <div className="flex items-start gap-2.5 border-2 border-brand-red/60 bg-brand-red/10 rounded-md px-4 py-3 text-[12px] font-medium text-neutral-300 mb-3">
