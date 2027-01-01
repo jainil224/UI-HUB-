@@ -1,6 +1,7 @@
 {
   "name": "ui-hub-root",
   "private": true,
+  "engines": { "node": "22.x" },
   "type": "module",
   "scripts": {
     "install-all": "npm install && cd frontend && npm install && cd ../backend && npm install && cd ../mcp-server && npm install",

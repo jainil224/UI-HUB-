@@ -170,7 +170,8 @@
   "functions": {
     "api/index.js": {
       "includeFiles": "{backend/**,mcp-server/dist/**,mcp-server/package.json}",
-      "maxDuration": 30
+      "maxDuration": 30,
+      "excludeFiles": "{backend/node_modules/**,mcp-server/dist/assets/component-previews/**/*.{png,webm,gif}}"
     }
   }
 }

@@ -42,6 +42,11 @@ export function resolveComponentVideo(componentId) {
             }
         }
     }
+    // On Vercel the MCP function ships only WebP posters (~5.7 MB); the paired
+    // WebM loop is served from the frontend CDN at the same category path.
+    if (resolveComponentPreview(componentId)) {
+        return `/assets/component-previews/${category}/${safe}.webm`;
+    }
     return null;
 }
 export function resolveComponentPreview(componentId) {

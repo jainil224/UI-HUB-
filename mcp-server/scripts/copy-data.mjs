@@ -1,4 +1,4 @@
-﻿import { copyFileSync, mkdirSync, existsSync, cpSync } from 'node:fs';
+﻿import { copyFileSync, mkdirSync, existsSync, cpSync, readdirSync, rmSync } from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -63,8 +63,24 @@ const previewCandidates = [
 ];
 const previewSrc = previewCandidates.find((p) => existsSync(p));
 if (previewSrc) {
-  cpSync(previewSrc, distComponentPreviewsDir, { recursive: true, force: true });
-  console.log('[copy-data] Copied category component previews to dist/assets/component-previews/ from', previewSrc);
+  // MCP embeds only opaque WebP chat posters (~5.7 MB). PNG/WebM/GIF stay in the
+  // frontend CDN output (frontend/dist/assets/component-previews) and are not
+  // bundled into the serverless function.
+  rmSync(distComponentPreviewsDir, { recursive: true, force: true });
+  mkdirSync(distComponentPreviewsDir, { recursive: true });
+  let webpCount = 0;
+  const walk = (srcDir, dstDir) => {
+    for (const entry of readdirSync(srcDir, { withFileTypes: true })) {
+      const src = path.join(srcDir, entry.name);
+      const dst = path.join(dstDir, entry.name);
+      if (entry.isDirectory()) { mkdirSync(dst, { recursive: true }); walk(src, dst); continue; }
+      if (!entry.name.toLowerCase().endsWith('.webp')) continue;
+      copyFileSync(src, dst);
+      webpCount++;
+    }
+  };
+  walk(previewSrc, distComponentPreviewsDir);
+  console.log('[copy-data] Copied ' + webpCount + ' category WebP previews to dist/assets/component-previews/ from', previewSrc);
 } else {
   console.warn('[copy-data] No component previews directory found at', previewCandidates.join(' | '));
 }
