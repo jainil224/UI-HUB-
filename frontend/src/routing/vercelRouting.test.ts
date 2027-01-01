@@ -64,6 +64,17 @@ describe('Task 5.15 - Vercel rewrite ordering', () => {
     });
 });
 
+describe('MCP visual review noindex contract', () => {
+    it('marks /mcp/review/:id noindex in both Vercel configs', () => {
+        const frontendVercel = JSON.parse(readFileSync(resolve(repoRoot, 'frontend/vercel.json'), 'utf8'));
+        for (const cfg of [vercel, frontendVercel]) {
+            const rule = cfg.headers.find((h: any) => h.source === '/mcp/review/(.*)' || h.source === '/mcp/review/:id');
+            expect(rule).toBeDefined();
+            expect(rule.headers.some((h: any) => h.key === 'X-Robots-Tag' && h.value.includes('noindex'))).toBe(true);
+        }
+    });
+});
+
 describe('SEO routing contract', () => {
     it('has no blanket SPA catch-all, so unknown URLs can return a real 404', () => {
         // Vercel checks the filesystem before rewrites. Prerendered SEO routes are
@@ -101,6 +112,7 @@ describe('SEO routing contract', () => {
             '/signup',
             '/forgot-password',
             '/mcp',
+            '/mcp/review/UH-R123-ABCD',
             '/profile',
             '/profile/avatar',
             '/dashboard',

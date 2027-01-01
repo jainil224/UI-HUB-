@@ -18,6 +18,7 @@ const LoginPage = React.lazy(() => import('./pages/Auth/LoginPage'));
 const SignupPage = React.lazy(() => import('./pages/Auth/SignupPage'));
 const ForgotPassword = React.lazy(() => import('./pages/Auth/ForgotPassword'));
 const CliAuthPage = React.lazy(() => import('./pages/Auth/CliAuthPage'));
+const McpReviewPage = React.lazy(() => import('./pages/McpReviewPage/McpReviewPage'));
 const Scroll3DAnimationPage = React.lazy(() => import('./pages/Components/Scroll3DAnimationPage'));
 const ThreeDSliderPage = React.lazy(() => import('./pages/Components/ThreeDSliderPage'));
 const PricingPage = React.lazy(() => import('./pages/PricingPage/PricingPage'));
@@ -125,15 +126,16 @@ const AppShell = () => {
   const isMobilePlay = /^\/mobile\/[^/]+\/play\/?$/.test(location.pathname);
   const isDashboard = location.pathname.startsWith('/dashboard');
   const isAdmin = location.pathname.startsWith('/admin');
-  const isAuth = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/forgot-password' || location.pathname === '/cli/auth' || location.pathname === '/mcp/auth';
+  const isAuth = location.pathname === '/login' || location.pathname === '/signup' || location.pathname === '/forgot-password' || location.pathname === '/cli/auth' || location.pathname === '/mcp/auth' || location.pathname.startsWith('/mcp/review/');
   const isDemo = location.pathname.startsWith('/demo');
+  const isPreviewCapture = location.pathname === '/preview-capture';
   const isTemplates = location.pathname.startsWith('/templates');
   const isProfile = location.pathname.startsWith('/profile');
   // The Build with UI HUB section and its detail page mirror /templates, footer included.
   const isBuildWithUIHub = location.pathname.startsWith('/build-with-ui-hub');
 
   const isBlackFridayOfferActive = useBlackFridayOffer();
-  const showSiteNav = !isDemo && !isAdmin && !isMobilePlay && !isAuth;
+  const showSiteNav = !isDemo && !isPreviewCapture && !isAdmin && !isMobilePlay && !isAuth;
   const showNavbarPromoOffset = showSiteNav && isBlackFridayOfferActive;
 
   return (
@@ -193,6 +195,7 @@ const AppShell = () => {
               <Route path="/forgot-password" element={<ForgotPassword />} />
               <Route path="/cli/auth" element={<CliAuthPage />} />
               <Route path="/mcp/auth" element={<CliAuthPage />} />
+              <Route path="/mcp/review/:id" element={<McpReviewPage />} />
               <Route path="/demo/3d-scroll-animation" element={<Scroll3DAnimationPage />} />
               <Route path="/demo/3d-slider" element={<ThreeDSliderPage />} />
               <Route path="/demo/section-scroll" element={<SectionScrollPage />} />
@@ -251,7 +254,7 @@ const AppShell = () => {
           </React.Suspense>
         </main>
 
-        {!isLibrary && !isMobileSection && !isAuth && !isDemo && !isDashboard && !isAdmin && !isTemplates && !isBuildWithUIHub && !isProfile && <Footer />}
+        {!isLibrary && !isMobileSection && !isAuth && !isDemo && !isPreviewCapture && !isDashboard && !isAdmin && !isTemplates && !isBuildWithUIHub && !isProfile && <Footer />}
       </div>
 
       <TopLoader />

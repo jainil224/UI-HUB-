@@ -7,6 +7,7 @@ const root = path.join(__dirname, '..');
 
 const distDataDir = path.join(root, 'dist', 'data');
 const distAssetsDir = path.join(root, 'dist', 'assets', 'template-thumbs');
+const distComponentPreviewsDir = path.join(root, 'dist', 'assets', 'component-previews');
 
 const dataFiles = [
   'sourceCode.json',
@@ -24,6 +25,7 @@ const dataFiles = [
 
 mkdirSync(distDataDir, { recursive: true });
 mkdirSync(distAssetsDir, { recursive: true });
+mkdirSync(distComponentPreviewsDir, { recursive: true });
 
 for (const file of dataFiles) {
   const src = path.join(root, 'src', 'data', file);
@@ -51,4 +53,18 @@ if (thumbSrc) {
   console.log('[copy-data] Copied template thumbs to dist/assets/template-thumbs/ from', thumbSrc);
 } else {
   console.warn('[copy-data] No template thumbs directory found at', thumbCandidates.join(' | '));
+}
+
+// Copy category-wise WebP component previews so MCP can embed them as base64
+// image blocks in chat responses (remote URLs are not rendered as chat images).
+const previewCandidates = [
+  path.join(root, '..', 'frontend', 'public', 'assets', 'component-previews'),
+  path.join(root, 'assets', 'component-previews'),
+];
+const previewSrc = previewCandidates.find((p) => existsSync(p));
+if (previewSrc) {
+  cpSync(previewSrc, distComponentPreviewsDir, { recursive: true, force: true });
+  console.log('[copy-data] Copied category component previews to dist/assets/component-previews/ from', previewSrc);
+} else {
+  console.warn('[copy-data] No component previews directory found at', previewCandidates.join(' | '));
 }

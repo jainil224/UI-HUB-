@@ -10,6 +10,7 @@ import { recordFailure } from '../services/diagnosticsService.js';
 import { hashValue, redactText } from '../services/redaction.js';
 import { categoryForOutcome, extractClientInfo, extractFilters, extractResourceId, parseToolResult, } from '../services/mcpInstrumentation.js';
 import crypto from 'crypto';
+import { getVisualSelectionPublic } from '../services/selectionIdService.js';
 /**
  * MCP Streamable HTTP transport.
  * Implements the MCP JSON-RPC 2.0 protocol over HTTP.
@@ -90,6 +91,16 @@ mcpRouter.get('/health', (_req, res) => {
         version: '1.0.0',
         timestamp: new Date().toISOString(),
     });
+});
+// ── Public visual review endpoint (no auth, public option metadata only) ────
+mcpRouter.get('/review/:id', async (req, res) => {
+    res.setHeader('Cache-Control', 'no-store');
+    res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+    const data = await getVisualSelectionPublic(String(req.params.id || ''));
+    if (!data) {
+        return res.status(404).json({ error: 'REVIEW_NOT_FOUND', message: 'Review not found or expired (24-hour lifetime).' });
+    }
+    return res.json(data);
 });
 const sessionStore = new Map();
 // ── Auth middleware ───────────────────────────────────────────────────────────

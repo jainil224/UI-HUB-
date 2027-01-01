@@ -78,6 +78,10 @@
     {
       "source": "/mcp/auth",
       "destination": "/index.html"
+    },
+    {
+      "source": "/mcp/review/(.*)",
+      "destination": "/index.html"
     }
   ],
   "headers": [
@@ -87,6 +91,15 @@
         {
           "key": "Cross-Origin-Opener-Policy",
           "value": "same-origin-allow-popups"
+        }
+      ]
+    },
+    {
+      "source": "/assets/component-previews/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=3600, must-revalidate"
         }
       ]
     },
@@ -137,6 +150,15 @@
     },
     {
       "source": "/mcp/auth",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
+    },
+    {
+      "source": "/mcp/review/(.*)",
       "headers": [
         {
           "key": "X-Robots-Tag",

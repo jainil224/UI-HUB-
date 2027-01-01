@@ -5,13 +5,81 @@ import { fileURLToPath } from 'node:url';
 import { permissionService } from './permissionService.js';
 import config from '../config/env.js';
 import type { McpContentBlock, McpUser } from '../types/index.js';
+import { COMPONENT_METADATA } from '../data/components.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DATA_DIR = path.join(__dirname, '../data');
 const ASSETS_THUMBS_DIR = path.join(__dirname, '../assets/template-thumbs');
 const FRONTEND_THUMBS_DIR = path.join(__dirname, '../../..', 'frontend/public/assets/template-previews/thumbs');
 // In dist, __dirname is dist/services so ../assets/template-thumbs works when copied.
-const THUMBS_DIR = fs.existsSync(ASSETS_THUMBS_DIR) ? ASSETS_THUMBS_DIR : FRONTEND_THUMBS_DIR;
+const DIST_ASSETS_THUMBS_DIR = path.join(__dirname, '../../dist/assets/template-thumbs');
+const THUMBS_DIR = fs.existsSync(ASSETS_THUMBS_DIR) ? ASSETS_THUMBS_DIR : fs.existsSync(DIST_ASSETS_THUMBS_DIR) ? DIST_ASSETS_THUMBS_DIR : FRONTEND_THUMBS_DIR;
+
+const COMPONENT_CATEGORY_BY_ID = new Map<string, string>(COMPONENT_METADATA.map((c) => [c.id, c.category]));
+const ASSETS_COMPONENT_PREVIEWS_DIR = path.join(__dirname, '../assets/component-previews');
+const FRONTEND_COMPONENT_PREVIEWS_DIR = path.join(__dirname, '../../..', 'frontend/public/assets/component-previews');
+const DIST_ASSETS_COMPONENT_PREVIEWS_DIR = path.join(__dirname, '../../dist/assets/component-previews');
+const COMPONENT_PREVIEW_DIRS = [ASSETS_COMPONENT_PREVIEWS_DIR, DIST_ASSETS_COMPONENT_PREVIEWS_DIR, FRONTEND_COMPONENT_PREVIEWS_DIR];
+
+export interface PreviewImage {
+  buf: Buffer;
+  mimeType: 'image/webp' | 'image/jpeg' | 'image/png' | 'image/gif';
+  url: string;
+}
+
+const PREVIEW_EXTENSIONS: Array<{ ext: string; mimeType: PreviewImage['mimeType'] }> = [
+  { ext: 'webp', mimeType: 'image/webp' },
+  { ext: 'png', mimeType: 'image/png' },
+  { ext: 'gif', mimeType: 'image/gif' },
+  { ext: 'jpg', mimeType: 'image/jpeg' },
+  { ext: 'jpeg', mimeType: 'image/jpeg' },
+];
+
+/**
+ * Resolves the category-wise WebP preview supplied for a component.
+ * Preference: <category>/<id>.webp (chat-visible) -> legacy flat asset.
+ */
+const VIDEO_EXTENSIONS = ['webm', 'mp4'];
+
+/** Optional short muted loop supplied alongside category-wise PNG/WebP previews. */
+export function resolveComponentVideo(componentId: string): string | null {
+  const safe = String(componentId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
+  const category = COMPONENT_CATEGORY_BY_ID.get(componentId);
+  if (!safe || !category) return null;
+  for (const dir of COMPONENT_PREVIEW_DIRS) {
+    for (const ext of VIDEO_EXTENSIONS) {
+      if (fs.existsSync(path.join(dir, category, `${safe}.${ext}`))) {
+        return `/assets/component-previews/${category}/${safe}.${ext}`;
+      }
+    }
+  }
+  return null;
+}
+
+export function resolveComponentPreview(componentId: string): PreviewImage | null {
+  const safe = String(componentId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
+  if (!safe) return null;
+  const category = COMPONENT_CATEGORY_BY_ID.get(componentId);
+  for (const dir of COMPONENT_PREVIEW_DIRS) {
+    const searchDirs = category ? [path.join(dir, category), dir] : [dir];
+    for (const searchDir of searchDirs) {
+      for (const { ext, mimeType } of PREVIEW_EXTENSIONS) {
+        const file = path.join(searchDir, `${safe}.${ext}`);
+        if (!fs.existsSync(file)) continue;
+        try {
+          const buf = fs.readFileSync(file);
+          const rel = category && path.basename(searchDir) === category
+            ? `/assets/component-previews/${category}/${safe}.${ext}`
+            : `/assets/component-previews/${safe}.${ext}`;
+          return { buf, mimeType, url: rel };
+        } catch {
+          continue;
+        }
+      }
+    }
+  }
+  return null;
+}
 
 export type SectionKind = 'templates' | 'build-with-uihub';
 
@@ -143,7 +211,7 @@ function resolveThumbFile(id: string): { file: string; mimeType: 'image/webp' | 
     { name: `${safe}.png`, mimeType: 'image/png' },
   ];
   if (safe === 'logo-here') candidates.push({ name: 'logo-here.png', mimeType: 'image/png' });
-  for (const dir of [THUMBS_DIR, FRONTEND_THUMBS_DIR]) {
+  for (const dir of [THUMBS_DIR, DIST_ASSETS_THUMBS_DIR, FRONTEND_THUMBS_DIR]) {
     for (const c of candidates) {
       const p = path.join(dir, c.name);
       if (fs.existsSync(p)) return { file: p, mimeType: c.mimeType };
@@ -156,7 +224,11 @@ function thumbExistsForId(id: string): boolean {
   return !!resolveThumbFile(id);
 }
 
-export function readThumbBuffer(id: string): { buf: Buffer; mimeType: 'image/webp' | 'image/jpeg' | 'image/png' } | null {
+export function readThumbBuffer(id: string): { buf: Buffer; mimeType: 'image/webp' | 'image/jpeg' | 'image/png' | 'image/gif' } | null {
+  if (COMPONENT_CATEGORY_BY_ID.has(id)) {
+    const comp = resolveComponentPreview(id);
+    if (comp) return { buf: comp.buf, mimeType: comp.mimeType };
+  }
   if (thumbCache.has(id)) {
     const v: any = thumbCache.get(id);
     if (!v) return null;

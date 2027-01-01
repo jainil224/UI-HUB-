@@ -19,6 +19,7 @@ import {
 import type { FailureCategory } from '../services/failureClassifier.js';
 import { Redis } from '@upstash/redis';
 import crypto from 'crypto';
+import { getVisualSelectionPublic } from '../services/selectionIdService.js';
 
 /**
  * MCP Streamable HTTP transport.
@@ -108,6 +109,18 @@ mcpRouter.get('/health', (_req: Request, res: Response) => {
     version: '1.0.0',
     timestamp: new Date().toISOString(),
   });
+});
+
+// ── Public visual review endpoint (no auth, public option metadata only) ────
+
+mcpRouter.get('/review/:id', async (req: Request, res: Response) => {
+  res.setHeader('Cache-Control', 'no-store');
+  res.setHeader('X-Robots-Tag', 'noindex, nofollow');
+  const data = await getVisualSelectionPublic(String(req.params.id || ''));
+  if (!data) {
+    return res.status(404).json({ error: 'REVIEW_NOT_FOUND', message: 'Review not found or expired (24-hour lifetime).' });
+  }
+  return res.json(data);
 });
 
 // ── Session store (in-memory; used for Streamable HTTP session tracking) ─────

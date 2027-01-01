@@ -28,6 +28,8 @@ import { list_style_presets } from './listStylePresets.js';
 import { get_style_preset } from './getStylePreset.js';
 import { plan_website_restyle } from './planWebsiteRestyle.js';
 import { get_section_component_recommendations } from './getSectionComponentRecommendations.js';
+import { get_visual_options } from './getVisualOptions.js';
+import { resolve_uihub_selection } from './resolveUiHubSelection.js';
 
 export const TOOLS: McpTool[] = [
   search_components,
@@ -59,6 +61,8 @@ export const TOOLS: McpTool[] = [
   get_style_preset,
   plan_website_restyle,
   get_section_component_recommendations,
+  get_visual_options,
+  resolve_uihub_selection,
 ];
 
 export const TOOL_NAMES: string[] = TOOLS.map((t) => t.name);

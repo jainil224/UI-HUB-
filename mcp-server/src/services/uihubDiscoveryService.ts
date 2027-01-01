@@ -1,6 +1,6 @@
 import { componentService } from './componentService.js';
 import { permissionService } from './permissionService.js';
-import { publicAssetUrl, getTemplateById, loadTemplateCatalog, loadBuildSections, getBuildSectionBySlug, getTemplateSourceById, sourceKindFor, sha256, readThumbBuffer } from './templateSelectionService.js';
+import { publicAssetUrl, getTemplateById, loadTemplateCatalog, loadBuildSections, getBuildSectionBySlug, getTemplateSourceById, sourceKindFor, sha256, readThumbBuffer, resolveComponentPreview } from './templateSelectionService.js';
 import type { McpUser, McpContentBlock } from '../types/index.js';
 
 export type DiscoverKind = 'component' | 'template' | 'build-section';
@@ -26,6 +26,11 @@ export interface DiscoverItem {
   tags?: string[];
   why?: string;
   score?: number;
+}
+
+function componentPreviewUrl(componentId: string): string | null {
+  const resolved = resolveComponentPreview(componentId);
+  return resolved ? publicAssetUrl(resolved.url) : null;
 }
 
 function compAccess(isPremium: boolean, user: McpUser): 'free' | 'premium-available' | 'premium-required' {
@@ -105,7 +110,7 @@ export function searchAllUIHub(args: {
         kind: 'component', id: c.id, section: 'components', name: c.name, description: c.description || '',
         category: c.category, isPremium: !!c.isPremium, access: compAccess(!!c.isPremium, user),
         sourceAvailable: !!componentService.getCodeForId(c.id), sourceKind: 'tsx',
-        previewImageUrl: publicAssetUrl(`/assets/component-previews/${c.id}.png`) || publicAssetUrl((c as any).previewImage || null),
+        previewImageUrl: componentPreviewUrl(c.id) || publicAssetUrl((c as any).previewImage || null),
         videoUrl: null,
         pageUrl: publicAssetUrl(`/component/${c.category}/${c.id}`) || `https://www.uihub.codes/component/${c.category}/${c.id}`,
         framework: c.framework || 'react', styling: c.styling || 'tailwind', tags: c.tags || [],
@@ -175,7 +180,7 @@ export function getComponentBundle(componentId: string) {
     sourceKind: (code ? 'tsx' : 'unknown') as 'tsx' | 'unknown',
     metadata,
     pageUrl: publicAssetUrl(`/component/${meta.category}/${meta.id}`) || `https://www.uihub.codes/component/${meta.category}/${meta.id}`,
-    previewImageUrl: publicAssetUrl(`/assets/component-previews/${meta.id}.png`),
+    previewImageUrl: componentPreviewUrl(meta.id),
   };
 }
 
@@ -230,12 +235,12 @@ export function getBuildSectionPack(slug: string) {
   };
 }
 
-export function componentPreviewBlocks(componentId: string): McpContentBlock[] {
+export function componentPreviewBlocks(componentId: string, rank?: number): McpContentBlock[] {
   const blocks: McpContentBlock[] = [];
-  const img = readThumbBuffer(componentId); // may not exist; that's fine
+  const img = readThumbBuffer(componentId); // category-wise WebP or legacy asset
   if (img) {
     blocks.push({ type: 'image', data: img.buf.toString('base64'), mimeType: img.mimeType });
-    blocks.push({ type: 'text', text: `Preview image: ${componentId}` });
+    blocks.push({ type: 'text', text: rank ? `Preview image #${rank}: ${componentId}` : `Preview image: ${componentId}` });
   }
   return blocks;
 }

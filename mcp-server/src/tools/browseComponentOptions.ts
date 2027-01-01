@@ -7,7 +7,7 @@ import { publicAssetUrl } from '../services/templateSelectionService.js';
 
 export const browse_component_options = createTool(
   'browse_component_options',
-  'Browse UI HUB components and return 4 visual options (preview/page links, metadata). Use when a user asks for a component (navbar, button, cursor, background, etc.). Show options and ask user to pick one; then call get_component_bundle with selectionToken and chosen component id for EXACT source. Free users only see free components (premium hidden).',
+  'Browse UI HUB components and return visual options (preview/page links, metadata). For the unified 3-image review with Copy Prompt IDs and Build commands, prefer get_visual_options. Use when a user asks for a component (navbar, button, cursor, background, etc.). Show options and ask user to pick one; then call get_component_bundle with selectionToken and chosen component id for EXACT source. Free users only see free components (premium hidden).',
   z.object({
     query: z.string().optional().describe('What the user wants, e.g. "magnetic button", "particle hero background", "glass navbar".'),
     category: z.string().optional().describe('Optional category filter (navbar, footer, button, cursor, background, etc.).'),
@@ -83,7 +83,7 @@ export const browse_component_options = createTool(
 
     const content: any[] = [{ type: 'text', text: JSON.stringify(payload, null, 2) }];
     // include any local thumb images that exist
-    for (const o of options) content.push(...componentPreviewBlocks(o.id));
+    for (let i = 0; i < options.length; i++) content.push(...componentPreviewBlocks(options[i].id, i + 1));
     content.push({ type: 'text', text: 'After the user selects an option, call get_component_bundle({ selectionToken, componentId: "<chosen id>" }).' });
     return { content };
   }

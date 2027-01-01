@@ -1,6 +1,10 @@
 import { componentService } from './componentService.js';
 import { permissionService } from './permissionService.js';
-import { publicAssetUrl, loadTemplateCatalog, loadBuildSections, getBuildSectionBySlug, getTemplateSourceById, sourceKindFor, sha256, readThumbBuffer } from './templateSelectionService.js';
+import { publicAssetUrl, loadTemplateCatalog, loadBuildSections, getBuildSectionBySlug, getTemplateSourceById, sourceKindFor, sha256, readThumbBuffer, resolveComponentPreview } from './templateSelectionService.js';
+function componentPreviewUrl(componentId) {
+    const resolved = resolveComponentPreview(componentId);
+    return resolved ? publicAssetUrl(resolved.url) : null;
+}
 function compAccess(isPremium, user) {
     if (!isPremium)
         return 'free';
@@ -83,7 +87,7 @@ export function searchAllUIHub(args, user) {
                 kind: 'component', id: c.id, section: 'components', name: c.name, description: c.description || '',
                 category: c.category, isPremium: !!c.isPremium, access: compAccess(!!c.isPremium, user),
                 sourceAvailable: !!componentService.getCodeForId(c.id), sourceKind: 'tsx',
-                previewImageUrl: publicAssetUrl(`/assets/component-previews/${c.id}.png`) || publicAssetUrl(c.previewImage || null),
+                previewImageUrl: componentPreviewUrl(c.id) || publicAssetUrl(c.previewImage || null),
                 videoUrl: null,
                 pageUrl: publicAssetUrl(`/component/${c.category}/${c.id}`) || `https://www.uihub.codes/component/${c.category}/${c.id}`,
                 framework: c.framework || 'react', styling: c.styling || 'tailwind', tags: c.tags || [],
@@ -150,7 +154,7 @@ export function getComponentBundle(componentId) {
         sourceKind: (code ? 'tsx' : 'unknown'),
         metadata,
         pageUrl: publicAssetUrl(`/component/${meta.category}/${meta.id}`) || `https://www.uihub.codes/component/${meta.category}/${meta.id}`,
-        previewImageUrl: publicAssetUrl(`/assets/component-previews/${meta.id}.png`),
+        previewImageUrl: componentPreviewUrl(meta.id),
     };
 }
 export function getBuildSectionPack(slug) {
@@ -204,12 +208,12 @@ export function getBuildSectionPack(slug) {
         missingComponentIds,
     };
 }
-export function componentPreviewBlocks(componentId) {
+export function componentPreviewBlocks(componentId, rank) {
     const blocks = [];
-    const img = readThumbBuffer(componentId); // may not exist; that's fine
+    const img = readThumbBuffer(componentId); // category-wise WebP or legacy asset
     if (img) {
         blocks.push({ type: 'image', data: img.buf.toString('base64'), mimeType: img.mimeType });
-        blocks.push({ type: 'text', text: `Preview image: ${componentId}` });
+        blocks.push({ type: 'text', text: rank ? `Preview image #${rank}: ${componentId}` : `Preview image: ${componentId}` });
     }
     return blocks;
 }

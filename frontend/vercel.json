@@ -39,6 +39,15 @@
           "value": "noindex, nofollow"
         }
       ]
+    },
+    {
+      "source": "/mcp/review/(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow"
+        }
+      ]
     }
   ],
   "rewrites": [
@@ -53,6 +62,10 @@
     {
       "source": "/library",
       "destination": "/library/index.html"
+    },
+    {
+      "source": "/mcp/review/:id",
+      "destination": "/index.html"
     },
     {
       "source": "/(.*)",

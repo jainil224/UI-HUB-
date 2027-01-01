@@ -2,10 +2,14 @@ import React from 'react';
 import { motion, AnimatePresence } from 'motion/react';
 import { Link } from 'react-router-dom';
 import { Cookie } from 'lucide-react';
+import { useLocation } from 'react-router-dom';
 import { useCookieConsent } from '../../context/CookieConsentContext';
 
 const CookieBanner: React.FC = () => {
     const { showBanner, acceptAll, rejectNonEssential } = useCookieConsent();
+    const location = useLocation();
+    const suppress = location.pathname.startsWith('/preview-capture') || location.pathname.startsWith('/demo/');
+    if (suppress) return null;
 
     return (
         <AnimatePresence>
