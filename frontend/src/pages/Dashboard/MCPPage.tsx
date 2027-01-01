@@ -14,8 +14,7 @@ import {
     McpApiKey, McpStatus, McpUsage, McpAdminMetrics, MCP_AUTH_REQUIRED
 } from '../../services/mcp';
 import { CliSessionsCard } from '../../components/dashboard/CliSessionsCard';
-import { GlassButton, LiquidGlassProvider } from '../../components/lightswind/liquid-glass-core';
-import { AnimatedFlow } from '../../components/lightswind/animated-flow';
+import HoloRingButton from '../../components/ui/HoloRingButton';
 
 /* ── Helpers ── */
 function formatDate(ts?: number | null): string {
@@ -284,7 +283,7 @@ export const TOOLS: ToolDef[] = [
     },
 ];
 
-const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsIfPlaceholder?: boolean; emerald?: boolean; liquidGlass?: boolean; title?: string }> = ({ text, label = 'Copy', red = false, warnsIfPlaceholder = false, emerald = false, liquidGlass = false, title }) => {
+const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsIfPlaceholder?: boolean; emerald?: boolean; holoRing?: boolean; title?: string }> = ({ text, label = 'Copy', red = false, warnsIfPlaceholder = false, emerald = false, holoRing = false, title }) => {
     const [copied, setCopied] = useState(false);
     const [warned, setWarned] = useState(false);
     const handleCopy = () => {
@@ -295,39 +294,24 @@ const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsI
         });
     };
     return (
-        <div className="inline-flex flex-col gap-1.5">
-            {liquidGlass ? (
-                <LiquidGlassProvider>
-                    <div className="relative inline-flex items-center justify-center rounded-full overflow-hidden shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
-                        <AnimatedFlow
-                            variant={copied ? 'emerald' : 'blue'}
-                            isDark
-                            flowSpeed={1.15}
-                            zoomScale={0.55}
-                            distortionWarp={1.8}
-                            colorContrast={1.25}
-                            filmGrain={0}
-                            vignetteStrength={0}
-                            interactive={false}
-                            className="!absolute !inset-0 !w-full !h-full !min-h-0 pointer-events-none"
-                        />
-                        <GlassButton
-                            type="button"
-                            onClick={handleCopy}
-                            title={title}
-                            material="clear"
-                            appearance="dark"
-                            adaptive={false}
-                            specular
-                            frost={0.05}
-                            tint={copied ? 'rgb(16 185 129 / 0.16)' : 'rgb(255 255 255 / 0.03)'}
-                            className="relative z-10 h-10 px-5 rounded-full text-[11px] font-black uppercase tracking-widest text-white"
-                        >
-                            {copied ? <Check size={14} className="text-emerald-200" /> : <Copy size={14} className="text-white" />}
-                            <span>{copied ? 'Copied!' : label}</span>
-                        </GlassButton>
-                    </div>
-                </LiquidGlassProvider>
+        <div className="relative inline-flex items-center">
+            {holoRing ? (
+                <HoloRingButton
+                    label={copied ? 'Copied!' : label}
+                    icon={copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
+                    onClick={handleCopy}
+                    title={title}
+                    size={38}
+                    paddingX={16}
+                    borderRadius={6}
+                    style={{
+                        fontSize: 11,
+                        fontWeight: 900,
+                        letterSpacing: '0.1em',
+                        textTransform: 'uppercase',
+                        gap: 8,
+                    }}
+                />
             ) : (
                 <button
                     onClick={handleCopy}
@@ -345,7 +329,7 @@ const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsI
                 </button>
             )}
             {warned && (
-                <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-brand-yellow/60 bg-brand-yellow/10 text-[10px] font-bold uppercase tracking-wider text-brand-yellow">
+                <span className="absolute top-full right-0 mt-1.5 z-30 whitespace-nowrap pointer-events-none inline-flex items-center gap-1.5 px-2.5 py-1 rounded border border-brand-yellow/60 bg-[#141416] text-[10px] font-bold uppercase tracking-wider text-brand-yellow shadow-lg">
                     <AlertTriangle size={11} /> Replace YOUR_UI_HUB_API_KEY with your real key
                 </span>
             )}
@@ -912,9 +896,9 @@ const MCPPage: React.FC = () => {
                                 </div>
 
                                 {/* Two primary actions: Copy MCP + Copy MCP Prompt */}
-                                <div className="flex flex-wrap items-center justify-end gap-2.5">
+                                <div className="flex flex-wrap items-start justify-end gap-2.5">
                                     <CopyButton text={modalConfigText} label="Copy MCP" title={`Copy ${activeTool.label} MCP config (key embedded)`} />
-                                    <CopyButton liquidGlass text={modalAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={!embeddedKey} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
+                                    <CopyButton holoRing text={modalAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={!embeddedKey} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
                                 </div>
                             </div>
                         </motion.div>
@@ -1036,9 +1020,9 @@ const MCPPage: React.FC = () => {
                             )}
                         </div>
 
-                                                <div className="flex flex-wrap items-center gap-2.5">
+                                                <div className="flex flex-wrap items-start gap-2.5">
                             <CopyButton red text={guideConfigText} label="Copy MCP" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} MCP config`} />
-                            <CopyButton liquidGlass text={guideAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
+                            <CopyButton holoRing text={guideAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
                         </div>
                     </div>
 

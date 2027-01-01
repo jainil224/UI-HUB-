@@ -1,3 +1,11 @@
+/*
+   ╔══════════════════════════════════════════════════════╗
+   ║                      U I  H U B                      ║
+   ║            Premium Web Component Library             ║
+   ║                 • Holo Ring Button •                 ║
+   ╚══════════════════════════════════════════════════════╝
+*/
+
 'use client';
 
 import { type CSSProperties, type ReactNode } from 'react';
@@ -14,10 +22,12 @@ export interface HoloRingButtonProps {
   icon?: ReactNode;
   image?: string;
   onClick?: () => void;
+  title?: string;
   glare?: boolean;
   speed?: number;
   size?: number;
   paddingX?: number;
+  borderRadius?: number;
   buttonColor?: string;
   textColor?: string;
   iconSize?: number;
@@ -103,19 +113,21 @@ export default function HoloRingButton({
   icon,
   image,
   onClick,
+  title,
   glare = true,
   speed = 10,
   size = 64,
   paddingX,
+  borderRadius,
   buttonColor = '#1C1C1F',
   textColor = '#F4F4F5',
   iconSize = 0.36,
   className,
   style,
 }: HoloRingButtonProps) {
-  const S = Math.max(40, size);
-  const px = Math.max(18, paddingX ?? Math.round(S * 0.75));
-  const radius = Math.round(S * 0.3);
+  const S = Math.max(36, size);
+  const px = Math.max(14, paddingX ?? Math.round(S * 0.75));
+  const radius = borderRadius ?? Math.round(S * 0.3);
   const ring = Math.max(1.5, S * 0.034);
   const iconPx = S * Math.min(0.8, Math.max(0.1, iconSize));
 
@@ -125,6 +137,7 @@ export default function HoloRingButton({
       <button
         type="button"
         onClick={onClick}
+        title={title}
         className={['ui-hub-holo-ring-btn', className].filter(Boolean).join(' ')}
         style={{
           height: S,
