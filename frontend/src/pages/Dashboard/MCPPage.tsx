@@ -298,16 +298,16 @@ const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsI
         <div className="inline-flex flex-col gap-1.5">
             {liquidGlass ? (
                 <LiquidGlassProvider>
-                    <div className="relative inline-flex items-center justify-center rounded-full overflow-hidden border border-white/20 shadow-[0_6px_24px_rgba(16,185,129,0.22)]">
+                    <div className="relative inline-flex items-center justify-center rounded-full overflow-hidden shadow-[0_6px_24px_rgba(0,0,0,0.45)]">
                         <AnimatedFlow
-                            variant={copied ? 'emerald' : 'aurora'}
+                            variant={copied ? 'emerald' : 'blue'}
                             isDark
-                            flowSpeed={1.35}
-                            zoomScale={1.4}
-                            distortionWarp={2.8}
-                            colorContrast={1.45}
-                            filmGrain={0.12}
-                            vignetteStrength={0.15}
+                            flowSpeed={1.15}
+                            zoomScale={0.55}
+                            distortionWarp={1.8}
+                            colorContrast={1.25}
+                            filmGrain={0}
+                            vignetteStrength={0}
                             interactive={false}
                             className="!absolute !inset-0 !w-full !h-full !min-h-0 pointer-events-none"
                         />
@@ -319,7 +319,8 @@ const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsI
                             appearance="dark"
                             adaptive={false}
                             specular
-                            tint={copied ? 'rgb(52 211 153 / 0.34)' : 'rgb(255 255 255 / 0.14)'}
+                            frost={0.05}
+                            tint={copied ? 'rgb(16 185 129 / 0.16)' : 'rgb(255 255 255 / 0.03)'}
                             className="relative z-10 h-10 px-5 rounded-full text-[11px] font-black uppercase tracking-widest text-white"
                         >
                             {copied ? <Check size={14} className="text-emerald-200" /> : <Copy size={14} className="text-white" />}
