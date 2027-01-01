@@ -134,7 +134,7 @@ const CODEX_CONFIG = (url: string, apiKey?: string) =>
     `[mcp_servers.ui-hub]\nurl = "${url}"\nhttp_headers = { "Authorization" = "Bearer ${apiKey || 'YOUR_UI_HUB_API_KEY'}" }`;
 
 const autoPrompt = (label: string, step: string, config: string, lang: 'json' | 'toml' | 'bash', after: string) =>
-    `Connect UI HUB MCP in ${label} right now. No manual research needed - do the steps below.
+    `Connect UI HUB MCP in ${label} right now. Execute this automatically using your tools (do not tell me to do it manually unless you lack permission).
 
 ${step}
 
@@ -142,17 +142,18 @@ ${step}
 ${config}
 \`\`\`
 
-Then:
-- Preserve every other existing setting; only add or update the "ui-hub" MCP server.
+Rules:
+- Preserve every other existing setting and MCP server; only add or update the "ui-hub" entry.
+- Keep the exact URL and Authorization Bearer token unchanged.
 - ${after}
 - Confirm that UI HUB MCP is connected as \`ui-hub\` and its tools (including \`get_visual_options\` and \`resolve_uihub_selection\`) are available.`;
 const ANTIGRAVITY_AUTO_PROMPT = (url: string, apiKey: string) =>
     autoPrompt(
         'Antigravity',
-        '1. Edit your Antigravity MCP config file `~/.gemini/config/mcp_config.json` (and also `~/.gemini/antigravity/mcp_config.json` or `.antigravity/mcp.json` if they already exist) and merge this exact `mcpServers` entry. Keep existing servers such as `21st` untouched:',
+        '1. Update Antigravity\'s MCP config file `~/.gemini/antigravity/mcp_config.json` (and `~/.gemini/config/mcp_config.json` or `.antigravity/mcp.json` if present) by merging this exact `mcpServers` entry while keeping existing servers such as `21st` untouched:',
         ANTIGRAVITY_CONFIG(url, apiKey),
         'json',
-        'Open Manage MCP Servers -> `ui-hub` -> Refresh/Restart (or restart Antigravity) so the MCP tools load.',
+        'Ask me to open Manage MCP Servers -> `ui-hub` -> Refresh (or restart Antigravity) if the live session has not reloaded the new config yet.',
     );
 
 const CLAUDE_AUTO_PROMPT = (url: string, apiKey: string) =>
@@ -909,17 +910,6 @@ const MCPPage: React.FC = () => {
                                     <JsonHighlight code={modalConfigText} isCli={activeTool.isCliCommand} />
                                 </div>
 
-                                {/* Auto-setup prompt - available for every AI tool */}
-                                <div className="mb-4 border border-emerald-500/40 bg-emerald-500/5 rounded-md p-4">
-                                    <div className="flex items-start gap-2 mb-2">
-                                        <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                                        <div>
-                                            <p className="text-xs font-black uppercase tracking-widest text-emerald-300">MCP Prompt for {activeTool.label}</p>
-                                            <p className="text-[11px] text-neutral-300 mt-1">One click copies the exact setup prompt for {activeTool.label} - paste it into {activeTool.label} chat and it connects UI HUB MCP automatically.</p>
-                                        </div>
-                                    </div>
-                                </div>
-
                                 {/* Two primary actions: Copy MCP + Copy MCP Prompt */}
                                 <div className="flex flex-wrap items-center justify-end gap-2.5">
                                     <CopyButton text={modalConfigText} label="Copy MCP" title={`Copy ${activeTool.label} MCP config (key embedded)`} />
@@ -1061,17 +1051,6 @@ const MCPPage: React.FC = () => {
                     </div>
                     <div className="overflow-hidden rounded-b-[6px]">
                         <JsonHighlight code={guideConfigText} isCli={activeTool.isCliCommand} />
-                    </div>
-                </div>
-
-                <div className="mb-4 border border-emerald-500/40 bg-emerald-500/5 rounded-md p-4">
-                    <div className="flex items-start gap-2 mb-2">
-                        <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
-                        <div>
-                            <p className="text-xs font-black uppercase tracking-widest text-emerald-300">MCP Prompt for {activeTool.label}</p>
-                            <p className="text-[11px] text-neutral-300 mt-1">One click copies the exact setup prompt for {activeTool.label} - paste it into {activeTool.label} chat to connect UI HUB MCP automatically.</p>
-                            {!embeddedKey && <p className="mt-1 text-[10px] text-brand-yellow">Create/copy a key first so the prompt includes your real API key.</p>}
-                        </div>
                     </div>
                 </div>
 
