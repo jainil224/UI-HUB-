@@ -1,6 +1,6 @@
 {
   "name": "@uihub1/cli",
-  "version": "0.1.4",
+  "version": "0.1.5",
   "description": "UI HUB CLI - search, inspect, and pull UI HUB components, templates, and animations from the terminal",
   "keywords": [
     "ui-hub",
