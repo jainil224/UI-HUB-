@@ -63,9 +63,9 @@ const previewCandidates = [
 ];
 const previewSrc = previewCandidates.find((p) => existsSync(p));
 if (previewSrc) {
-  // MCP embeds only opaque WebP chat posters (~5.7 MB). PNG/WebM/GIF stay in the
-  // frontend CDN output (frontend/dist/assets/component-previews) and are not
-  // bundled into the serverless function.
+  // MCP embeds only opaque WebP chat posters + animated WebP hover loops (~14.5 MB).
+  // PNG/WebM/GIF stay in the frontend CDN output (frontend/dist/assets/component-previews)
+  // and are not bundled into the serverless function.
   rmSync(distComponentPreviewsDir, { recursive: true, force: true });
   mkdirSync(distComponentPreviewsDir, { recursive: true });
   let webpCount = 0;

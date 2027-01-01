@@ -2,10 +2,12 @@ import { z } from 'zod';
 import { createTool } from './helpers.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { searchAllUIHub } from '../services/uihubDiscoveryService.js';
+import { buildVisualReview } from '../services/visualReviewService.js';
+import type { McpContentBlock } from '../types/index.js';
 
 export const search_uihub = createTool(
   'search_uihub',
-  'Unified search across UI HUB components, templates, and Build-with-UI-HUB sections. Returns ranked matches with type, tier/access, preview image/video links, page URL, and source availability. Free users never see premium items (premium hidden). Use this as the first discovery call, then fetch exact bundle/pack for the chosen id.',
+  'Unified catalog search across UI HUB components, templates, and Build-with-UI-HUB sections. MANDATORY: for ANY natural-language user request to find/choose/build a UI section or component, call get_visual_options FIRST to show 3 visual options with inline animated hover previews and Copy Prompt IDs; use this tool only for exact-ID or filter-based catalog queries. Free users never see premium items. This tool also attaches 3 inline animated visual options so basic prompts never end in a text-only answer.',
   z.object({
     query: z.string().min(1).describe('What to find, e.g. "hero section", "particle background", "agency footer", "pricing card"'),
     kind: z.enum(['all', 'components', 'templates', 'build-with-uihub']).optional().default('all').describe('Limit search to one catalog kind.'),
@@ -42,20 +44,33 @@ export const search_uihub = createTool(
       metadata: { kind: args.kind || 'all', count: items.length, freeOnlyApplied, intent: args.intent || 'discover', vibe: args.vibe || null, section: args.section || null },
     } as any);
 
-    return {
+    const review = await buildVisualReview({
       query: args.query,
-      kind: args.kind || 'all',
-      count: items.length,
-      totalCandidates,
-      freeOnlyApplied,
-      planTier: user.tier,
-      intent: args.intent || 'discover',
-      vibe: args.vibe || null,
-      section: args.section || null,
-      instruction: args.intent === 'restyle'
-        ? 'Restyle intent: pick best suitable options for the requested section/vibe. For components use get_component_bundle (mode="retheme" + presetId). For build sections use get_build_section_pack (mode="retheme"). For templates use get_template_bundle. Do not fabricate source.'
-        : 'Pick the best match for the user. For templates/build sections use get_template_bundle (after browse_template_options) or get_build_section_pack. For components use get_component_bundle. Do not fabricate source.',
-      items,
-    };
+      kind: (args.kind || 'all') as any,
+      category: args.category,
+      vibe: args.vibe,
+      freeOnly: args.freeOnly,
+    }, user);
+    const content: McpContentBlock[] = [
+      {
+        type: 'text',
+        text: JSON.stringify({
+          query: args.query,
+          kind: args.kind || 'all',
+          count: items.length,
+          totalCandidates,
+          freeOnlyApplied,
+          planTier: user.tier,
+          intent: args.intent || 'discover',
+          vibe: args.vibe || null,
+          section: args.section || null,
+          instruction: review.payload.instruction,
+          visualOptions: { reviewUrl: review.reviewUrl, copyPromptIds: review.options.map((o) => o.copyPromptId) },
+          items,
+        }, null, 2),
+      },
+      ...review.content.slice(1),
+    ];
+    return { content };
   }
 );

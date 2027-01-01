@@ -3,7 +3,8 @@ import { createTool } from './helpers.js';
 import { componentService } from '../services/componentService.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { permissionService } from '../services/permissionService.js';
-export const search_components = createTool('search_components', 'Search UI HUB components by name, category, framework, styling, tags, keyword, or free/premium status. Natural-language queries are tokenized and ranked. Premium components are returned for free-tier keys as locked results (access: "premium-required") — their code is never included and cannot be fetched without Pro.', z.object({
+import { buildVisualReview } from '../services/visualReviewService.js';
+export const search_components = createTool('search_components', 'Catalog keyword search for UI HUB component IDs and metadata. MANDATORY: for ANY natural-language user request to find/choose/build a UI section or component (e.g. "glass navbar", "footer", "button"), call get_visual_options FIRST to show 3 visual options with inline animated hover previews and Copy Prompt IDs. Only use search_components for exact-ID lookup, filters, or after the user has already selected an option. This tool also returns 3 inline animated visual options automatically so basic prompts never end in a text-only answer.', z.object({
     query: z.string().optional().describe('Free-text search keyword, e.g. "pricing card", "particle sun", "hero section"'),
     category: z
         .enum(['3d', 'background', 'button', 'cursor', 'effect', 'footer', 'form', 'image-interaction', 'interactive-background', 'loader', 'navbar', 'particles-background', 'scroll', 'text', 'text-scroll'])
@@ -36,9 +37,23 @@ export const search_components = createTool('search_components', 'Search UI HUB 
         ...(h.matchedOn ? { matchedOn: h.matchedOn } : {}),
         ...(h.score ? { score: Math.round(h.score) } : {}),
     }));
-    return {
-        count: components.length,
-        components,
+    // Always attach the 3 animated visual options so a basic prompt answered via
+    // this tool still renders inline video previews + Copy Prompt IDs in chat.
+    const review = await buildVisualReview({
+        query: args.query,
+        kind: 'component',
+        category: args.category,
+    }, user);
+    const visualOptions = {
+        count: review.options.length,
+        reviewUrl: review.reviewUrl,
+        copyPromptIds: review.options.map((o) => o.copyPromptId),
+        instruction: review.payload.instruction,
     };
+    const content = [
+        { type: 'text', text: JSON.stringify({ count: components.length, components, visualOptions }, null, 2) },
+        ...review.content.slice(1),
+    ];
+    return { content };
 });
 //# sourceMappingURL=searchComponents.js.map

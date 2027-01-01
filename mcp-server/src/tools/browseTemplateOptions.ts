@@ -6,7 +6,7 @@ import { browseOptions, imageBlocksForOptions, videoLinkBlocks } from '../servic
 
 export const browse_template_options = createTool(
   'browse_template_options',
-  'Browse UI HUB Templates or Build-with-UI-HUB sections and return 4 visual options (thumbnail images + video/page links). Use this when a user asks for a template/hero section/footer/landing section. Show the options to the user and ask them to pick one; then call get_template_bundle with the returned selectionToken and chosen id to get the exact source. Free users only see free options (premium hidden).',
+  'MANDATORY ROUTING: for ANY natural-language user request to find, choose, or build a UI component, template, or section, call get_visual_options FIRST to show 3 visual options with inline animated hover previews + Copy Prompt IDs; never answer a basic prompt with text/code only. Browse UI HUB Templates or Build-with-UI-HUB sections and return 4 visual options (thumbnail images + video/page links). Use this when a user asks for a template/hero section/footer/landing section. Show the options to the user and ask them to pick one; then call get_template_bundle with the returned selectionToken and chosen id to get the exact source. Free users only see free options (premium hidden).',
   z.object({
     section: z.enum(['templates', 'build-with-uihub', 'all']).default('all').describe('Which catalog to browse: templates, build-with-uihub sections, or all.'),
     query: z.string().optional().describe('What the user wants, e.g. "hero section", "agency landing", "footer", "SaaS template".'),

@@ -49,6 +49,19 @@ export function resolveComponentVideo(componentId) {
     }
     return null;
 }
+/** Inline animated WebP hover loop used in chat image blocks (auto-plays without a link). */
+export function resolveComponentAnimatedPreview(componentId) {
+    const safe = String(componentId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
+    const category = COMPONENT_CATEGORY_BY_ID.get(componentId);
+    if (!safe || !category)
+        return null;
+    for (const dir of COMPONENT_PREVIEW_DIRS) {
+        if (fs.existsSync(path.join(dir, category, `${safe}.anim.webp`))) {
+            return `/assets/component-previews/${category}/${safe}.anim.webp`;
+        }
+    }
+    return null;
+}
 export function resolveComponentPreview(componentId) {
     const safe = String(componentId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
     if (!safe)
@@ -180,6 +193,28 @@ function resolveThumbFile(id) {
 }
 function thumbExistsForId(id) {
     return !!resolveThumbFile(id);
+}
+/** Returns the animated WebP hover loop when available, otherwise the static preview poster. */
+export function readAnimatedThumbBuffer(id) {
+    if (COMPONENT_CATEGORY_BY_ID.has(id)) {
+        const animRel = resolveComponentAnimatedPreview(id);
+        if (animRel) {
+            const safe = String(id).replace(/[^a-zA-Z0-9._-]+/g, '-');
+            const category = COMPONENT_CATEGORY_BY_ID.get(id);
+            for (const dir of COMPONENT_PREVIEW_DIRS) {
+                const file = path.join(dir, category, `${safe}.anim.webp`);
+                if (!fs.existsSync(file))
+                    continue;
+                try {
+                    return { buf: fs.readFileSync(file), mimeType: 'image/webp' };
+                }
+                catch {
+                    break;
+                }
+            }
+        }
+    }
+    return readThumbBuffer(id);
 }
 export function readThumbBuffer(id) {
     if (COMPONENT_CATEGORY_BY_ID.has(id)) {

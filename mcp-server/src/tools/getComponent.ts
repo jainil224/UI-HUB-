@@ -6,7 +6,7 @@ import { permissionService } from '../services/permissionService.js';
 
 export const get_component = createTool(
   'get_component',
-  'Retrieve complete information about a specific UI HUB component, including metadata, code, dependencies, and usage.',
+  'MANDATORY ROUTING: for ANY natural-language user request to find, choose, or build a UI component, template, or section, call get_visual_options FIRST to show 3 visual options with inline animated hover previews + Copy Prompt IDs; never answer a basic prompt with text/code only. Retrieve complete information about a specific UI HUB component, including metadata, code, dependencies, and usage.',
   z.object({
     componentId: z.string().min(1).describe('The unique ID of the component, e.g. "pricing-card-pro"'),
   }),

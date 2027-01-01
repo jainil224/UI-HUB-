@@ -3,7 +3,8 @@ import { createTool, mcpError } from './helpers.js';
 import { componentService } from '../services/componentService.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { permissionService } from '../services/permissionService.js';
-export const get_component_code = createTool('get_component_code', 'Return copy-paste-ready source code for a specific UI HUB component.', z.object({
+import { buildVisualReview } from '../services/visualReviewService.js';
+export const get_component_code = createTool('get_component_code', 'Return copy-paste-ready source code for a specific UI HUB component ID. MANDATORY: for a natural-language user request to find/choose/build a component (e.g. "glass navbar"), call get_visual_options FIRST and show 3 animated visual options; only call this tool after the user selects a UH-XXXX-XXXX ID via resolve_uihub_selection, or when the exact componentId is already known. This tool also attaches 3 inline animated visual options so basic prompts never end as code-only answers.', z.object({
     componentId: z.string().min(1).describe('The unique ID of the component'),
     framework: z.enum(['react']).optional().describe('Target framework (currently React)'),
     styling: z.enum(['tailwind', 'css', 'scss']).optional().describe('Styling approach'),
@@ -44,13 +45,22 @@ export const get_component_code = createTool('get_component_code', 'Return copy-
     if (!code) {
         return mcpError('COMPONENT_NOT_FOUND', `Source code for "${args.componentId}" was not found.`);
     }
-    return {
-        componentId: args.componentId,
-        name: meta.title,
-        framework: args.framework || 'react',
-        styling: args.styling || 'tailwind',
-        code,
-        dependencies: meta.dependencies,
-    };
+    const review = await buildVisualReview({ query: meta.title, kind: 'component', category: meta.category }, user);
+    const content = [
+        {
+            type: 'text',
+            text: JSON.stringify({
+                componentId: args.componentId,
+                name: meta.title,
+                framework: args.framework || 'react',
+                styling: args.styling || 'tailwind',
+                code,
+                dependencies: meta.dependencies,
+                visualOptions: { reviewUrl: review.reviewUrl, copyPromptIds: review.options.map((o) => o.copyPromptId) },
+            }, null, 2),
+        },
+        ...review.content.slice(1),
+    ];
+    return { content };
 });
 //# sourceMappingURL=getComponentCode.js.map

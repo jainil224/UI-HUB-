@@ -86,3 +86,42 @@ describe('3-image visual option flow', () => {
     expect(extractSelectionId('no id here')).toBeNull();
   });
 });
+
+describe('automatic visual routing + inline animated hover previews', () => {
+  beforeEach(() => clearVisualSelectionMemory());
+
+  it('get_visual_options embeds auto-playing animated WebP hover previews', async () => {
+    const res: any = await tool('get_visual_options').handler(
+      { request: 'glass navbar', kind: 'component' }, { user: freeUser } as any
+    );
+    const data = JSON.parse(res.content[0].text);
+    const images = res.content.filter((b: any) => b.type === 'image');
+    expect(images).toHaveLength(3);
+    expect(images.every((b: any) => b.mimeType === 'image/webp' && b.data.length > 100)).toBe(true);
+    expect(data.options.every((o: any) => o.animatedPreviewUrl?.endsWith('.anim.webp'))).toBe(true);
+    expect(res.content.some((b: any) => b.type === 'resource_link' && b.uri.endsWith('.webm'))).toBe(true);
+    expect(res.content[res.content.length - 1].text).toContain('DISPLAY REVIEW MODE');
+  });
+
+  it('search_components and get_component_code still show 3 animated visual options', async () => {
+    for (const [name, args] of [
+      ['search_components', { query: 'glass', category: 'navbar' }],
+      ['get_component_code', { componentId: 'awwwards-nav' }],
+      ['search_uihub', { query: 'glass navbar' }],
+    ] as const) {
+      const res: any = await tool(name).handler(args as any, { user: freeUser } as any);
+      const data = JSON.parse(res.content[0].text);
+      expect(data.visualOptions.reviewUrl).toMatch(/\/mcp\/review\/UH-/);
+      expect(data.visualOptions.copyPromptIds).toHaveLength(3);
+      expect(res.content.filter((b: any) => b.type === 'image')).toHaveLength(3);
+    }
+  });
+
+  it('discovery tool descriptions mandate get_visual_options first', () => {
+    for (const name of ['search_components', 'get_component_code', 'search_uihub', 'browse_component_options']) {
+      expect(tool(name).description).toContain('get_visual_options');
+    }
+    expect(tool('get_visual_options').description).toContain('MANDATORY FIRST TOOL');
+    expect(TOOLS[0].name).toBe('get_visual_options');
+  });
+});

@@ -61,6 +61,19 @@ export function resolveComponentVideo(componentId: string): string | null {
   return null;
 }
 
+/** Inline animated WebP hover loop used in chat image blocks (auto-plays without a link). */
+export function resolveComponentAnimatedPreview(componentId: string): string | null {
+  const safe = String(componentId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
+  const category = COMPONENT_CATEGORY_BY_ID.get(componentId);
+  if (!safe || !category) return null;
+  for (const dir of COMPONENT_PREVIEW_DIRS) {
+    if (fs.existsSync(path.join(dir, category, `${safe}.anim.webp`))) {
+      return `/assets/component-previews/${category}/${safe}.anim.webp`;
+    }
+  }
+  return null;
+}
+
 export function resolveComponentPreview(componentId: string): PreviewImage | null {
   const safe = String(componentId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
   if (!safe) return null;
@@ -227,6 +240,27 @@ function resolveThumbFile(id: string): { file: string; mimeType: 'image/webp' | 
 
 function thumbExistsForId(id: string): boolean {
   return !!resolveThumbFile(id);
+}
+
+/** Returns the animated WebP hover loop when available, otherwise the static preview poster. */
+export function readAnimatedThumbBuffer(id: string): { buf: Buffer; mimeType: 'image/webp' | 'image/jpeg' | 'image/png' | 'image/gif' } | null {
+  if (COMPONENT_CATEGORY_BY_ID.has(id)) {
+    const animRel = resolveComponentAnimatedPreview(id);
+    if (animRel) {
+      const safe = String(id).replace(/[^a-zA-Z0-9._-]+/g, '-');
+      const category = COMPONENT_CATEGORY_BY_ID.get(id)!;
+      for (const dir of COMPONENT_PREVIEW_DIRS) {
+        const file = path.join(dir, category, `${safe}.anim.webp`);
+        if (!fs.existsSync(file)) continue;
+        try {
+          return { buf: fs.readFileSync(file), mimeType: 'image/webp' };
+        } catch {
+          break;
+        }
+      }
+    }
+  }
+  return readThumbBuffer(id);
 }
 
 export function readThumbBuffer(id: string): { buf: Buffer; mimeType: 'image/webp' | 'image/jpeg' | 'image/png' | 'image/gif' } | null {

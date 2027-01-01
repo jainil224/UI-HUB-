@@ -336,6 +336,13 @@ async function captureVideo(browser, comp) {
     ], { stdio: 'pipe' });
     try { fs.rmSync(outWebm, { force: true }); } catch {}
     fs.copyFileSync(tempWebm, outWebm);
+    // Animated WebP hover loop embedded inline as an MCP image block (auto-plays in chat).
+    const outAnimWebp = path.join(path.dirname(outWebm), `${safe(comp.id)}.anim.webp`);
+    execFileSync(ffmpeg, [
+      '-y', '-loglevel', 'error', '-i', tempWebm,
+      '-vf', 'fps=8,scale=400:-1:flags=lanczos',
+      '-c:v', 'libwebp', '-quality', '35', '-loop', '0', '-an', outAnimWebp,
+    ], { stdio: 'pipe' });
   } finally {
     await context.close();
     try { fs.rmSync(framesDir, { recursive: true, force: true }); } catch {}

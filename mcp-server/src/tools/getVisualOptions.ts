@@ -1,34 +1,13 @@
 ﻿import { z } from 'zod';
 import { createTool, mcpError } from './helpers.js';
 import { analyticsService } from '../services/analyticsService.js';
-import { signTemplateSelection, candidateKey } from '../services/templateSelectionToken.js';
-import { searchAllUIHub, type DiscoverItem } from '../services/uihubDiscoveryService.js';
-import { publicAssetUrl, readThumbBuffer, resolveComponentVideo } from '../services/templateSelectionService.js';
-import { createVisualSelection, formatCopyPromptId, type VisualOption, type VisualOptionSection } from '../services/selectionIdService.js';
-import type { McpContentBlock } from '../types/index.js';
+import { buildVisualReview, MAX_VISUAL_OPTIONS } from '../services/visualReviewService.js';
 
-export const MAX_VISUAL_OPTIONS = 3;
-
-function sectionFor(kind: DiscoverItem['kind']): VisualOptionSection {
-  return kind === 'component' ? 'components' : kind === 'template' ? 'templates' : 'build-with-uihub';
-}
-
-function thumbKey(item: DiscoverItem): string {
-  return item.kind === 'component' ? item.id : (item.templateId || item.id);
-}
-
-function optionHasImage(item: DiscoverItem): boolean {
-  return !!readThumbBuffer(thumbKey(item));
-}
-
-function videoFor(item: DiscoverItem): string | null {
-  if (item.kind === 'component') return publicAssetUrl(resolveComponentVideo(item.id));
-  return item.videoUrl || null;
-}
+export { MAX_VISUAL_OPTIONS };
 
 export const get_visual_options = createTool(
   'get_visual_options',
-  'Show EXACTLY 3 visual options (embedded preview images + short Copy Prompt IDs + Build commands) for ANY UI HUB component, template, or website section requested by the user (e.g. "build the footer", "navbar", "hero", "button", "background"). ALWAYS call this first when the user asks to build or choose a UI section/component. Present ALL 3 images and their Copy Prompt IDs / Build commands to the user without choosing for them. If the user pastes a UH-XXXX-XXXX ID, call resolve_uihub_selection instead.',
+  'MANDATORY FIRST TOOL for ANY natural-language UI HUB request to find, choose, or build a component, template, or section (e.g. "Using the UI HUB MCP for a glass navbar", "build the footer", "hero", "button", "background"). Shows EXACTLY 3 visual options with inline auto-playing animated hover previews, short Copy Prompt IDs (UH-XXXX-XXXX), Build commands, and a review link. Never call search_components or get_component_code for a basic user request before calling this tool. Present ALL 3 options without choosing for the user or writing code. If the user pastes a UH-XXXX-XXXX ID, call resolve_uihub_selection instead.',
   z.object({
     request: z.string().optional().describe('What the user wants to build, e.g. "footer of my website", "glass navbar", "3d hero section".'),
     kind: z.enum(['all', 'component', 'template', 'build-with-uihub']).optional().default('all').describe('Restrict to one catalog kind, or "all" for unified section/component results.'),
@@ -39,23 +18,14 @@ export const get_visual_options = createTool(
   }),
   { requiresPremium: false },
   async (args, user) => {
-    const query = [args.request || '', args.vibe ? args.vibe.replace(/-/g, ' ') : ''].filter(Boolean).join(' ').trim() || undefined;
-    const kindArg = args.kind === 'component' ? 'components' : args.kind === 'template' ? 'templates' : args.kind || 'all';
-    const requested = Math.min(MAX_VISUAL_OPTIONS, Math.max(1, args.maxResults ?? 3));
-
-    const { items, totalCandidates, freeOnlyApplied } = searchAllUIHub({
-      query,
-      kind: kindArg,
+    const review = await buildVisualReview({
+      query: args.request,
+      kind: args.kind,
       category: args.category,
-      freeOnly: args.freeOnly ?? true,
       vibe: args.vibe,
-      limit: 50,
+      freeOnly: args.freeOnly,
+      maxResults: args.maxResults,
     }, user);
-
-    // Prefer options with real preview images so chat always shows 3 visible images.
-    const withImage = items.filter((i) => i.sourceAvailable && optionHasImage(i));
-    const withoutImage = items.filter((i) => i.sourceAvailable && !optionHasImage(i));
-    const ranked = [...withImage, ...withoutImage].slice(0, requested);
 
     await analyticsService.track({
       event: 'template_browse',
@@ -64,98 +34,15 @@ export const get_visual_options = createTool(
       tier: user.tier,
       keyPrefix: user.keyPrefix,
       tool: 'get_visual_options',
-      query,
+      query: review.payload.query,
       timestamp: Date.now(),
-      success: ranked.length > 0,
-      metadata: { count: ranked.length, freeOnlyApplied, withImage: withImage.length },
+      success: review.options.length > 0,
+      metadata: { count: review.options.length, freeOnlyApplied: review.payload.freeOnlyApplied, withImage: review.options.length },
     } as any);
 
-    if (ranked.length === 0) {
-      return mcpError('NO_OPTIONS_FOUND', `No UI HUB options matched${query ? ` "${query}"` : ''}. Try broader terms like "footer", "navbar", "hero", "button", "background".`);
+    if (review.options.length === 0) {
+      return mcpError('NO_OPTIONS_FOUND', `No UI HUB options matched${review.payload.query ? ` "${review.payload.query}"` : ''}. Try broader terms like "footer", "navbar", "hero", "button", "background".`);
     }
-    const options: VisualOption[] = [];
-    for (let i = 0; i < ranked.length; i++) {
-      const item = ranked[i];
-      const copyPromptId = formatCopyPromptId();
-      options.push({
-        rank: i + 1,
-        copyPromptId,
-        kind: item.kind,
-        section: sectionFor(item.kind),
-        id: item.id,
-        name: item.name,
-        description: item.description,
-        category: item.category,
-        isPremium: item.isPremium,
-        access: item.access,
-        previewImageUrl: item.previewImageUrl,
-        videoUrl: videoFor(item),
-        pageUrl: item.pageUrl,
-        buildCommand: `Build UI HUB option ${copyPromptId} using UI HUB MCP`,
-        why: item.why || `Matches "${query || item.category}"`,
-      });
-    }
-    const candidateIds = options.map((o) => candidateKey(o.section as 'components' | 'templates' | 'build-with-uihub', o.id));
-    const selectionToken = signTemplateSelection({
-      section: 'uihub',
-      candidateIds,
-      tier: user.tier,
-      uid: user.userId,
-      query,
-    }, 24 * 60 * 60 * 1000);
-
-    const record = await createVisualSelection({
-      uid: user.userId,
-      tier: user.tier,
-      query: query || null,
-      selectionToken,
-      options,
-    });
-    const reviewUrl = `https://www.uihub.codes/mcp/review/${record.reviewId}`;
-
-    const payload = {
-      section: 'uihub',
-      query: query || null,
-      count: options.length,
-      totalCandidates,
-      freeOnlyApplied,
-      planTier: user.tier,
-      reviewId: record.reviewId,
-      reviewUrl,
-      selectionToken,
-      instruction: 'REVIEW MODE: Show ALL preview images above together with the 3 numbered options. For each option display its Copy Prompt ID (UH-XXXX-XXXX) and Build command. Do NOT choose for the user and do NOT write code yet. When the user clicks Build, pastes a Copy Prompt ID, or picks an option, call resolve_uihub_selection({ selectionId: "<UH-XXXX-XXXX>" }) and reproduce the returned source VERBATIM.',
-      options: options.map((o) => ({ ...o, reviewUrl, copyPrompt: o.copyPromptId, buildButtonCommand: o.buildCommand })),
-    };
-    const content: McpContentBlock[] = [{ type: 'text', text: JSON.stringify(payload, null, 2) }];
-    for (let i = 0; i < options.length; i++) {
-      const opt = options[i];
-      const img = readThumbBuffer(thumbKey(ranked[i]));
-      if (img) {
-        content.push({ type: 'image', data: img.buf.toString('base64'), mimeType: img.mimeType });
-        content.push({
-          type: 'text',
-          text: `Option #${opt.rank} - ${opt.name} [${opt.copyPromptId}] | Copy Prompt ID: ${opt.copyPromptId} | Build: ${opt.buildCommand}`,
-        });
-      } else {
-        content.push({
-          type: 'text',
-          text: `Option #${opt.rank} - ${opt.name} [${opt.copyPromptId}] | Preview: ${opt.previewImageUrl || 'unavailable'} | Copy Prompt ID: ${opt.copyPromptId} | Build: ${opt.buildCommand}`,
-        });
-      }
-      if (opt.videoUrl) {
-        content.push({
-          type: 'resource_link',
-          uri: opt.videoUrl,
-          name: `${opt.name} short video loop`,
-          description: `Optional short animated loop for ${opt.name}`,
-          mimeType: opt.videoUrl.endsWith('.mp4') ? 'video/mp4' : 'video/webm',
-        });
-      }
-    }
-    content.push({
-      type: 'text',
-      text: `IF REVIEW IS VISIBLE IN CHAT: All ${options.length} images and their paired Copy Prompt ID + Build actions are listed above. Open ${reviewUrl} for clickable Copy Prompt ID / Build buttons. When the user selects an option, call resolve_uihub_selection with its UH-XXXX-XXXX ID before writing any code.`,
-    });
-    return { content };
+    return { content: review.content };
   }
 );
