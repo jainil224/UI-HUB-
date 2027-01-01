@@ -14,6 +14,8 @@ import {
     McpApiKey, McpStatus, McpUsage, McpAdminMetrics, MCP_AUTH_REQUIRED
 } from '../../services/mcp';
 import { CliSessionsCard } from '../../components/dashboard/CliSessionsCard';
+import { GlassButton, LiquidGlassProvider } from '../../components/lightswind/liquid-glass-core';
+import { AnimatedFlow } from '../../components/lightswind/animated-flow';
 
 /* ── Helpers ── */
 function formatDate(ts?: number | null): string {
@@ -131,78 +133,81 @@ const OPENCODE_CONFIG = (url: string, apiKey?: string) => `{
 const CODEX_CONFIG = (url: string, apiKey?: string) =>
     `[mcp_servers.ui-hub]\nurl = "${url}"\nhttp_headers = { "Authorization" = "Bearer ${apiKey || 'YOUR_UI_HUB_API_KEY'}" }`;
 
-const autoPrompt = (label: string, step: string, config: string, lang: 'json' | 'toml' | 'bash') =>
-    `Set up UI HUB MCP in ${label} automatically (no manual steps).
+const autoPrompt = (label: string, step: string, config: string, lang: 'json' | 'toml' | 'bash', after: string) =>
+    `Connect UI HUB MCP in ${label} right now. No manual research needed - do the steps below.
 
-Do this now:
 ${step}
 
 \`\`\`${lang}
 ${config}
 \`\`\`
 
-Important:
-- Preserve all other existing settings; only add or update the "ui-hub" MCP server.
-- Do not change the URL or the Authorization header.
-- Save/apply the config, then reload or restart ${label} if prompted so the MCP tools become active.
-- Confirm setup is complete and tell me UI HUB MCP is connected as \`ui-hub\` (tools include \`get_visual_options\` and \`resolve_uihub_selection\`).`;
-
+Then:
+- Preserve every other existing setting; only add or update the "ui-hub" MCP server.
+- ${after}
+- Confirm that UI HUB MCP is connected as \`ui-hub\` and its tools (including \`get_visual_options\` and \`resolve_uihub_selection\`) are available.`;
 const ANTIGRAVITY_AUTO_PROMPT = (url: string, apiKey: string) =>
     autoPrompt(
         'Antigravity',
-        '1. Create or update \`~/.gemini/config/mcp_config.json\` (and also \`~/.gemini/antigravity/mcp_config.json\` or \`~/.antigravity/mcp.json\` if they already exist) with this exact MCP server entry:',
+        '1. Edit your Antigravity MCP config file `~/.gemini/config/mcp_config.json` (and also `~/.gemini/antigravity/mcp_config.json` or `.antigravity/mcp.json` if they already exist) and merge this exact `mcpServers` entry. Keep existing servers such as `21st` untouched:',
         ANTIGRAVITY_CONFIG(url, apiKey),
         'json',
+        'Open Manage MCP Servers -> `ui-hub` -> Refresh/Restart (or restart Antigravity) so the MCP tools load.',
     );
 
 const CLAUDE_AUTO_PROMPT = (url: string, apiKey: string) =>
     autoPrompt(
         'Claude Code',
-        '1. Run this exact command in your terminal (or add the equivalent ui-hub HTTP MCP server to your Claude configuration):',
+        '1. Run this exact command in the integrated terminal / Bash tool to register the HTTP MCP server at user scope (if `ui-hub` already exists, first run `claude mcp remove -s user ui-hub`):',
         CLAUDE_CLI(url, apiKey),
         'bash',
+        'Verify with `claude mcp list` and `claude mcp get ui-hub`, then run `/mcp` (or restart Claude Code) to load the tools.',
     );
 
 const CODEX_AUTO_PROMPT = (url: string, apiKey: string) =>
     autoPrompt(
         'OpenAI Codex',
-        '1. Create or update \`~/.codex/config.toml\` and merge this exact block (preserve all other sections):',
+        '1. Edit `~/.codex/config.toml` and add or merge this exact `[mcp_servers.ui-hub]` section, leaving all other TOML sections intact:',
         CODEX_CONFIG(url, apiKey),
         'toml',
+        'Restart Codex (or start a new Codex session) so it loads the new MCP server.',
     );
 
 const CURSOR_AUTO_PROMPT = (url: string, apiKey: string) =>
     autoPrompt(
         'Cursor',
-        '1. Create or update \`~/.cursor/mcp.json\` (or \`.cursor/mcp.json\` in the project root) and merge this exact MCP server entry:',
+        '1. Create or update `.cursor/mcp.json` in the project root (or `~/.cursor/mcp.json` globally) and merge this exact `mcpServers` entry:',
         CURSOR_CONFIG(url, apiKey),
         'json',
+        'Reload the Cursor window so MCP servers refresh, then confirm `ui-hub` is enabled under MCP Servers.',
     );
 
 const VSCODE_AUTO_PROMPT = (url: string, apiKey: string) =>
     autoPrompt(
         'VS Code / Copilot',
-        '1. Create or update \`~/.vscode/mcp.json\` (or \`.vscode/mcp.json\` in the project root) and merge this exact server entry:',
+        '1. Create or update `.vscode/mcp.json` in the project root and merge this exact `servers` entry:',
         VSCODE_CONFIG(url, apiKey),
         'json',
+        'Reload the VS Code window (or run `MCP: Reset Caches`) so GitHub Copilot picks up `ui-hub`.',
     );
 
 const LOVABLE_AUTO_PROMPT = (url: string, apiKey: string) =>
     autoPrompt(
         'Lovable',
-        '1. In Lovable, open Settings → Integrations → MCP and add (or update) a custom MCP server named \`ui-hub\` using this exact config. If Lovable exposes a project MCP config file, write this into it instead:',
+        '1. In Lovable, go to Settings -> Integrations -> MCP and add (or update) a custom MCP server named `ui-hub` using this exact config. If your Lovable project exposes an MCP config file, write this into it instead:',
         LOVABLE_CONFIG(url, apiKey),
         'json',
+        'Reconnect the integration and confirm the UI HUB MCP tools are available in Lovable chat.',
     );
 
 const OPENCODE_AUTO_PROMPT = (url: string, apiKey: string) =>
     autoPrompt(
         'OpenCode',
-        '1. Create or update \`opencode.json\` in the project root (or \`opencode.jsonc\` if it already exists) and merge this exact MCP server entry:',
+        '1. Create or update `opencode.json` in the project root (or `opencode.jsonc` if it already exists) and merge this exact `mcp.servers` entry:',
         OPENCODE_CONFIG(url, apiKey),
         'json',
+        'Reload OpenCode and confirm `ui-hub` appears as a connected MCP server.',
     );
-
 /* ── Tool-specific MCP configs (exact structures per tool) ── */
 export const TOOLS: ToolDef[] = [
     {
@@ -278,7 +283,7 @@ export const TOOLS: ToolDef[] = [
     },
 ];
 
-const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsIfPlaceholder?: boolean; emerald?: boolean; title?: string }> = ({ text, label = 'Copy', red = false, warnsIfPlaceholder = false, emerald = false, title }) => {
+const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsIfPlaceholder?: boolean; emerald?: boolean; liquidGlass?: boolean; title?: string }> = ({ text, label = 'Copy', red = false, warnsIfPlaceholder = false, emerald = false, liquidGlass = false, title }) => {
     const [copied, setCopied] = useState(false);
     const [warned, setWarned] = useState(false);
     const handleCopy = () => {
@@ -290,20 +295,53 @@ const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsI
     };
     return (
         <div className="inline-flex flex-col gap-1.5">
-            <button
-                onClick={handleCopy}
-                title={title}
-                className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md border-2 text-[11px] font-black uppercase tracking-widest transition-colors cursor-pointer ${
-                    emerald
-                        ? copied ? 'bg-emerald-300 border-emerald-300 text-black' : 'bg-emerald-500 border-emerald-400 text-white hover:bg-emerald-400'
-                        : red
-                        ? 'bg-brand-red border-brand-red text-white hover:brightness-110'
-                        : 'bg-black border-white text-white hover:bg-neutral-900'
-                }`}
-            >
-                {copied ? <Check size={14} className={emerald ? 'text-black' : 'text-brand-green'} /> : <Copy size={14} />}
-                {copied ? 'Copied!' : label}
-            </button>
+            {liquidGlass ? (
+                <LiquidGlassProvider>
+                    <div className="relative inline-flex items-center justify-center rounded-full overflow-hidden border border-white/20 shadow-[0_6px_24px_rgba(16,185,129,0.22)]">
+                        <AnimatedFlow
+                            variant={copied ? 'emerald' : 'aurora'}
+                            isDark
+                            flowSpeed={1.35}
+                            zoomScale={1.4}
+                            distortionWarp={2.8}
+                            colorContrast={1.45}
+                            filmGrain={0.12}
+                            vignetteStrength={0.15}
+                            interactive={false}
+                            className="!absolute !inset-0 !w-full !h-full !min-h-0 pointer-events-none"
+                        />
+                        <GlassButton
+                            type="button"
+                            onClick={handleCopy}
+                            title={title}
+                            material="clear"
+                            appearance="dark"
+                            adaptive={false}
+                            specular
+                            tint={copied ? 'rgb(52 211 153 / 0.34)' : 'rgb(255 255 255 / 0.14)'}
+                            className="relative z-10 h-10 px-5 rounded-full text-[11px] font-black uppercase tracking-widest text-white"
+                        >
+                            {copied ? <Check size={14} className="text-emerald-200" /> : <Copy size={14} className="text-white" />}
+                            <span>{copied ? 'Copied!' : label}</span>
+                        </GlassButton>
+                    </div>
+                </LiquidGlassProvider>
+            ) : (
+                <button
+                    onClick={handleCopy}
+                    title={title}
+                    className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-md border-2 text-[11px] font-black uppercase tracking-widest transition-colors cursor-pointer ${
+                        emerald
+                            ? copied ? 'bg-emerald-300 border-emerald-300 text-black' : 'bg-emerald-500 border-emerald-400 text-white hover:bg-emerald-400'
+                            : red
+                            ? 'bg-brand-red border-brand-red text-white hover:brightness-110'
+                            : 'bg-black border-white text-white hover:bg-neutral-900'
+                    }`}
+                >
+                    {copied ? <Check size={14} className={emerald ? 'text-black' : 'text-brand-green'} /> : <Copy size={14} />}
+                    {copied ? 'Copied!' : label}
+                </button>
+            )}
             {warned && (
                 <span className="inline-flex items-center gap-1.5 px-2 py-1 rounded border border-brand-yellow/60 bg-brand-yellow/10 text-[10px] font-bold uppercase tracking-wider text-brand-yellow">
                     <AlertTriangle size={11} /> Replace YOUR_UI_HUB_API_KEY with your real key
@@ -877,19 +915,15 @@ const MCPPage: React.FC = () => {
                                         <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
                                         <div>
                                             <p className="text-xs font-black uppercase tracking-widest text-emerald-300">MCP Prompt for {activeTool.label}</p>
-                                            <p className="text-[11px] text-neutral-300 mt-1">Copy this prompt and paste it into {activeTool.label}. It will automatically create/update the config and connect UI HUB MCP with your API key - no manual steps.</p>
+                                            <p className="text-[11px] text-neutral-300 mt-1">One click copies the exact setup prompt for {activeTool.label} - paste it into {activeTool.label} chat and it connects UI HUB MCP automatically.</p>
                                         </div>
-                                    </div>
-                                    <div className="border border-neutral-800 rounded-md overflow-hidden mb-3">
-                                        <div className="px-3 py-1.5 bg-neutral-900/80 border-b border-neutral-800 text-[10px] font-mono text-neutral-400">Prompt (paste into {activeTool.label} chat)</div>
-                                        <pre className="p-3 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap bg-black text-neutral-200 max-h-48">{modalAutoPromptText}</pre>
                                     </div>
                                 </div>
 
                                 {/* Two primary actions: Copy MCP + Copy MCP Prompt */}
                                 <div className="flex flex-wrap items-center justify-end gap-2.5">
                                     <CopyButton text={modalConfigText} label="Copy MCP" title={`Copy ${activeTool.label} MCP config (key embedded)`} />
-                                    <CopyButton emerald text={modalAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={!embeddedKey} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
+                                    <CopyButton liquidGlass text={modalAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={!embeddedKey} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
                                 </div>
                             </div>
                         </motion.div>
@@ -1013,7 +1047,7 @@ const MCPPage: React.FC = () => {
 
                                                 <div className="flex flex-wrap items-center gap-2.5">
                             <CopyButton red text={guideConfigText} label="Copy MCP" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} MCP config`} />
-                            <CopyButton emerald text={guideAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
+                            <CopyButton liquidGlass text={guideAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
                         </div>
                     </div>
 
@@ -1035,13 +1069,9 @@ const MCPPage: React.FC = () => {
                         <Sparkles size={15} className="text-emerald-400 shrink-0 mt-0.5" />
                         <div>
                             <p className="text-xs font-black uppercase tracking-widest text-emerald-300">MCP Prompt for {activeTool.label}</p>
-                            <p className="text-[11px] text-neutral-300 mt-1">Paste this prompt into {activeTool.label} chat. It will automatically write <code className="font-mono text-emerald-300">{activeTool.hint}</code> and connect UI HUB MCP. Use <strong className="text-white">Copy MCP Prompt</strong> above to copy it.</p>
+                            <p className="text-[11px] text-neutral-300 mt-1">One click copies the exact setup prompt for {activeTool.label} - paste it into {activeTool.label} chat to connect UI HUB MCP automatically.</p>
                             {!embeddedKey && <p className="mt-1 text-[10px] text-brand-yellow">Create/copy a key first so the prompt includes your real API key.</p>}
                         </div>
-                    </div>
-                    <div className="border border-neutral-800 rounded-md overflow-hidden">
-                        <div className="px-3 py-1.5 bg-neutral-900/80 border-b border-neutral-800 text-[10px] font-mono text-neutral-400">Prompt preview</div>
-                        <pre className="p-3 text-[11px] font-mono overflow-x-auto whitespace-pre-wrap bg-black text-neutral-200 max-h-44">{guideAutoPromptText}</pre>
                     </div>
                 </div>
 
@@ -1051,7 +1081,7 @@ const MCPPage: React.FC = () => {
                         <span>
                             <strong className="text-white">This config contains a placeholder — it will NOT connect as-is.</strong>{' '}
                             Replace <code className="font-mono text-brand-yellow bg-neutral-900 px-1 rounded">YOUR_UI_HUB_API_KEY</code> with a key from the list above, or{' '}
-                            <strong className="text-white">create a key</strong> and click <em>Copy Full MCP JSON</em> for a ready-to-paste config with your real key already embedded.
+                            <strong className="text-white">create a key</strong> and click <em>Copy MCP</em> for a ready-to-paste config with your real key already embedded.
                         </span>
                     </div>
                 ) : (
