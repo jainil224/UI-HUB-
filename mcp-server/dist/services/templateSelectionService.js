@@ -16,7 +16,8 @@ const COMPONENT_CATEGORY_BY_ID = new Map(COMPONENT_METADATA.map((c) => [c.id, c.
 const ASSETS_COMPONENT_PREVIEWS_DIR = path.join(__dirname, '../assets/component-previews');
 const FRONTEND_COMPONENT_PREVIEWS_DIR = path.join(__dirname, '../../..', 'frontend/public/assets/component-previews');
 const DIST_ASSETS_COMPONENT_PREVIEWS_DIR = path.join(__dirname, '../../dist/assets/component-previews');
-const COMPONENT_PREVIEW_DIRS = [ASSETS_COMPONENT_PREVIEWS_DIR, DIST_ASSETS_COMPONENT_PREVIEWS_DIR, FRONTEND_COMPONENT_PREVIEWS_DIR];
+const MIRROR_ASSETS_COMPONENT_PREVIEWS_DIR = path.join(__dirname, '../../assets/component-previews');
+const COMPONENT_PREVIEW_DIRS = [ASSETS_COMPONENT_PREVIEWS_DIR, DIST_ASSETS_COMPONENT_PREVIEWS_DIR, MIRROR_ASSETS_COMPONENT_PREVIEWS_DIR, FRONTEND_COMPONENT_PREVIEWS_DIR];
 const PREVIEW_EXTENSIONS = [
     { ext: 'webp', mimeType: 'image/webp' },
     { ext: 'png', mimeType: 'image/png' },
