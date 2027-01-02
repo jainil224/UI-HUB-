@@ -63,6 +63,63 @@ export function resolveComponentAnimatedPreview(componentId) {
     }
     return null;
 }
+/** Universal animated GIF hover loop (renders natively in every chat image viewer, unlike WebP in some IDEs). */
+export function resolveComponentAnimatedGifUrl(componentId) {
+    const safe = String(componentId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
+    const category = COMPONENT_CATEGORY_BY_ID.get(componentId);
+    if (!safe || !category)
+        return null;
+    return `/assets/component-previews/${category}/${safe}.anim.gif`;
+}
+export function resolveTemplateAnimatedGifUrl(templateId) {
+    const safe = String(templateId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
+    if (!safe)
+        return null;
+    return `/assets/template-previews/thumbs/${safe}.anim.gif`;
+}
+const INLINE_GIF_DIRS = [
+    path.join(__dirname, '../../..', 'frontend/public/assets'),
+    path.join(__dirname, '../assets'),
+    path.join(__dirname, '../../assets'),
+];
+/**
+ * Returns an auto-playing animated GIF as an inline base64 MCP image block.
+ * Prefers local files (tests + standalone MCP repo), then fetches from the
+ * frontend CDN for serverless deployments where GIFs are excluded from the bundle.
+ */
+export async function readInlineAnimatedGif(relUrl) {
+    if (!relUrl)
+        return null;
+    const clean = relUrl.replace(/^https?:\/\/[^/]+/, '').split('?')[0];
+    for (const dir of INLINE_GIF_DIRS) {
+        const file = path.join(dir, clean.replace(/^\/assets\//, ''));
+        if (!fs.existsSync(file))
+            continue;
+        try {
+            const buf = fs.readFileSync(file);
+            if (buf.toString('ascii', 0, 4) === 'GIF8')
+                return { buf, mimeType: 'image/gif' };
+        }
+        catch {
+            continue;
+        }
+    }
+    const url = publicAssetUrl(clean);
+    if (!url)
+        return null;
+    try {
+        const res = await fetch(url, { signal: AbortSignal.timeout(3000) });
+        if (!res.ok)
+            return null;
+        const buf = Buffer.from(await res.arrayBuffer());
+        if (buf.toString('ascii', 0, 4) !== 'GIF8')
+            return null;
+        return { buf, mimeType: 'image/gif' };
+    }
+    catch {
+        return null;
+    }
+}
 export function resolveComponentPreview(componentId) {
     const safe = String(componentId || '').replace(/[^a-zA-Z0-9._-]+/g, '-');
     if (!safe)
@@ -171,8 +228,18 @@ export function publicAssetUrl(rel) {
     if (/^https?:\/\//i.test(rel))
         return rel;
     const base = (config.publicAssetBaseUrl || 'https://www.uihub.codes').replace(/\/$/, '');
-    const pathPart = rel.startsWith('/') ? rel : `/${rel}`;
-    return `${base}${pathPart}`;
+    const rawPath = rel.startsWith('/') ? rel : `/${rel}`;
+    const [pathPart, query] = rawPath.split('?');
+    // Encode spaces and special characters so Markdown <video>/![image] URLs never break.
+    const safePath = pathPart.split('/').map((seg) => {
+        try {
+            return encodeURIComponent(decodeURIComponent(seg));
+        }
+        catch {
+            return encodeURIComponent(seg);
+        }
+    }).join('/');
+    return `${base}${safePath}${query ? '?' + query : ''}`;
 }
 function resolveThumbFile(id) {
     const safe = id.replace(/[^a-zA-Z0-9._-]+/g, '-');

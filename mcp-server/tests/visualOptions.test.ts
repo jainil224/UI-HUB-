@@ -90,16 +90,18 @@ describe('3-image visual option flow', () => {
 describe('automatic visual routing + inline animated hover previews', () => {
   beforeEach(() => clearVisualSelectionMemory());
 
-  it('get_visual_options embeds auto-playing animated WebP hover previews', async () => {
+  it('get_visual_options embeds universally visible auto-playing animated GIF hover previews', async () => {
     const res: any = await tool('get_visual_options').handler(
       { request: 'glass navbar', kind: 'component' }, { user: freeUser } as any
     );
     const data = JSON.parse(res.content[0].text);
     const images = res.content.filter((b: any) => b.type === 'image');
     expect(images).toHaveLength(3);
-    expect(images.every((b: any) => b.mimeType === 'image/webp' && b.data.length > 100)).toBe(true);
-    expect(data.options.every((o: any) => o.animatedPreviewUrl?.endsWith('.anim.webp'))).toBe(true);
+    expect(images.every((b: any) => b.mimeType === 'image/gif' && b.data.length > 100)).toBe(true);
+    expect(data.options.every((o: any) => o.animatedPreviewUrl?.endsWith('.anim.gif'))).toBe(true);
     expect(res.content.some((b: any) => b.type === 'resource_link' && b.uri.endsWith('.webm'))).toBe(true);
+    expect(res.content.some((b: any) => b.type === 'text' && String(b.text).includes('![Animated video preview'))).toBe(true);
+    expect(res.content.some((b: any) => b.type === 'text' && String(b.text).includes('<video autoplay'))).toBe(true);
     expect(res.content[res.content.length - 1].text).toContain('DISPLAY REVIEW MODE');
   });
 
