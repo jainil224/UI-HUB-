@@ -20,6 +20,7 @@ import type { FailureCategory } from '../services/failureClassifier.js';
 import { Redis } from '@upstash/redis';
 import crypto from 'crypto';
 import { getVisualSelectionPublic } from '../services/selectionIdService.js';
+import { visualReviewResourcesList, visualReviewResourceRead } from '../services/visualReviewAppResource.js';
 
 /**
  * MCP Streamable HTTP transport.
@@ -270,6 +271,7 @@ mcpRouter.post('/', async (req: Request, res: Response) => {
         protocolVersion: clientProtocolVersion,
         capabilities: {
           tools: {},
+          resources: {},
         },
         serverInfo: {
           name: 'ui-hub',
@@ -521,6 +523,22 @@ mcpRouter.post('/', async (req: Request, res: Response) => {
         errorCategory = categoryForOutcome(parsed);
 
         return jsonRpcSuccess(res, id, result, undefined, protocolVersion);
+      }
+
+      case 'resources/list': {
+        return jsonRpcSuccess(res, id, visualReviewResourcesList(), undefined, protocolVersion);
+      }
+
+      case 'resources/read': {
+        const readResult = visualReviewResourceRead(params?.uri);
+        if (!readResult) {
+          isError = true;
+          errorCode = 'RESOURCE_NOT_FOUND';
+          errorCategory = 'protocol_error';
+          errorSummary = `Unknown resource URI: ${params?.uri}`;
+          return jsonRpcError(res, id, -32602, `Unknown resource URI: ${params?.uri}`, 200, protocolVersion);
+        }
+        return jsonRpcSuccess(res, id, readResult, undefined, protocolVersion);
       }
 
       default:

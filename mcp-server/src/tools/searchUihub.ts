@@ -71,6 +71,6 @@ export const search_uihub = createTool(
       },
       ...review.content.slice(1),
     ];
-    return { content };
+    return { content, _meta: review._meta };
   }
 );

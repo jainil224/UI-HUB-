@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 import { createTool, mcpError } from './helpers.js';
 import { analyticsService } from '../services/analyticsService.js';
 import { buildVisualReview, MAX_VISUAL_OPTIONS } from '../services/visualReviewService.js';
@@ -43,6 +43,6 @@ export const get_visual_options = createTool(
     if (review.options.length === 0) {
       return mcpError('NO_OPTIONS_FOUND', `No UI HUB options matched${review.payload.query ? ` "${review.payload.query}"` : ''}. Try broader terms like "footer", "navbar", "hero", "button", "background".`);
     }
-    return { content: review.content };
+    return { content: review.content, _meta: review._meta };
   }
 );

@@ -6,6 +6,7 @@
 
 import readline from 'node:readline';
 import { TOOLS } from './tools/index.js';
+import { visualReviewResourcesList, visualReviewResourceRead } from './services/visualReviewAppResource.js';
 import type { McpUser } from './types/index.js';
 
 // Redirect all standard console logging to stderr to keep stdout clean for JSON-RPC messages
@@ -110,6 +111,7 @@ async function handleMessage(line: string) {
         protocolVersion: params?.protocolVersion || '2024-11-05',
         capabilities: {
           tools: {},
+          resources: {},
         },
         serverInfo: {
           name: 'ui-hub',
@@ -158,6 +160,21 @@ async function handleMessage(line: string) {
         process.stderr.write(`[MCP Stdio] Tool execution error: ${err?.message || err}\n`);
         sendError(id, -32603, `Tool execution failed: ${err?.message || 'Internal error'}`);
       }
+      break;
+    }
+
+    case 'resources/list': {
+      sendResponse(id, visualReviewResourcesList());
+      break;
+    }
+
+    case 'resources/read': {
+      const readResult = visualReviewResourceRead(params?.uri);
+      if (!readResult) {
+        sendError(id, -32602, `Unknown resource URI: ${params?.uri}`);
+        return;
+      }
+      sendResponse(id, readResult);
       break;
     }
 

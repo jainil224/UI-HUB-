@@ -206,6 +206,8 @@ export type McpContentBlock =
 export type McpToolResult = {
   content: McpContentBlock[];
   isError?: boolean;
+  /** MCP Apps metadata (e.g. ui.resourceUri for an interactive HTML app resource). */
+  _meta?: Record<string, unknown>;
 };
 
 export interface McpTool {

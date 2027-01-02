@@ -100,9 +100,19 @@ describe('automatic visual routing + inline animated hover previews', () => {
     expect(images.every((b: any) => b.mimeType === 'image/gif' && b.data.length > 100)).toBe(true);
     expect(data.options.every((o: any) => o.animatedPreviewUrl?.endsWith('.anim.gif'))).toBe(true);
     expect(res.content.some((b: any) => b.type === 'resource_link' && b.uri.endsWith('.webm'))).toBe(true);
-    expect(res.content.some((b: any) => b.type === 'text' && String(b.text).includes('![Animated video preview'))).toBe(true);
-    expect(res.content.some((b: any) => b.type === 'text' && String(b.text).includes('<video autoplay'))).toBe(true);
-    expect(res.content[res.content.length - 1].text).toContain('DISPLAY REVIEW MODE');
+    expect(res._meta?.ui?.resourceUri).toBe('ui://ui-hub/visual-review');
+    expect(res._meta?.['ui/resourceUri']).toBe('ui://ui-hub/visual-review');
+    const textBlocks = res.content.filter((b: any) => b.type === 'text').map((b: any) => String(b.text));
+    const allText = textBlocks.join('\n');
+    expect(allText).toContain('Copy Prompt ID');
+    expect(allText).toContain('Build UI HUB option');
+    expect(allText).toContain(data.reviewUrl);
+    expect(allText).toContain('file:///.../media_0.gif');
+    expect(allText).toContain('DISPLAY REVIEW MODE');
+    expect(allText).not.toContain('<video');
+    expect(allText).not.toMatch(/!\[[^\]]*\]\(https:\/\/www\.uihub\.codes\//);
+    expect(data.instruction).not.toContain('<video');
+    expect(data.instruction).not.toMatch(/!\[[^\]]*\]\(https:\/\/www\.uihub\.codes\//);
   });
 
   it('search_components and get_component_code still show 3 animated visual options', async () => {

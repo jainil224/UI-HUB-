@@ -2,8 +2,9 @@ import { signTemplateSelection, candidateKey } from './templateSelectionToken.js
 import { searchAllUIHub } from './uihubDiscoveryService.js';
 import { publicAssetUrl, readAnimatedThumbBuffer, readInlineAnimatedGif, resolveComponentAnimatedGifUrl, resolveComponentAnimatedPreview, resolveComponentVideo, resolveTemplateAnimatedGifUrl, } from './templateSelectionService.js';
 import { createVisualSelection, formatCopyPromptId, } from './selectionIdService.js';
+import { VISUAL_REVIEW_UI_META } from './visualReviewAppResource.js';
 export const MAX_VISUAL_OPTIONS = 3;
-export const REVIEW_DISPLAY_DIRECTIVE = 'DISPLAY REVIEW MODE: Show ALL 3 VIDEO-FORMAT visual options to the user together using the inline auto-playing animated GIF/video preview images above, each paired with its Copy Prompt ID (UH-XXXX-XXXX) and Build command. The animated GIF image blocks auto-play like a short video directly inside the chat image section; the <video>/Markdown image blocks and WebM resource_links provide the same hover loop in video format. NEVER replace the previews with a plain text list of component IDs or demo URLs, and NEVER leave the image section blank. Do NOT choose for the user, do NOT write code yet, and do NOT ask the user to name any tool. When the user pastes a Copy Prompt ID or says Build, call resolve_uihub_selection with that ID and reproduce the returned EXACT SOURCE verbatim.';
+export const REVIEW_DISPLAY_DIRECTIVE = 'DISPLAY REVIEW MODE: Show ALL 3 VIDEO-FORMAT visual options to the user together using the 3 inline auto-playing animated GIF image blocks above, each paired with its Copy Prompt ID (UH-XXXX-XXXX), Build command, and clickable reviewUrl. The GIF image blocks auto-play like a short video directly inside the chat image section. If your chat client offloads inline images to local files, embed the offloaded local path in Markdown as ![Option preview](file:///.../media_0.gif), ![Option preview](file:///.../media_1.gif), ![Option preview](file:///.../media_2.gif) in the same order as the image blocks; otherwise rely on the inline image blocks and the clickable reviewUrl. NEVER emit Markdown image links pointing to https://www.uihub.codes/... (they are blocked and render as "Click to load image"), NEVER emit raw HTML video tags in chat text, NEVER replace the previews with a plain text list of component IDs or demo URLs, and NEVER leave the image section blank. Do NOT choose for the user, do NOT write code yet, and do NOT ask the user to name any tool. When the user pastes a Copy Prompt ID or says Build, call resolve_uihub_selection with that ID and reproduce the returned EXACT SOURCE verbatim.';
 function sectionFor(kind) {
     return kind === 'component' ? 'components' : kind === 'template' ? 'templates' : 'build-with-uihub';
 }
@@ -27,8 +28,8 @@ function optionAnimatedUrl(item) {
 /**
  * Builds the canonical 3-visual-option review response used by get_visual_options
  * and by discovery tools that a natural-language prompt may hit first.
- * Chat-visible `image` blocks carry an animated WebP hover loop so the video
- * preview auto-plays inline without the user opening any link.
+ * Chat-visible `image` blocks carry an auto-playing animated GIF hover loop so
+ * the preview renders inline without the user opening any link.
  */
 export async function buildVisualReview(args, user) {
     const query = [args.query || '', args.vibe ? args.vibe.replace(/-/g, ' ') : ''].filter(Boolean).join(' ').trim() || undefined;
@@ -109,21 +110,22 @@ export async function buildVisualReview(args, user) {
         if (img) {
             // Animated GIF base64 is universally rendered in chat image sections (WebP is blank in some IDE chat widgets).
             content.push({ type: 'image', data: img.buf.toString('base64'), mimeType: img.mimeType });
-            const animUrl = optionAnimatedUrl(ranked[i]);
-            const markdownVideo = [
-                `### Option #${opt.rank} - ${opt.name}`,
-                animUrl ? `![Animated video preview of ${opt.name}](${animUrl})` : '',
-                opt.videoUrl ? `<video autoplay loop muted playsinline controls width="480" src="${opt.videoUrl}"></video>` : '',
-                `Copy Prompt ID: ${opt.copyPromptId}`,
-                `Build: ${opt.buildCommand}`,
-                `Page: ${opt.pageUrl}`,
-            ].filter(Boolean).join('\n');
-            content.push({ type: 'text', text: markdownVideo });
+            const localFallback = `file:///.../media_${i}.gif`;
+            content.push({
+                type: 'text',
+                text: [
+                    `### Option #${opt.rank} - ${opt.name}`,
+                    `Category: ${opt.category} | Copy Prompt ID: ${opt.copyPromptId}`,
+                    `Build: ${opt.buildCommand}`,
+                    `Page: ${opt.pageUrl}`,
+                    `Preview: inline animated GIF image block #${i + 1} (auto-playing). If offloaded locally, embed ![${opt.name} preview](${localFallback}) in Markdown; do NOT link external https://www.uihub.codes/ preview URLs as Markdown images.`,
+                ].join('\n'),
+            });
         }
         else {
             content.push({
                 type: 'text',
-                text: `Option #${opt.rank} - ${opt.name} [${opt.copyPromptId}] | Preview: ${opt.previewImageUrl || 'unavailable'} | Copy Prompt ID: ${opt.copyPromptId} | Build: ${opt.buildCommand}`,
+                text: `Option #${opt.rank} - ${opt.name} [${opt.copyPromptId}] | Category: ${opt.category} | Copy Prompt ID: ${opt.copyPromptId} | Build: ${opt.buildCommand} | Page: ${opt.pageUrl}`,
             });
         }
         if (opt.videoUrl) {
@@ -131,15 +133,15 @@ export async function buildVisualReview(args, user) {
                 type: 'resource_link',
                 uri: opt.videoUrl,
                 name: `${opt.name} - hover video preview`,
-                description: `Play this short muted hover-animation video preview for ${opt.name}. The image block above is the same animation as an auto-playing WebP.`,
+                description: `Optional muted hover-animation video preview for ${opt.name}. The inline animated GIF image block above is the immediate auto-playing preview.`,
                 mimeType: opt.videoUrl.endsWith('.mp4') ? 'video/mp4' : 'video/webm',
             });
         }
     }
     content.push({
         type: 'text',
-        text: `${REVIEW_DISPLAY_DIRECTIVE}\nVideo previews: the 3 image blocks above are auto-playing animated GIF hover loops (visible directly in chat). Matching Markdown GIF previews, auto-playing <video> tags, and WebM video links are attached per option. Interactive review page (clickable Copy Prompt ID / Build + video cards): ${reviewUrl}`,
+        text: `${REVIEW_DISPLAY_DIRECTIVE}\nInteractive visual review app: ui://ui-hub/visual-review (auto-playing previews + Copy Prompt ID / Copy Build Command buttons). Full review page: ${reviewUrl}`,
     });
-    return { content, payload, options, reviewUrl };
+    return { content, payload, options, reviewUrl, _meta: { ...VISUAL_REVIEW_UI_META } };
 }
 //# sourceMappingURL=visualReviewService.js.map

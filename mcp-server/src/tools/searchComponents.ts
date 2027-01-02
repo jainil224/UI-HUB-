@@ -1,4 +1,4 @@
-﻿import { z } from 'zod';
+import { z } from 'zod';
 import { createTool } from './helpers.js';
 import { componentService } from '../services/componentService.js';
 import { analyticsService } from '../services/analyticsService.js';
@@ -64,6 +64,6 @@ export const search_components = createTool(
       { type: 'text', text: JSON.stringify({ count: components.length, components, visualOptions }, null, 2) },
       ...review.content.slice(1),
     ];
-    return { content };
+    return { content, _meta: review._meta };
   }
 );

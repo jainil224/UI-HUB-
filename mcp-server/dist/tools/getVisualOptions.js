@@ -34,6 +34,6 @@ export const get_visual_options = createTool('get_visual_options', 'MANDATORY FI
     if (review.options.length === 0) {
         return mcpError('NO_OPTIONS_FOUND', `No UI HUB options matched${review.payload.query ? ` "${review.payload.query}"` : ''}. Try broader terms like "footer", "navbar", "hero", "button", "background".`);
     }
-    return { content: review.content };
+    return { content: review.content, _meta: review._meta };
 });
 //# sourceMappingURL=getVisualOptions.js.map

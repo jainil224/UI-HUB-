@@ -73,6 +73,6 @@ export const browse_component_options = createTool('browse_component_options', '
     const content = [{ type: 'text', text: JSON.stringify({ ...payload, visualOptions: { reviewUrl: review.reviewUrl, copyPromptIds: review.options.map((o) => o.copyPromptId) } }, null, 2) }];
     // Canonical 3 animated visual options (auto-playing inline hover previews + Copy Prompt IDs).
     content.push(...review.content.slice(1));
-    return { content };
+    return { content, _meta: review._meta };
 });
 //# sourceMappingURL=browseComponentOptions.js.map

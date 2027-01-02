@@ -61,6 +61,6 @@ export const get_component_code = createTool('get_component_code', 'Return copy-
         },
         ...review.content.slice(1),
     ];
-    return { content };
+    return { content, _meta: review._meta };
 });
 //# sourceMappingURL=getComponentCode.js.map

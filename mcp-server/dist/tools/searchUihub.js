@@ -62,6 +62,6 @@ export const search_uihub = createTool('search_uihub', 'Unified catalog search a
         },
         ...review.content.slice(1),
     ];
-    return { content };
+    return { content, _meta: review._meta };
 });
 //# sourceMappingURL=searchUihub.js.map

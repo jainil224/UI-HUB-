@@ -54,6 +54,6 @@ export const search_components = createTool('search_components', 'Catalog keywor
         { type: 'text', text: JSON.stringify({ count: components.length, components, visualOptions }, null, 2) },
         ...review.content.slice(1),
     ];
-    return { content };
+    return { content, _meta: review._meta };
 });
 //# sourceMappingURL=searchComponents.js.map
