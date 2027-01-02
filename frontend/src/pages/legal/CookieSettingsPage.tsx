@@ -539,8 +539,8 @@ const CookieSettingsPage: React.FC = () => {
       id: 'advertising-status',
       heading: 'Advertising and Tracking Status',
       body: [
-        'UI HUB does not currently load an advertising script (such as adsbygoogle.js) and does not serve Google AdSense advertisements or personalized ads. The google-adsense-account verification meta tag and Google ad-domain preconnects in the page head are retained only as account verification metadata; they are not active advertising.',
-        'Because no advertising integration is active, the Advertising category is unavailable and the Google Consent Mode ad signals (ad_storage, ad_user_data, ad_personalization) remain denied, including when you accept all optional categories. No advertising cookies are used for cross-site profiling.',
+        'UI HUB uses Google AdSense (adsbygoogle.js) to display advertisements across public pages. Google Consent Mode v2 starts with ad_storage, ad_user_data, and ad_personalization denied until you grant consent, so visitors who reject optional cookies only receive non-personalized (limited) ads.',
+        'You can update or withdraw your consent choice at any time using the controls on this page, or manage personalized ad preferences in Google Ads Settings.',
       ],
     },
     {

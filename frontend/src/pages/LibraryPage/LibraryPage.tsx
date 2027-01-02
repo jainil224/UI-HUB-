@@ -1,6 +1,7 @@
 import React, { useState, useEffect, useRef, useMemo } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useLocation, useNavigate, Link } from 'react-router-dom';
+import AdSlot from '../../components/ads/AdSlot';
 import { Menu as MenuIcon, X, ChevronDown, Home, ArrowRight, Search, Lock, Crown, Check, Sparkles, Bot, Grid2X2, Layers, Zap, Code2 } from 'lucide-react';
 import ComponentDetail from './sections/ComponentDetail/index';
 import GetStartedPage from './sections/GetStarted/GetStartedPage';
@@ -876,6 +877,8 @@ const LibraryPage: React.FC<LibraryPageProps> = ({ initialComponentId }) => {
                             <ArrowRight size={13} strokeWidth={2.5} />
                         </Link>
                     </div>
+
+                    <AdSlot slotKey="librarySidebar" className="mt-4" />
                 </aside>
             </div>
 

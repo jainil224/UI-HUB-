@@ -44,6 +44,7 @@ import {
 import { useComponentViewCounts } from '../../../../hooks/useTemplateViewCounts';
 import TerminalUIDocsSection from './TerminalUIDocsSection';
 import RelatedComponents from './RelatedComponents';
+import AdSlot from '../../../../components/ads/AdSlot';
 
 
 /**
@@ -2463,6 +2464,7 @@ style={item.category === 'footer' || isFullscreen || isEdgeToEdge ? undefined : 
                     >
 
                         {/* Source Code Section */}
+                        <AdSlot slotKey="componentBeforeSource" />
                         <Reveal scale={false}>
                         <SectionParallax icon={Code}>
                         <section>
@@ -2602,8 +2604,14 @@ style={item.category === 'footer' || isFullscreen || isEdgeToEdge ? undefined : 
                 )}
             </AnimatePresence>
 
-            {/* â”€â”€ Use with AI â”€â”€ */}
+            {/* Ad between preview/tools and AI prompt / MCP section */}
+            <AdSlot slotKey="componentBetweenToolsPrompt" />
+
+            {/* ── Use with AI ── */}
             <UseWithAI isPremium={!!item.isPremium} componentId={item.id} />
+
+            {/* Bottom component detail ad */}
+            <AdSlot slotKey="componentBottom" />
 
             <AuthRequiredModal
                 isOpen={showAuthModal}

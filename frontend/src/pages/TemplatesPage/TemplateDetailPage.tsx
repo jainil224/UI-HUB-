@@ -21,6 +21,7 @@ import MetallicButton from '../../components/ui/MetallicButton';
 import { formatViewCount, recordTemplateView } from '../../services/templateViews';
 import { useTemplateViewCounts } from '../../hooks/useTemplateViewCounts';
 import { useSeo } from '../../components/Seo';
+import AdSlot from '../../components/ads/AdSlot';
 import { buildDetailSeoConfig, templateSeoConfig } from '../../seo/runtime';
 import { usePromptCopyAccess } from '../../hooks/usePromptCopyAccess';
 import { promptCopyBlockMessage } from '../../utils/promptCopyLimit';
@@ -495,6 +496,8 @@ const TemplateDetailPage = () => {
                                 />
                             )}
                         </section>
+
+                        <AdSlot slotKey="templateDetailBottom" className="mt-4" />
 
                     </div>
                 </main>
