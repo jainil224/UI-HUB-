@@ -25,6 +25,8 @@ const requireAdminMetrics = async (req, res) => {
     req.tier = tier;
     return true;
 };
+// Owners and configured admins can create unlimited keys; everyone else is capped at 1 per 24 hours.
+const UNLIMITED_KEY_ADMIN_EMAILS = ['jainil11199@gmail.com'];
 // GET /api/dashboard/mcp/keys — list user's API keys
 dashboardRouter.get('/keys', verifyFirebaseToken, async (req, res) => {
     const uid = req.uid;
@@ -34,7 +36,13 @@ dashboardRouter.get('/keys', verifyFirebaseToken, async (req, res) => {
 // POST /api/dashboard/mcp/keys — create a new API key (1 per 24 hours; deletion does NOT reset the limit)
 dashboardRouter.post('/keys', verifyFirebaseToken, async (req, res) => {
     const uid = req.uid;
-    const isAdmin = req.isAdmin === true;
+    const email = String(req.email || '').trim().toLowerCase();
+    const tier = await firebaseService.getUserTier(uid, email);
+    const isAdmin = req.isAdmin === true ||
+        UNLIMITED_KEY_ADMIN_EMAILS.includes(email) ||
+        config.adminEmails.includes(email) ||
+        tier === 'ADMIN' ||
+        tier === 'ELITE';
     const name = (req.body?.name || 'MCP Key').toString().slice(0, 100);
     // ── Daily key creation limit (skip for admins) ──────────────────────────────
     if (!isAdmin) {

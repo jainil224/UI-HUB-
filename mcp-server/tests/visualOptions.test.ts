@@ -110,7 +110,8 @@ describe('automatic visual routing + inline animated hover previews', () => {
       ['search_uihub', { query: 'glass navbar' }],
     ] as const) {
       const res: any = await tool(name).handler(args as any, { user: freeUser } as any);
-      const data = JSON.parse(res.content[0].text);
+      const dataBlock = res.content.find((b: any) => b.type === 'text' && String(b.text).includes('\"visualOptions\"'));
+      const data = JSON.parse(dataBlock.text);
       expect(data.visualOptions.reviewUrl).toMatch(/\/mcp\/review\/UH-/);
       expect(data.visualOptions.copyPromptIds).toHaveLength(3);
       expect(res.content.filter((b: any) => b.type === 'image')).toHaveLength(3);

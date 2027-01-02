@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { motion, AnimatePresence } from 'motion/react';
+import { AnimatedFlow } from '../../components/lightswind/animated-flow';
 import {
     Bot, KeyRound, Copy, Check, Plus, X, Trash2, Ban, Shield, Zap, Server,
     RefreshCw, AlertTriangle, Link2, Fingerprint, LucideIcon,
@@ -283,7 +284,7 @@ export const TOOLS: ToolDef[] = [
     },
 ];
 
-const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsIfPlaceholder?: boolean; emerald?: boolean; holoRing?: boolean; title?: string }> = ({ text, label = 'Copy', red = false, warnsIfPlaceholder = false, emerald = false, holoRing = false, title }) => {
+const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsIfPlaceholder?: boolean; emerald?: boolean; liquidFlow?: boolean; holoRing?: boolean; title?: string }> = ({ text, label = 'Copy', red = false, warnsIfPlaceholder = false, emerald = false, liquidFlow = false, holoRing = false, title }) => {
     const [copied, setCopied] = useState(false);
     const [warned, setWarned] = useState(false);
     const handleCopy = () => {
@@ -295,7 +296,40 @@ const CopyButton: React.FC<{ text: string; label?: string; red?: boolean; warnsI
     };
     return (
         <div className="relative inline-flex items-center">
-            {holoRing ? (
+            {liquidFlow ? (
+                <button
+                    onClick={handleCopy}
+                    title={title}
+                    className={`group relative inline-flex min-w-[230px] items-center justify-center overflow-hidden rounded-full border px-6 py-3 text-[11px] font-black tracking-widest uppercase cursor-pointer transition-all duration-200 ${
+                        copied
+                            ? 'border-emerald-300/80 text-white shadow-[0_0_0_1px_rgba(110,231,183,0.45),0_10px_30px_rgba(16,185,129,0.25)]'
+                            : 'border-white/35 text-white shadow-[0_8px_28px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.55)] hover:translate-y-[-1px] hover:shadow-[0_12px_34px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.7)]'
+                    }`}
+                >
+                    <span className="absolute inset-0 opacity-90">
+                        <AnimatedFlow
+                            className="!min-h-0 h-full w-full"
+                            variant="blue"
+                            isDark={true}
+                            interactive={false}
+                            flowSpeed={0.75}
+                            zoomScale={1.35}
+                            distortionWarp={2.2}
+                            colorContrast={1.45}
+                            filmGrain={0.18}
+                            colors={copied ? ['#04110d', '#0d6a52', '#34d399', '#d7fff1', '#0a3d30'] : ['#06122a', '#1f4fff', '#7dd3fc', '#dbeafe', '#2f6bff']}
+                        />
+                    </span>
+                    <span className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0.42)_0%,rgba(255,255,255,0.10)_28%,rgba(255,255,255,0.02)_52%,rgba(0,0,0,0.18)_100%)]" />
+                    <span className="absolute inset-[1px] rounded-full border border-white/25" />
+                    <span className="absolute inset-x-5 top-[2px] h-px bg-white/70 blur-[0.3px]" />
+                    <span className="relative z-10 inline-flex items-center gap-2 drop-shadow-[0_1px_8px_rgba(0,0,0,0.55)]">
+                        {copied ? <Check size={13} /> : <Sparkles size={13} className="text-cyan-100" />}
+                        <span>{copied ? 'Prompt Copied!' : label}</span>
+                        {!copied && <Copy size={12} className="opacity-90" />}
+                    </span>
+                </button>
+            ) : holoRing ? (
                 <HoloRingButton
                     label={copied ? 'Copied!' : label}
                     icon={copied ? <Check size={14} className="text-emerald-400" /> : <Copy size={14} />}
@@ -898,7 +932,7 @@ const MCPPage: React.FC = () => {
                                 {/* Two primary actions: Copy MCP + Copy MCP Prompt */}
                                 <div className="flex flex-wrap items-start justify-end gap-2.5">
                                     <CopyButton text={modalConfigText} label="Copy MCP" title={`Copy ${activeTool.label} MCP config (key embedded)`} />
-                                    <CopyButton holoRing text={modalAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={!embeddedKey} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
+                                    <CopyButton liquidFlow text={modalAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={!embeddedKey} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
                                 </div>
                             </div>
                         </motion.div>
@@ -1022,7 +1056,7 @@ const MCPPage: React.FC = () => {
 
                                                 <div className="flex flex-wrap items-start gap-2.5">
                             <CopyButton red text={guideConfigText} label="Copy MCP" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} MCP config`} />
-                            <CopyButton holoRing text={guideAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
+                            <CopyButton liquidFlow text={guideAutoPromptText} label="Copy MCP Prompt" warnsIfPlaceholder={guideNeedsReplacement} title={`Copy ${activeTool.label} auto-setup MCP prompt`} />
                         </div>
                     </div>
 

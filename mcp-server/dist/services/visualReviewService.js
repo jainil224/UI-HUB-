@@ -3,7 +3,7 @@ import { searchAllUIHub } from './uihubDiscoveryService.js';
 import { publicAssetUrl, readAnimatedThumbBuffer, resolveComponentAnimatedPreview, resolveComponentVideo, } from './templateSelectionService.js';
 import { createVisualSelection, formatCopyPromptId, } from './selectionIdService.js';
 export const MAX_VISUAL_OPTIONS = 3;
-export const REVIEW_DISPLAY_DIRECTIVE = 'DISPLAY REVIEW MODE: Show ALL animated preview images above together in chat, each paired with its Copy Prompt ID (UH-XXXX-XXXX) and Build command. Do NOT choose for the user, do NOT write code yet, and do NOT ask the user to name any tool. When the user pastes a Copy Prompt ID or says Build, call resolve_uihub_selection with that ID and reproduce the returned EXACT SOURCE verbatim.';
+export const REVIEW_DISPLAY_DIRECTIVE = 'DISPLAY REVIEW MODE: Return the 3 VIDEO-FORMAT visual options to the user using the Markdown image / <video> preview blocks above (animated hover previews), each paired with its Copy Prompt ID (UH-XXXX-XXXX) and Build command. NEVER replace the previews with a plain text list of component IDs, demo URLs, or tool names. Do NOT choose for the user, do NOT write code yet, and do NOT ask the user to name any tool. When the user pastes a Copy Prompt ID or says Build, call resolve_uihub_selection with that ID and reproduce the returned EXACT SOURCE verbatim.';
 function sectionFor(kind) {
     return kind === 'component' ? 'components' : kind === 'template' ? 'templates' : 'build-with-uihub';
 }
@@ -107,10 +107,16 @@ export async function buildVisualReview(args, user) {
         const img = readAnimatedThumbBuffer(thumbKey(ranked[i]));
         if (img) {
             content.push({ type: 'image', data: img.buf.toString('base64'), mimeType: img.mimeType });
-            content.push({
-                type: 'text',
-                text: `Option #${opt.rank} - ${opt.name} [${opt.copyPromptId}] | Copy Prompt ID: ${opt.copyPromptId} | Build: ${opt.buildCommand}${opt.videoUrl ? ` | Hover video: ${opt.videoUrl}` : ''}`,
-            });
+            const animUrl = optionAnimatedUrl(ranked[i]);
+            const markdownVideo = [
+                `### Option #${opt.rank} - ${opt.name}`,
+                animUrl ? `![Animated hover video preview of ${opt.name}](${animUrl})` : '',
+                opt.videoUrl ? `<video autoplay loop muted playsinline controls width="480" src="${opt.videoUrl}"></video>` : '',
+                `Copy Prompt ID: ${opt.copyPromptId}`,
+                `Build: ${opt.buildCommand}`,
+                `Page: ${opt.pageUrl}`,
+            ].filter(Boolean).join('\n');
+            content.push({ type: 'text', text: markdownVideo });
         }
         else {
             content.push({
@@ -122,15 +128,15 @@ export async function buildVisualReview(args, user) {
             content.push({
                 type: 'resource_link',
                 uri: opt.videoUrl,
-                name: `${opt.name} short hover video loop`,
-                description: `Short muted hover animation for ${opt.name} (also auto-plays in the preview image above)`,
+                name: `${opt.name} - hover video preview`,
+                description: `Play this short muted hover-animation video preview for ${opt.name}. The image block above is the same animation as an auto-playing WebP.`,
                 mimeType: opt.videoUrl.endsWith('.mp4') ? 'video/mp4' : 'video/webm',
             });
         }
     }
     content.push({
         type: 'text',
-        text: `${REVIEW_DISPLAY_DIRECTIVE} Interactive hover videos + clickable Copy Prompt ID / Build buttons: ${reviewUrl}`,
+        text: `${REVIEW_DISPLAY_DIRECTIVE}\nVideo previews: image blocks above are auto-playing animated WebP hover loops. WebM video links are attached per option. Interactive review page (clickable Copy Prompt ID / Build + video cards): ${reviewUrl}`,
     });
     return { content, payload, options, reviewUrl };
 }
