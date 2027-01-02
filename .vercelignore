@@ -48,3 +48,6 @@ functions/
 frontend/public/assets/cloud-scroll/models/**
 **/mohitvirli.github.io-master/**
 frontend/public/assets/section-scroll/section-scroll.zip
+
+# README-only demo GIFs (never requested by the deployed app; excluded to stay under Vercel source upload quota)
+priview/
